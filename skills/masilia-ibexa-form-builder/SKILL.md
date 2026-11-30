@@ -1,0 +1,32 @@
+---
+name: masilia-ibexa-form-builder
+description: Build forms in the Ibexa 5 admin with masilia/ibexa-form-builder (a field of the type masilia_form, questions and steps, 14 kinds of question, drag and drop builder, confirmation, mail and admin notifications, submissions kept, listed, exported and purged, assistant capabilities form.kinds.list / form.submissions.count / form.submissions.list). Use whenever the user talks about a form the editors build, form submissions or answers, the form_builder block, a kind of question to add, `masilia:form:purge`, a form that does not show or does not send, mails of a form that do not leave, or masilia/ibexa-form-builder, even without the package name.
+---
+
+# masilia/ibexa-form-builder
+
+The definition of a form is the value of a field `masilia_form` (JSON in `ibexa_content_field.data_text`, a generic field type: no converter). The page draws it with `ibexa_render_field(content, 'form')`; the block of the field calls `FormController::viewAction` through `render(controller(...))` and the form posts to the page itself. Submissions are in `masilia_form_submission` and `masilia_form_submission_answer`.
+
+## Install
+`composer require masilia/ibexa-form-builder`; enable `MasiliaIbexaFormBuilderBundle`; import `@MasiliaIbexaFormBuilderBundle/Resources/config/routing_admin.yaml`; run the migration (`ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration' --up`, not `migrate` on a database that Ibexa did not migrate itself); `yarn add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities`; `yarn ibexa-generate-tsconfig`; `ibexa:encore:compile --config-name ibexa`; `assets:install`; `cache:clear` and `cache:pool:clear cache.redis`. Create a content type with a field of the type `masilia_form`, and give roles `masilia_form/read_submissions`, `export_submissions`, `delete_submissions`. **Run a worker** (`messenger:consume ibexa.messenger.transport --bus=ibexa.messenger.bus`) or no mail leaves. Inside DDEV prefix with `ddev exec`.
+
+## Everyday work
+- Edit a content that has the field: the builder shows. Drag a kind from the palette into a step; open a question for its settings; the list "To fix before publishing" says what Ibexa would refuse.
+- The submissions: tab **Submissions** of the content, then the list (filters, CSV export, deletion).
+- Settings by siteaccess: `masilia_ibexa_form_builder.system.<scope>` (`from_address`, `admin_notification`, `uploads.*`, `limits.*`, `retention_days`, `rate_limit.*`, `form_theme`, `enabled`).
+- `masilia:form:purge [--dry-run]` applies each siteaccess's `retention_days`.
+- Assistant: `form.kinds.list` then `content.create` / `content.update` with the value it shows; `form.submissions.count`, `form.submissions.list`.
+
+## Rules
+- The id of a question or a step never changes once the form is published: the answers are kept under it. Keep the ids when a form changes.
+- A visitor's answers are personal data: say what was asked of `form.submissions.list`, no more. A file is named, never given.
+- Add a kind by implementing `FieldKind` in a service (tagged by autoconfiguration); do not edit the package.
+- Code reads submissions through `SubmissionService` (the current user's rights), never the tables.
+
+## Troubleshooting
+- The block fails with "No renderer for the field type masilia_form": `masilia/ibexa-blocks` is there and the siteaccess lists its own `fields.ignored_types`: add `masilia_form`.
+- The form does not show: `masilia_ibexa_form_builder.system.<scope>.enabled`, or the form has no question.
+- A valid submission is refused as "CSRF token is invalid": the request carries no `Sec-Fetch-Site: same-origin`, `Origin` nor `Referer` of the site (a proxy that strips them, a tool that posts).
+- Nothing is mailed: no worker, no table `ibexa_messenger_messages` (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`), or no `from_address`.
+- The builder does not show: `ibexa:encore:compile --config-name ibexa` failed (`@dnd-kit` aliases come from `ibexa.config.setup.js`, then `yarn ibexa-generate-tsconfig`).
+- `limits.max_length` (5000) is a cap on every value: a long text question that allows more gets a 400.

@@ -1,0 +1,59 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Masilia\IbexaFormBuilder\Form\FormFactory: ~
+
+    # What the template of the field is told, as the providers of Ibexa do for their fields.
+    Masilia\IbexaFormBuilder\FieldType\Form\ViewParameterProvider:
+        tags:
+            - { name: ibexa.field_type.view.parameter.provider, alias: masilia_form }
+
+    # The block of the field draws the form with render(controller('...FormController::viewAction', {...})).
+    Masilia\Bundle\IbexaFormBuilder\Controller\FormController:
+        public: true
+        tags: [controller.service_arguments]
+
+    # The processors of a valid submission, by priority: guard (100), keep (50), tell (20, the notifications), confirm (10).
+    Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher:
+        parent: Ibexa\ContentForms\Form\ActionDispatcher\AbstractActionDispatcher
+
+    Masilia\IbexaFormBuilder\Form\SubmissionRateLimiter:
+        arguments:
+            $cache: '@cache.app'
+
+    Masilia\IbexaFormBuilder\Form\Processor\GuardProcessor: ~
+
+    Masilia\IbexaFormBuilder\Form\Processor\StoreSubmissionProcessor:
+        arguments:
+            # the files that visitors send: outside of public/, see prepend.yaml
+            $files: '@oneup_flysystem.masilia_form_filesystem'
+            $config: '@ibexa.config.resolver'
+
+    Masilia\IbexaFormBuilder\Form\Processor\ConfirmationProcessor:
+        arguments:
+            $urls: '@router'
+
+    # A form is drawn by a fragment, which cannot redirect: the response of the page does.
+    Masilia\Bundle\IbexaFormBuilder\EventListener\RedirectAfterSubmissionListener: ~
+
+    # What is told of a submission goes through the queue of Ibexa's messenger (`messenger:consume ibexa.messenger.transport
+    # --bus=ibexa.messenger.bus`): the mails to the people the form names, and the notification of the admin.
+    Masilia\IbexaFormBuilder\Notification\MessageProvider: ~
+    Masilia\IbexaFormBuilder\Notification\SubmissionNotificationHandler:
+        arguments:
+            $files: '@oneup_flysystem.masilia_form_filesystem'
+    Masilia\IbexaFormBuilder\Form\Processor\NotifyProcessor:
+        arguments:
+            $bus: '@ibexa.messenger.bus'
+
+    # The field in the form of a content (the builder), and what the builder is told of the kinds.
+    Masilia\IbexaFormBuilder\Form\Type\FormDefinitionType: ~
+    Masilia\IbexaFormBuilder\FieldType\Form\Mapper\FormValueFormMapper:
+        tags:
+            - { name: ibexa.admin_ui.field_type.form.mapper.value, fieldType: masilia_form }
+    Masilia\IbexaFormBuilder\Admin\BuilderConfigProvider:
+        tags:
+            - { name: ibexa.admin_ui.config.provider, key: masiliaFormBuilder }

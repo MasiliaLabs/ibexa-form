@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="en" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="kind.text.label" resname="kind.text.label">
+        <source>Short text</source>
+        <target>Short text</target>
+        <note>key: kind.text.label</note>
+      </trans-unit>
+      <trans-unit id="kind.text.setting.minLength" resname="kind.text.setting.minLength">
+        <source>Minimum length</source>
+        <target>Minimum length</target>
+        <note>key: kind.text.setting.minLength</note>
+      </trans-unit>
+      <trans-unit id="kind.text.setting.maxLength" resname="kind.text.setting.maxLength">
+        <source>Maximum length</source>
+        <target>Maximum length</target>
+        <note>key: kind.text.setting.maxLength</note>
+      </trans-unit>
+      <trans-unit id="kind.textarea.label" resname="kind.textarea.label">
+        <source>Long text</source>
+        <target>Long text</target>
+        <note>key: kind.textarea.label</note>
+      </trans-unit>
+      <trans-unit id="kind.textarea.setting.minLength" resname="kind.textarea.setting.minLength">
+        <source>Minimum length</source>
+        <target>Minimum length</target>
+        <note>key: kind.textarea.setting.minLength</note>
+      </trans-unit>
+      <trans-unit id="kind.textarea.setting.maxLength" resname="kind.textarea.setting.maxLength">
+        <source>Maximum length</source>
+        <target>Maximum length</target>
+        <note>key: kind.textarea.setting.maxLength</note>
+      </trans-unit>
+      <trans-unit id="kind.textarea.setting.rows" resname="kind.textarea.setting.rows">
+        <source>Visible lines</source>
+        <target>Visible lines</target>
+        <note>key: kind.textarea.setting.rows</note>
+      </trans-unit>
+      <trans-unit id="kind.email.label" resname="kind.email.label">
+        <source>E-mail address</source>
+        <target>E-mail address</target>
+        <note>key: kind.email.label</note>
+      </trans-unit>
+      <trans-unit id="kind.tel.label" resname="kind.tel.label">
+        <source>Phone number</source>
+        <target>Phone number</target>
+        <note>key: kind.tel.label</note>
+      </trans-unit>
+      <trans-unit id="kind.url.label" resname="kind.url.label">
+        <source>Web address</source>
+        <target>Web address</target>
+        <note>key: kind.url.label</note>
+      </trans-unit>
+      <trans-unit id="kind.number.label" resname="kind.number.label">
+        <source>Number</source>
+        <target>Number</target>
+        <note>key: kind.number.label</note>
+      </trans-unit>
+      <trans-unit id="kind.number.setting.min" resname="kind.number.setting.min">
+        <source>Minimum</source>
+        <target>Minimum</target>
+        <note>key: kind.number.setting.min</note>
+      </trans-unit>
+      <trans-unit id="kind.number.setting.max" resname="kind.number.setting.max">
+        <source>Maximum</source>
+        <target>Maximum</target>
+        <note>key: kind.number.setting.max</note>
+      </trans-unit>
+      <trans-unit id="kind.number.setting.integer" resname="kind.number.setting.integer">
+        <source>Whole numbers only</source>
+        <target>Whole numbers only</target>
+        <note>key: kind.number.setting.integer</note>
+      </trans-unit>
+      <trans-unit id="kind.date.label" resname="kind.date.label">
+        <source>Date</source>
+        <target>Date</target>
+        <note>key: kind.date.label</note>
+      </trans-unit>
+      <trans-unit id="kind.date.setting.min" resname="kind.date.setting.min">
+        <source>Earliest day</source>
+        <target>Earliest day</target>
+        <note>key: kind.date.setting.min</note>
+      </trans-unit>
+      <trans-unit id="kind.date.setting.max" resname="kind.date.setting.max">
+        <source>Latest day</source>
+        <target>Latest day</target>
+        <note>key: kind.date.setting.max</note>
+      </trans-unit>
+      <trans-unit id="kind.select.label" resname="kind.select.label">
+        <source>Drop-down list</source>
+        <target>Drop-down list</target>
+        <note>key: kind.select.label</note>
+      </trans-unit>
+      <trans-unit id="kind.radio.label" resname="kind.radio.label">
+        <source>Single choice</source>
+        <target>Single choice</target>
+        <note>key: kind.radio.label</note>
+      </trans-unit>
+      <trans-unit id="kind.checkboxes.label" resname="kind.checkboxes.label">
+        <source>Multiple choice</source>
+        <target>Multiple choice</target>
+        <note>key: kind.checkboxes.label</note>
+      </trans-unit>
+      <trans-unit id="kind.checkboxes.setting.min" resname="kind.checkboxes.setting.min">
+        <source>Fewest choices</source>
+        <target>Fewest choices</target>
+        <note>key: kind.checkboxes.setting.min</note>
+      </trans-unit>
+      <trans-unit id="kind.checkboxes.setting.max" resname="kind.checkboxes.setting.max">
+        <source>Most choices</source>
+        <target>Most choices</target>
+        <note>key: kind.checkboxes.setting.max</note>
+      </trans-unit>
+      <trans-unit id="kind.checkbox.label" resname="kind.checkbox.label">
+        <source>Checkbox</source>
+        <target>Checkbox</target>
+        <note>key: kind.checkbox.label</note>
+      </trans-unit>
+      <trans-unit id="kind.file.label" resname="kind.file.label">
+        <source>File</source>
+        <target>File</target>
+        <note>key: kind.file.label</note>
+      </trans-unit>
+      <trans-unit id="kind.file.setting.maxSize" resname="kind.file.setting.maxSize">
+        <source>Maximum size (MB)</source>
+        <target>Maximum size (MB)</target>
+        <note>key: kind.file.setting.maxSize</note>
+      </trans-unit>
+      <trans-unit id="kind.hidden.label" resname="kind.hidden.label">
+        <source>Hidden value</source>
+        <target>Hidden value</target>
+        <note>key: kind.hidden.label</note>
+      </trans-unit>
+      <trans-unit id="kind.hidden.setting.value" resname="kind.hidden.setting.value">
+        <source>Value</source>
+        <target>Value</target>
+        <note>key: kind.hidden.setting.value</note>
+      </trans-unit>
+      <trans-unit id="kind.paragraph.label" resname="kind.paragraph.label">
+        <source>Text block</source>
+        <target>Text block</target>
+        <note>key: kind.paragraph.label</note>
+      </trans-unit>
+      <trans-unit id="mail.subject" resname="mail.subject">
+        <source>New submission of a form</source>
+        <target>New submission of a form</target>
+        <note>key: mail.subject</note>
+      </trans-unit>
+      <trans-unit id="mail.yes" resname="mail.yes">
+        <source>Yes</source>
+        <target>Yes</target>
+        <note>key: mail.yes</note>
+      </trans-unit>
+      <trans-unit id="mail.no" resname="mail.no">
+        <source>No</source>
+        <target>No</target>
+        <note>key: mail.no</note>
+      </trans-unit>
+      <trans-unit id="mail.reference" resname="mail.reference">
+        <source>Submission %id%</source>
+        <target>Submission %id%</target>
+        <note>key: mail.reference</note>
+      </trans-unit>
+      <trans-unit id="notification.admin.subject" resname="notification.admin.subject">
+        <source>New form submission</source>
+        <target>New form submission</target>
+        <note>key: notification.admin.subject</note>
+      </trans-unit>
+      <trans-unit id="notification.admin.content" resname="notification.admin.content">
+        <source>A visitor has sent the form &quot;%form%&quot;.</source>
+        <target>A visitor has sent the form &quot;%form%&quot;.</target>
+        <note>key: notification.admin.content</note>
+      </trans-unit>
+      <trans-unit id="builder.tabs.label" resname="builder.tabs.label">
+        <source>Parts of the form</source>
+        <target>Parts of the form</target>
+        <note>key: builder.tabs.label</note>
+      </trans-unit>
+      <trans-unit id="builder.tab.questions" resname="builder.tab.questions">
+        <source>Questions</source>
+        <target>Questions</target>
+        <note>key: builder.tab.questions</note>
+      </trans-unit>
+      <trans-unit id="builder.tab.confirmation" resname="builder.tab.confirmation">
+        <source>Confirmation</source>
+        <target>Confirmation</target>
+        <note>key: builder.tab.confirmation</note>
+      </trans-unit>
+      <trans-unit id="builder.tab.notifications" resname="builder.tab.notifications">
+        <source>Notifications</source>
+        <target>Notifications</target>
+        <note>key: builder.tab.notifications</note>
+      </trans-unit>
+      <trans-unit id="builder.palette.title" resname="builder.palette.title">
+        <source>Add a question</source>
+        <target>Add a question</target>
+        <note>key: builder.palette.title</note>
+      </trans-unit>
+      <trans-unit id="builder.palette.hint" resname="builder.palette.hint">
+        <source>Drag a kind of question into a step, or click it to add it at the end of the selected step.</source>
+        <target>Drag a kind of question into a step, or click it to add it at the end of the selected step.</target>
+        <note>key: builder.palette.hint</note>
+      </trans-unit>
+      <trans-unit id="builder.step.number" resname="builder.step.number">
+        <source>Step %number%</source>
+        <target>Step %number%</target>
+        <note>key: builder.step.number</note>
+      </trans-unit>
+      <trans-unit id="builder.step.title" resname="builder.step.title">
+        <source>Title of the step</source>
+        <target>Title of the step</target>
+        <note>key: builder.step.title</note>
+      </trans-unit>
+      <trans-unit id="builder.step.select" resname="builder.step.select">
+        <source>The next question goes to this step</source>
+        <target>The next question goes to this step</target>
+        <note>key: builder.step.select</note>
+      </trans-unit>
+      <trans-unit id="builder.step.add" resname="builder.step.add">
+        <source>Add a step</source>
+        <target>Add a step</target>
+        <note>key: builder.step.add</note>
+      </trans-unit>
+      <trans-unit id="builder.step.remove" resname="builder.step.remove">
+        <source>Delete the step</source>
+        <target>Delete the step</target>
+        <note>key: builder.step.remove</note>
+      </trans-unit>
+      <trans-unit id="builder.step.up" resname="builder.step.up">
+        <source>Move the step up</source>
+        <target>Move the step up</target>
+        <note>key: builder.step.up</note>
+      </trans-unit>
+      <trans-unit id="builder.step.down" resname="builder.step.down">
+        <source>Move the step down</source>
+        <target>Move the step down</target>
+        <note>key: builder.step.down</note>
+      </trans-unit>
+      <trans-unit id="builder.step.empty" resname="builder.step.empty">
+        <source>Drop a question here.</source>
+        <target>Drop a question here.</target>
+        <note>key: builder.step.empty</note>
+      </trans-unit>
+      <trans-unit id="builder.field.untitled" resname="builder.field.untitled">
+        <source>Untitled question</source>
+        <target>Untitled question</target>
+        <note>key: builder.field.untitled</note>
+      </trans-unit>
+      <trans-unit id="builder.field.drag" resname="builder.field.drag">
+        <source>Move the question</source>
+        <target>Move the question</target>
+        <note>key: builder.field.drag</note>
+      </trans-unit>
+      <trans-unit id="builder.field.up" resname="builder.field.up">
+        <source>Move up</source>
+        <target>Move up</target>
+        <note>key: builder.field.up</note>
+      </trans-unit>
+      <trans-unit id="builder.field.down" resname="builder.field.down">
+        <source>Move down</source>
+        <target>Move down</target>
+        <note>key: builder.field.down</note>
+      </trans-unit>
+      <trans-unit id="builder.field.duplicate" resname="builder.field.duplicate">
+        <source>Duplicate</source>
+        <target>Duplicate</target>
+        <note>key: builder.field.duplicate</note>
+      </trans-unit>
+      <trans-unit id="builder.field.remove" resname="builder.field.remove">
+        <source>Delete</source>
+        <target>Delete</target>
+        <note>key: builder.field.remove</note>
+      </trans-unit>
+      <trans-unit id="builder.field.settings" resname="builder.field.settings">
+        <source>Settings of the question</source>
+        <target>Settings of the question</target>
+        <note>key: builder.field.settings</note>
+      </trans-unit>
+      <trans-unit id="builder.field.label" resname="builder.field.label">
+        <source>Question</source>
+        <target>Question</target>
+        <note>key: builder.field.label</note>
+      </trans-unit>
+      <trans-unit id="builder.field.text" resname="builder.field.text">
+        <source>Text</source>
+        <target>Text</target>
+        <note>key: builder.field.text</note>
+      </trans-unit>
+      <trans-unit id="builder.field.help" resname="builder.field.help">
+        <source>Help text</source>
+        <target>Help text</target>
+        <note>key: builder.field.help</note>
+      </trans-unit>
+      <trans-unit id="builder.field.placeholder" resname="builder.field.placeholder">
+        <source>Example shown in the field</source>
+        <target>Example shown in the field</target>
+        <note>key: builder.field.placeholder</note>
+      </trans-unit>
+      <trans-unit id="builder.field.required" resname="builder.field.required">
+        <source>Answer required</source>
+        <target>Answer required</target>
+        <note>key: builder.field.required</note>
+      </trans-unit>
+      <trans-unit id="builder.field.on" resname="builder.field.on">
+        <source>Required</source>
+        <target>Required</target>
+        <note>key: builder.field.on</note>
+      </trans-unit>
+      <trans-unit id="builder.field.off" resname="builder.field.off">
+        <source>Optional</source>
+        <target>Optional</target>
+        <note>key: builder.field.off</note>
+      </trans-unit>
+      <trans-unit id="builder.field.new" resname="builder.field.new">
+        <source>New question</source>
+        <target>New question</target>
+        <note>key: builder.field.new</note>
+      </trans-unit>
+      <trans-unit id="builder.options.title" resname="builder.options.title">
+        <source>Choices</source>
+        <target>Choices</target>
+        <note>key: builder.options.title</note>
+      </trans-unit>
+      <trans-unit id="builder.options.value" resname="builder.options.value">
+        <source>Value kept</source>
+        <target>Value kept</target>
+        <note>key: builder.options.value</note>
+      </trans-unit>
+      <trans-unit id="builder.options.label" resname="builder.options.label">
+        <source>Label shown</source>
+        <target>Label shown</target>
+        <note>key: builder.options.label</note>
+      </trans-unit>
+      <trans-unit id="builder.options.add" resname="builder.options.add">
+        <source>Add a choice</source>
+        <target>Add a choice</target>
+        <note>key: builder.options.add</note>
+      </trans-unit>
+      <trans-unit id="builder.options.remove" resname="builder.options.remove">
+        <source>Delete the choice</source>
+        <target>Delete the choice</target>
+        <note>key: builder.options.remove</note>
+      </trans-unit>
+      <trans-unit id="builder.options.default" resname="builder.options.default">
+        <source>Choice %number%</source>
+        <target>Choice %number%</target>
+        <note>key: builder.options.default</note>
+      </trans-unit>
+      <trans-unit id="builder.submit.label" resname="builder.submit.label">
+        <source>Label of the send button</source>
+        <target>Label of the send button</target>
+        <note>key: builder.submit.label</note>
+      </trans-unit>
+      <trans-unit id="builder.submit.hint" resname="builder.submit.hint">
+        <source>Left empty, the button says "Send".</source>
+        <target>Left empty, the button says "Send".</target>
+        <note>key: builder.submit.hint</note>
+      </trans-unit>
+      <trans-unit id="builder.confirmation.when" resname="builder.confirmation.when">
+        <source>Once the form is sent</source>
+        <target>Once the form is sent</target>
+        <note>key: builder.confirmation.when</note>
+      </trans-unit>
+      <trans-unit id="builder.confirmation.message_option" resname="builder.confirmation.message_option">
+        <source>Show a message</source>
+        <target>Show a message</target>
+        <note>key: builder.confirmation.message_option</note>
+      </trans-unit>
+      <trans-unit id="builder.confirmation.location_option" resname="builder.confirmation.location_option">
+        <source>Go to a page</source>
+        <target>Go to a page</target>
+        <note>key: builder.confirmation.location_option</note>
+      </trans-unit>
+      <trans-unit id="builder.confirmation.message" resname="builder.confirmation.message">
+        <source>Message</source>
+        <target>Message</target>
+        <note>key: builder.confirmation.message</note>
+      </trans-unit>
+      <trans-unit id="builder.confirmation.message_hint" resname="builder.confirmation.message_hint">
+        <source>Left empty, the visitor reads a standard thank-you.</source>
+        <target>Left empty, the visitor reads a standard thank-you.</target>
+        <note>key: builder.confirmation.message_hint</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.label" resname="builder.udw.label">
+        <source>Page</source>
+        <target>Page</target>
+        <note>key: builder.udw.label</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.title" resname="builder.udw.title">
+        <source>Choose the page</source>
+        <target>Choose the page</target>
+        <note>key: builder.udw.title</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.choose" resname="builder.udw.choose">
+        <source>Choose a page</source>
+        <target>Choose a page</target>
+        <note>key: builder.udw.choose</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.change" resname="builder.udw.change">
+        <source>Change</source>
+        <target>Change</target>
+        <note>key: builder.udw.change</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.clear" resname="builder.udw.clear">
+        <source>Clear</source>
+        <target>Clear</target>
+        <note>key: builder.udw.clear</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.empty" resname="builder.udw.empty">
+        <source>No page chosen</source>
+        <target>No page chosen</target>
+        <note>key: builder.udw.empty</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.unavailable" resname="builder.udw.unavailable">
+        <source>The page picker is not available here.</source>
+        <target>The page picker is not available here.</target>
+        <note>key: builder.udw.unavailable</note>
+      </trans-unit>
+      <trans-unit id="builder.udw.page" resname="builder.udw.page">
+        <source>Page %id%</source>
+        <target>Page %id%</target>
+        <note>key: builder.udw.page</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.recipients" resname="builder.notifications.recipients">
+        <source>Addresses that receive each submission (one per line)</source>
+        <target>Addresses that receive each submission (one per line)</target>
+        <note>key: builder.notifications.recipients</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.subject" resname="builder.notifications.subject">
+        <source>Subject of the mail</source>
+        <target>Subject of the mail</target>
+        <note>key: builder.notifications.subject</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.reply_to" resname="builder.notifications.reply_to">
+        <source>Question that holds the visitor's address</source>
+        <target>Question that holds the visitor's address</target>
+        <note>key: builder.notifications.reply_to</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.reply_hint" resname="builder.notifications.reply_hint">
+        <source>The mail is answered to that address. Only e-mail questions are offered.</source>
+        <target>The mail is answered to that address. Only e-mail questions are offered.</target>
+        <note>key: builder.notifications.reply_hint</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.reply_none" resname="builder.notifications.reply_none">
+        <source>None</source>
+        <target>None</target>
+        <note>key: builder.notifications.reply_none</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.copy" resname="builder.notifications.copy">
+        <source>Send a copy to the visitor</source>
+        <target>Send a copy to the visitor</target>
+        <note>key: builder.notifications.copy</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.store" resname="builder.notifications.store">
+        <source>Keep the submissions</source>
+        <target>Keep the submissions</target>
+        <note>key: builder.notifications.store</note>
+      </trans-unit>
+      <trans-unit id="builder.notifications.store_hint" resname="builder.notifications.store_hint">
+        <source>Submissions are listed and exported from the content. Off: they are only mailed.</source>
+        <target>Submissions are listed and exported from the content. Off: they are only mailed.</target>
+        <note>key: builder.notifications.store_hint</note>
+      </trans-unit>
+      <trans-unit id="builder.on" resname="builder.on">
+        <source>On</source>
+        <target>On</target>
+        <note>key: builder.on</note>
+      </trans-unit>
+      <trans-unit id="builder.off" resname="builder.off">
+        <source>Off</source>
+        <target>Off</target>
+        <note>key: builder.off</note>
+      </trans-unit>
+      <trans-unit id="builder.problems.title" resname="builder.problems.title">
+        <source>To fix before publishing</source>
+        <target>To fix before publishing</target>
+        <note>key: builder.problems.title</note>
+      </trans-unit>
+      <trans-unit id="problem.no_questions" resname="problem.no_questions">
+        <source>The form has no question.</source>
+        <target>The form has no question.</target>
+        <note>key: problem.no_questions</note>
+      </trans-unit>
+      <trans-unit id="problem.unknown_kind" resname="problem.unknown_kind">
+        <source>The question "%name%" has a kind that does not exist (%kind%).</source>
+        <target>The question "%name%" has a kind that does not exist (%kind%).</target>
+        <note>key: problem.unknown_kind</note>
+      </trans-unit>
+      <trans-unit id="problem.blank_label" resname="problem.blank_label">
+        <source>The question "%name%" has no text.</source>
+        <target>The question "%name%" has no text.</target>
+        <note>key: problem.blank_label</note>
+      </trans-unit>
+      <trans-unit id="problem.no_options" resname="problem.no_options">
+        <source>The question "%name%" has no choice.</source>
+        <target>The question "%name%" has no choice.</target>
+        <note>key: problem.no_options</note>
+      </trans-unit>
+      <trans-unit id="problem.blank_option" resname="problem.blank_option">
+        <source>A choice of the question "%name%" has no value or no label.</source>
+        <target>A choice of the question "%name%" has no value or no label.</target>
+        <note>key: problem.blank_option</note>
+      </trans-unit>
+      <trans-unit id="problem.duplicate_option" resname="problem.duplicate_option">
+        <source>Two choices of the question "%name%" have the same value.</source>
+        <target>Two choices of the question "%name%" have the same value.</target>
+        <note>key: problem.duplicate_option</note>
+      </trans-unit>
+      <trans-unit id="problem.bad_recipient" resname="problem.bad_recipient">
+        <source>"%address%" is not an e-mail address.</source>
+        <target>"%address%" is not an e-mail address.</target>
+        <note>key: problem.bad_recipient</note>
+      </trans-unit>
+      <trans-unit id="problem.reply_missing" resname="problem.reply_missing">
+        <source>The question that holds the visitor's address does not exist or is not an e-mail question.</source>
+        <target>The question that holds the visitor's address does not exist or is not an e-mail question.</target>
+        <note>key: problem.reply_missing</note>
+      </trans-unit>
+      <trans-unit id="problem.copy_needs_reply" resname="problem.copy_needs_reply">
+        <source>A copy to the visitor needs the question that holds their address.</source>
+        <target>A copy to the visitor needs the question that holds their address.</target>
+        <note>key: problem.copy_needs_reply</note>
+      </trans-unit>
+      <trans-unit id="problem.location_missing" resname="problem.location_missing">
+        <source>The confirmation leads to a page: choose it.</source>
+        <target>The confirmation leads to a page: choose it.</target>
+        <note>key: problem.location_missing</note>
+      </trans-unit>
+      <trans-unit id="tab.name" resname="tab.name">
+        <source>Submissions</source>
+        <target>Submissions</target>
+        <note>key: tab.name</note>
+      </trans-unit>
+      <trans-unit id="tab.empty" resname="tab.empty">
+        <source>Nobody has sent this form yet.</source>
+        <target>Nobody has sent this form yet.</target>
+        <note>key: tab.empty</note>
+      </trans-unit>
+      <trans-unit id="tab.total" resname="tab.total">
+        <source>%count% submissions</source>
+        <target>%count% submissions</target>
+        <note>key: tab.total</note>
+      </trans-unit>
+      <trans-unit id="tab.view_all" resname="tab.view_all">
+        <source>See all the submissions</source>
+        <target>See all the submissions</target>
+        <note>key: tab.view_all</note>
+      </trans-unit>
+      <trans-unit id="tab.forbidden" resname="tab.forbidden">
+        <source>You may not read the submissions of this form.</source>
+        <target>You may not read the submissions of this form.</target>
+        <note>key: tab.forbidden</note>
+      </trans-unit>
+      <trans-unit id="list.title" resname="list.title">
+        <source>Submissions</source>
+        <target>Submissions</target>
+        <note>key: list.title</note>
+      </trans-unit>
+      <trans-unit id="list.created" resname="list.created">
+        <source>Date</source>
+        <target>Date</target>
+        <note>key: list.created</note>
+      </trans-unit>
+      <trans-unit id="list.language" resname="list.language">
+        <source>Language</source>
+        <target>Language</target>
+        <note>key: list.language</note>
+      </trans-unit>
+      <trans-unit id="list.user" resname="list.user">
+        <source>User</source>
+        <target>User</target>
+        <note>key: list.user</note>
+      </trans-unit>
+      <trans-unit id="list.summary" resname="list.summary">
+        <source>Answers</source>
+        <target>Answers</target>
+        <note>key: list.summary</note>
+      </trans-unit>
+      <trans-unit id="list.open" resname="list.open">
+        <source>Open</source>
+        <target>Open</target>
+        <note>key: list.open</note>
+      </trans-unit>
+      <trans-unit id="list.all_languages" resname="list.all_languages">
+        <source>All languages</source>
+        <target>All languages</target>
+        <note>key: list.all_languages</note>
+      </trans-unit>
+      <trans-unit id="list.from" resname="list.from">
+        <source>From</source>
+        <target>From</target>
+        <note>key: list.from</note>
+      </trans-unit>
+      <trans-unit id="list.to" resname="list.to">
+        <source>To</source>
+        <target>To</target>
+        <note>key: list.to</note>
+      </trans-unit>
+      <trans-unit id="list.filter" resname="list.filter">
+        <source>Filter</source>
+        <target>Filter</target>
+        <note>key: list.filter</note>
+      </trans-unit>
+      <trans-unit id="list.export" resname="list.export">
+        <source>Export (CSV)</source>
+        <target>Export (CSV)</target>
+        <note>key: list.export</note>
+      </trans-unit>
+      <trans-unit id="list.empty" resname="list.empty">
+        <source>No submission matches.</source>
+        <target>No submission matches.</target>
+        <note>key: list.empty</note>
+      </trans-unit>
+      <trans-unit id="list.select" resname="list.select">
+        <source>Select the submission</source>
+        <target>Select the submission</target>
+        <note>key: list.select</note>
+      </trans-unit>
+      <trans-unit id="list.delete" resname="list.delete">
+        <source>Delete the selected submissions</source>
+        <target>Delete the selected submissions</target>
+        <note>key: list.delete</note>
+      </trans-unit>
+      <trans-unit id="list.delete_confirm" resname="list.delete_confirm">
+        <source>Delete the selected submissions? This cannot be undone.</source>
+        <target>Delete the selected submissions? This cannot be undone.</target>
+        <note>key: list.delete_confirm</note>
+      </trans-unit>
+      <trans-unit id="list.yes" resname="list.yes">
+        <source>Yes</source>
+        <target>Yes</target>
+        <note>key: list.yes</note>
+      </trans-unit>
+      <trans-unit id="list.no" resname="list.no">
+        <source>No</source>
+        <target>No</target>
+        <note>key: list.no</note>
+      </trans-unit>
+      <trans-unit id="view.title" resname="view.title">
+        <source>Submission %id%</source>
+        <target>Submission %id%</target>
+        <note>key: view.title</note>
+      </trans-unit>
+      <trans-unit id="view.siteaccess" resname="view.siteaccess">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: view.siteaccess</note>
+      </trans-unit>
+      <trans-unit id="view.back" resname="view.back">
+        <source>Back to the list</source>
+        <target>Back to the list</target>
+        <note>key: view.back</note>
+      </trans-unit>
+      <trans-unit id="export.id" resname="export.id">
+        <source>ID</source>
+        <target>ID</target>
+        <note>key: export.id</note>
+      </trans-unit>
+      <trans-unit id="export.created" resname="export.created">
+        <source>Date</source>
+        <target>Date</target>
+        <note>key: export.created</note>
+      </trans-unit>
+      <trans-unit id="export.language" resname="export.language">
+        <source>Language</source>
+        <target>Language</target>
+        <note>key: export.language</note>
+      </trans-unit>
+      <trans-unit id="export.user" resname="export.user">
+        <source>User</source>
+        <target>User</target>
+        <note>key: export.user</note>
+      </trans-unit>
+      <trans-unit id="flash.deleted" resname="flash.deleted">
+        <source>%count% submission(s) deleted.</source>
+        <target>%count% submission(s) deleted.</target>
+        <note>key: flash.deleted</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

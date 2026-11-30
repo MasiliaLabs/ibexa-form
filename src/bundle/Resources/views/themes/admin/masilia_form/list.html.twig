@@ -1,0 +1,81 @@
+{% extends '@ibexadesign/ui/layout.html.twig' %}
+
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+
+{% block body_class %}masilia-form-submissions{% endblock %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
+        { value: content.name, url: path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) },
+        { value: 'list.title'|trans }
+    ]} %}
+{% endblock %}
+
+{% block header %}
+    {% include '@ibexadesign/ui/page_title.html.twig' with { title: 'list.title'|trans } %}
+{% endblock %}
+
+{% block content %}
+    <section class="container ibexa-container">
+        <form method="get" class="masilia-form-filters">
+            <input type="hidden" name="field" value="{{ field.id }}">
+            <label>{{ 'list.language'|trans }}
+                <select name="language">
+                    <option value="">{{ 'list.all_languages'|trans }}</option>
+                    {% for code in languages %}
+                        <option value="{{ code }}" {{ filters.language == code ? 'selected' }}>{{ code }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>{{ 'list.from'|trans }} <input type="date" name="from" value="{{ filters.from }}"></label>
+            <label>{{ 'list.to'|trans }} <input type="date" name="to" value="{{ filters.to }}"></label>
+            <button type="submit" class="btn ibexa-btn ibexa-btn--secondary"><span class="ibexa-btn__label">{{ 'list.filter'|trans }}</span></button>
+            {% if can_export %}
+                <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.export', {contentId: content.id, field: field.id}) }}"><span class="ibexa-btn__label">{{ 'list.export'|trans }}</span></a>
+            {% endif %}
+        </form>
+
+        {% if pager.nbResults == 0 %}
+            <p>{{ 'list.empty'|trans }}</p>
+        {% else %}
+            <form method="post" action="{{ path('masilia.form_builder.submission.delete', {contentId: content.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token(delete_token) }}">
+                <input type="hidden" name="field" value="{{ field.id }}">
+                <table class="table ibexa-table">
+                    <thead>
+                        <tr>
+                            {% if can_delete %}<th></th>{% endif %}
+                            <th>{{ 'list.created'|trans }}</th>
+                            <th>{{ 'list.language'|trans }}</th>
+                            <th>{{ 'list.user'|trans }}</th>
+                            <th>{{ 'list.summary'|trans }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for submission in pager.currentPageResults %}
+                            <tr>
+                                {% if can_delete %}<td><input type="checkbox" name="ids[]" value="{{ submission.id }}" aria-label="{{ 'list.select'|trans }}"></td>{% endif %}
+                                <td>{{ submission.created|date('Y-m-d H:i') }}</td>
+                                <td>{{ submission.languageCode }}</td>
+                                <td>{{ submission.userId ?? '—' }}</td>
+                                <td>
+                                    {%- for answer in submission.answers|slice(0, 3) -%}
+                                        {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
+                                    {%- endfor -%}
+                                </td>
+                                <td><a href="{{ path('masilia.form_builder.submission.view', {contentId: content.id, id: submission.id}) }}">{{ 'list.open'|trans }}</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if can_delete %}
+                    <button type="submit" class="btn ibexa-btn ibexa-btn--ghost" onclick="return confirm({{ 'list.delete_confirm'|trans|json_encode|raw }});"><span class="ibexa-btn__label">{{ 'list.delete'|trans }}</span></button>
+                {% endif %}
+            </form>
+            {% if pager.haveToPaginate %}
+                {% include '@ibexadesign/ui/pagination.html.twig' with { pager: pager } %}
+            {% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

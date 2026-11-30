@@ -1,0 +1,8 @@
+{# What the visitor reads once the form is sent (a confirmation that leads to a page does not come here). #}
+<div class="masilia-form__confirmation" role="status">
+    {% if definition.confirmation.message is not empty %}
+        <p>{{ definition.confirmation.message }}</p>
+    {% else %}
+        <p>{{ 'form.sent'|trans({}, 'masilia_ibexa_form_builder_front') }}</p>
+    {% endif %}
+</div>

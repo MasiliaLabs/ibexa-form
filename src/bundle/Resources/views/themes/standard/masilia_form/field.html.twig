@@ -1,0 +1,25 @@
+{#
+The block of a field of the type masilia_form, for ibexa_render_field(content, 'form').
+
+As the blocks of the other fields of Ibexa do, it has the position of the field (content, versionInfo, field) and draws the rest with a
+controller: the query field calls `ibexa_content::viewAction`, this one the form. `parameters.enabled` is told by the view parameter provider
+of the field type: the form is on for the site and has questions.
+
+Only scalars go to the controller: the fragment can be cached by itself (ESI).
+
+It extends the base template of the fields of Ibexa, which has the block `field_attributes`, as the template of the query field does.
+#}
+{% extends '@IbexaCore/content_fields.html.twig' %}
+
+{% block masilia_form_field %}
+    {% if parameters.enabled|default(false) %}
+        <div {{ block('field_attributes') }}>
+            {{ render(controller('Masilia\\Bundle\\IbexaFormBuilder\\Controller\\FormController::viewAction', {
+                contentId: contentInfo.id,
+                versionNo: versionInfo.versionNo,
+                fieldIdentifier: field.fieldDefIdentifier,
+                languageCode: field.languageCode,
+            })) }}
+        </div>
+    {% endif %}
+{% endblock %}

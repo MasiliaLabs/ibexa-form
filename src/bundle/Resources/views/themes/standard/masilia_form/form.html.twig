@@ -1,0 +1,52 @@
+{#
+The form of a masilia_form field, as the visitor sees it (FormController::viewAction).
+
+- form        the Symfony form view
+- definition  what the editor built: steps, questions (the order of the definition is the order of the page), messages
+- anchor      the id of the form in the page
+- theme       the form theme of the site (setting `form_theme`)
+- sent        the form has just been sent: the message is shown instead of the form
+
+A design dresses it by overriding this template or by naming another form theme. Without JavaScript every step is shown at once.
+#}
+{% form_theme form theme %}
+<div class="masilia-form-wrapper" id="{{ anchor }}">
+    {% if sent %}
+        {% include '@ibexadesign/masilia_form/confirmation.html.twig' with {definition: definition} only %}
+    {% else %}
+        {{ form_start(form, {attr: {
+            class: 'masilia-form',
+            'data-masilia-form': '',
+            'data-label-previous': 'form.previous'|trans({}, 'masilia_ibexa_form_builder_front'),
+            'data-label-next': 'form.next'|trans({}, 'masilia_ibexa_form_builder_front'),
+            'data-label-step': 'form.step'|trans({'%current%': '__current__', '%total%': '__total__'}, 'masilia_ibexa_form_builder_front'),
+        }}) }}
+            {{ form_errors(form) }}
+
+            {% for step in definition.steps %}
+                <fieldset class="masilia-form__step" data-masilia-step>
+                    {% if step.title is not empty %}
+                        <legend class="masilia-form__step-title">{{ step.title }}</legend>
+                    {% endif %}
+                    {% for field in definition.fields|filter(candidate => candidate.step == step.id) %}
+                        {% if field.kind == 'paragraph' %}
+                            <p class="masilia-form__text">{{ field.label }}</p>
+                        {% elseif form.children[field.id] is defined %}
+                            {{ form_row(form.children[field.id]) }}
+                        {% endif %}
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+
+            {# the honeypot: a visitor does not see it, a robot fills it #}
+            <div class="masilia-form__hp" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+                {{ form_widget(form['_website']) }}
+            </div>
+
+            <div class="masilia-form__actions" data-masilia-actions>
+                <button type="submit" class="masilia-form__submit">{{ definition.submitLabel is not empty ? definition.submitLabel : 'form.submit'|trans({}, 'masilia_ibexa_form_builder_front') }}</button>
+            </div>
+        {{ form_end(form) }}
+        <script defer src="{{ asset('bundles/masiliaibexaformbuilder/front/masilia-form.js') }}"></script>
+    {% endif %}
+</div>

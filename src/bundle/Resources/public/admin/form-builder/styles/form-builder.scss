@@ -1,0 +1,265 @@
+// The builder of the forms, in the edit page of a content. The components are the kit's (@masilia-admin-kit/kit); here is its layout.
+@use '@masilia-admin-kit/kit';
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-fb {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    color: ibexa.$ibexa-color-dark;
+    font-size: ibexa.$ibexa-text-font-size;
+}
+
+.masilia-fb-problems {
+    padding: calculateRem(12px) calculateRem(16px);
+    border: calculateRem(1px) solid ibexa.$ibexa-color-danger;
+    border-radius: ibexa.$ibexa-border-radius;
+    background: ibexa.$ibexa-color-white;
+
+    ul {
+        margin: calculateRem(4px) 0 0;
+        padding-left: calculateRem(20px);
+    }
+}
+
+.masilia-fb-tab {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    max-width: calculateRem(720px);
+    padding: calculateRem(16px) 0;
+}
+
+// The steps on the left, the kinds of question to drag on the right.
+.masilia-fb-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calculateRem(240px);
+    gap: calculateRem(24px);
+    align-items: start;
+    padding: calculateRem(16px) 0;
+}
+
+.masilia-fb-steps {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+}
+
+.masilia-fb-step {
+    border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    border-radius: ibexa.$ibexa-border-radius;
+    background: ibexa.$ibexa-color-white;
+
+    &--selected {
+        border-color: ibexa.$ibexa-color-primary;
+    }
+
+    &--over {
+        background: ibexa.$ibexa-color-light-300;
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        gap: calculateRem(8px);
+        padding: calculateRem(8px) calculateRem(12px);
+        border-bottom: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    }
+
+    &__select {
+        display: inline-flex;
+        align-items: center;
+        gap: calculateRem(6px);
+        font-weight: ibexa.$ibexa-font-weight-bold;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    &__actions {
+        display: inline-flex;
+        margin-left: auto;
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(8px);
+        margin: 0;
+        padding: calculateRem(12px);
+        list-style: none;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        padding: calculateRem(16px);
+        color: ibexa.$ibexa-color-dark-400;
+        text-align: center;
+    }
+}
+
+.masilia-fb-field {
+    border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    border-radius: ibexa.$ibexa-border-radius-small;
+    background: ibexa.$ibexa-color-white;
+
+    &--open {
+        border-color: ibexa.$ibexa-color-primary-300;
+    }
+
+    &--invalid {
+        border-color: ibexa.$ibexa-color-danger;
+    }
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        gap: calculateRem(4px);
+        padding: calculateRem(4px) calculateRem(8px);
+    }
+
+    &__handle,
+    &__summary {
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    &__handle {
+        padding: calculateRem(4px);
+        touch-action: none;
+        cursor: grab;
+    }
+
+    &__summary {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: calculateRem(12px);
+        min-width: 0;
+        padding: calculateRem(8px) 0;
+        text-align: left;
+    }
+
+    &__kind {
+        display: inline-flex;
+        align-items: center;
+        gap: calculateRem(4px);
+        color: ibexa.$ibexa-color-dark-400;
+        font-size: ibexa.$ibexa-text-font-size-small;
+        white-space: nowrap;
+    }
+
+    &__title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__required {
+        color: ibexa.$ibexa-color-danger;
+    }
+
+    &__actions {
+        display: inline-flex;
+    }
+}
+
+.masilia-fb-settings {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(12px);
+    padding: calculateRem(12px) calculateRem(16px) calculateRem(16px);
+    border-top: calculateRem(1px) solid ibexa.$ibexa-color-light;
+}
+
+.masilia-fb-options {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(8px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: calculateRem(8px);
+        align-items: center;
+    }
+}
+
+.masilia-fb-palette {
+    position: sticky;
+    top: calculateRem(16px);
+    padding: calculateRem(12px);
+    border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    border-radius: ibexa.$ibexa-border-radius;
+    background: ibexa.$ibexa-color-white;
+
+    &__title {
+        margin: 0 0 calculateRem(4px);
+        font-size: ibexa.$ibexa-text-font-size-medium;
+    }
+
+    &__hint {
+        margin: 0 0 calculateRem(12px);
+        color: ibexa.$ibexa-color-dark-400;
+        font-size: ibexa.$ibexa-text-font-size-small;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(6px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: calculateRem(8px);
+        width: 100%;
+        padding: calculateRem(6px) calculateRem(10px);
+        border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+        border-radius: ibexa.$ibexa-border-radius-small;
+        background: ibexa.$ibexa-color-white;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        touch-action: none;
+        cursor: grab;
+
+        &:hover,
+        &:focus-visible {
+            border-color: ibexa.$ibexa-color-primary;
+        }
+    }
+}
+
+// What follows the pointer while something is dragged.
+.masilia-fb-overlay {
+    padding: calculateRem(8px) calculateRem(14px);
+    border: calculateRem(1px) solid ibexa.$ibexa-color-primary;
+    border-radius: ibexa.$ibexa-border-radius-small;
+    background: ibexa.$ibexa-color-white;
+    box-shadow: 0 calculateRem(4px) calculateRem(12px) rgba(0, 0, 0, 0.15);
+}
+
+@media (max-width: 900px) {
+    .masilia-fb-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .masilia-fb-palette {
+        position: static;
+    }
+}

@@ -1,0 +1,24 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+            # The tables are Ibexa's: its connection, as the gateways of the core use.
+            $connection: '@ibexa.persistence.connection'
+
+    # GatewayInterface is autoconfigured with the tag `ibexa.core.persistence.doctrine_gateway`, which feeds the metadata registry.
+    Masilia\IbexaFormBuilder\Persistence\Gateway\SubmissionGateway: ~
+    Masilia\IbexaFormBuilder\Persistence\Gateway\AnswerGateway: ~
+    Masilia\IbexaFormBuilder\Persistence\SubmissionMapper: ~
+    Masilia\IbexaFormBuilder\Persistence\SubmissionHandler: ~
+
+    # The tables, for a new install and for `ibexa:doctrine:schema:dump-sql`.
+    Masilia\IbexaFormBuilder\EventListener\BuildSchemaSubscriber:
+        arguments:
+            $schemaFilePath: '%masilia_ibexa_form_builder.schema_file%'
+
+    # The tables, for a project that already runs: `ibexa:doctrine:migrations:migrate`.
+    Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration:
+        tags:
+            - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }

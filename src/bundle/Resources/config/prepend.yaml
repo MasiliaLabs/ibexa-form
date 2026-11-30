@@ -1,0 +1,35 @@
+# The texts of the pages of the admin (React) come from the translation domain of this bundle, published to the scripts of the admin.
+bazinga_js_translation:
+    active_domains: [masilia_ibexa_form_builder]
+
+# The block of a field of the type masilia_form, for ibexa_render_field.
+ibexa:
+    system:
+        default:
+            field_templates:
+                - { template: '@ibexadesign/masilia_form/field.html.twig', priority: 0 }
+            # What the Universal Discovery Widget offers to pick the page a confirmation leads to: one location, any content.
+            universal_discovery_widget_module:
+                configuration:
+                    masilia_form_confirmation: { multiple: false, containers_only: false, allow_confirmation: true, allow_redirects: false }
+        # The builder, in the form of a content (the admin siteaccesses only).
+        admin_group:
+            admin_ui_forms:
+                content_edit:
+                    form_templates:
+                        - { template: '@ibexadesign/masilia_form/content_edit_form_fields.html.twig', priority: 1 }
+
+# The forms are protected by a stateless token (same origin, no session): the page that holds one stays cacheable.
+framework:
+    csrf_protection:
+        stateless_token_ids: [masilia_form]
+
+# The files that visitors send with a form are kept outside of public/: only the admin serves them, to who may read the submissions.
+oneup_flysystem:
+    adapters:
+        masilia_form:
+            local:
+                location: '%kernel.project_dir%/var/masilia_form'
+    filesystems:
+        masilia_form:
+            adapter: masilia_form

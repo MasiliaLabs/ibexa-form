@@ -1,0 +1,27 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    php:
+        uses: MasiliaLabs/ibexa-dev-tools/.github/workflows/php.yml@main
+        with:
+            extensions: curl, dom, gd, intl, pdo_mysql, pdo_sqlite, xsl
+
+    # The logic of the builder (the definition, what is done to it, where a drop lands, what is wrong with it) is plain TypeScript:
+    # Node reads it as it is, no package to install.
+    admin:
+        name: Builder scripts
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: src/bundle/Resources/public/admin
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+            - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test form-builder/*/*.test.ts

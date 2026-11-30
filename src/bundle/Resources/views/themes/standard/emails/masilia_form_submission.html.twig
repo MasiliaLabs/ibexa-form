@@ -1,0 +1,38 @@
+{#
+The mail to the people a form names: what the visitor answered, question by question.
+- message  the SubmissionNotificationMessage
+- answers  the answers, in the order of the questions: fieldId, kind, label, value (a text, a number, a list, yes/no, or a file: name, size, type, path)
+- subject  the subject of the mail
+#}
+<!doctype html>
+<html>
+<body style="font-family: sans-serif; color: #222;">
+    <h1 style="font-size: 18px;">{{ subject }}</h1>
+    <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+        {% for answer in answers %}
+            <tr>
+                <th align="left" valign="top" style="border-bottom: 1px solid #ddd;">{{ answer.label }}</th>
+                <td valign="top" style="border-bottom: 1px solid #ddd;">
+                    {%- set value = answer.value -%}
+                    {%- if value is null -%}
+                        &mdash;
+                    {%- elseif value is same as(true) -%}
+                        {{ 'mail.yes'|trans({}, 'masilia_ibexa_form_builder') }}
+                    {%- elseif value is same as(false) -%}
+                        {{ 'mail.no'|trans({}, 'masilia_ibexa_form_builder') }}
+                    {%- elseif value is iterable and value.name is defined -%}
+                        {{ value.name }} ({{ (value.size / 1024)|round(1) }} KB)
+                    {%- elseif value is iterable -%}
+                        {{ value|join(', ') }}
+                    {%- else -%}
+                        {{ value|nl2br }}
+                    {%- endif -%}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    {% if message.submissionId is not null %}
+        <p style="color: #666; font-size: 12px;">{{ 'mail.reference'|trans({'%id%': message.submissionId}, 'masilia_ibexa_form_builder') }}</p>
+    {% endif %}
+</body>
+</html>

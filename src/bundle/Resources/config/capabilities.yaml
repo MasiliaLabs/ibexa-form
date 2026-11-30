@@ -1,0 +1,11 @@
+# What the assistant of masilia/ibexa-ai can do with the forms. Loaded only when that package is installed; the bundle of ibexa-ai tags
+# every Capability it autoconfigures with masilia.ibexa_ai.capability.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Masilia\IbexaFormBuilder\Capability\:
+        resource: '../../../lib/Capability/'
+    Masilia\IbexaFormBuilder\Skill\:
+        resource: '../../../lib/Skill/'

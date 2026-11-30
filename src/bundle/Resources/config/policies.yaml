@@ -1,0 +1,10 @@
+# The submissions of the forms. They are personal data (what visitors typed, sometimes files): each function is given to a role with care,
+# and "all functions" is for administrators only. A function can be limited to the forms of a section or of a subtree (the limitations
+# "Section" and "Subtree" of the role): the role then covers the forms in them, and nothing else. A function without limitation covers every form.
+#   read_submissions   see the submissions of a form (the role must also be allowed to read the content of the form)
+#   export_submissions take the submissions out of the site as a file
+#   delete_submissions delete submissions
+masilia_form:
+    read_submissions: [Section, Subtree]
+    export_submissions: [Section, Subtree]
+    delete_submissions: [Section, Subtree]

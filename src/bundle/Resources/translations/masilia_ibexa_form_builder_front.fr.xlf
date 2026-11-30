@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="form.submit" resname="form.submit">
+        <source>Send</source>
+        <target>Envoyer</target>
+        <note>key: form.submit</note>
+      </trans-unit>
+      <trans-unit id="form.previous" resname="form.previous">
+        <source>Previous</source>
+        <target>Précédent</target>
+        <note>key: form.previous</note>
+      </trans-unit>
+      <trans-unit id="form.next" resname="form.next">
+        <source>Next</source>
+        <target>Suivant</target>
+        <note>key: form.next</note>
+      </trans-unit>
+      <trans-unit id="form.step" resname="form.step">
+        <source>Step %current% of %total%</source>
+        <target>Étape %current% sur %total%</target>
+        <note>key: form.step</note>
+      </trans-unit>
+      <trans-unit id="form.sent" resname="form.sent">
+        <source>Thank you, your message has been sent.</source>
+        <target>Merci, votre message a bien été envoyé.</target>
+        <note>key: form.sent</note>
+      </trans-unit>
+      <trans-unit id="mail.copy.intro" resname="mail.copy.intro">
+        <source>Here is a copy of what you sent us.</source>
+        <target>Voici une copie de ce que vous nous avez envoyé.</target>
+        <note>key: mail.copy.intro</note>
+      </trans-unit>
+      <trans-unit id="mail.yes" resname="mail.yes">
+        <source>Yes</source>
+        <target>Oui</target>
+        <note>key: mail.yes</note>
+      </trans-unit>
+      <trans-unit id="mail.no" resname="mail.no">
+        <source>No</source>
+        <target>Non</target>
+        <note>key: mail.no</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

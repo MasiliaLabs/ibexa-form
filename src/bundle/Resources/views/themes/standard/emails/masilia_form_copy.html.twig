@@ -1,0 +1,33 @@
+{#
+The copy of what the visitor sent, for the visitor who asked for one (the form says so).
+Same variables as masilia_form_submission.html.twig.
+#}
+<!doctype html>
+<html>
+<body style="font-family: sans-serif; color: #222;">
+    <p>{{ 'mail.copy.intro'|trans({}, 'masilia_ibexa_form_builder_front') }}</p>
+    <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+        {% for answer in answers %}
+            <tr>
+                <th align="left" valign="top" style="border-bottom: 1px solid #ddd;">{{ answer.label }}</th>
+                <td valign="top" style="border-bottom: 1px solid #ddd;">
+                    {%- set value = answer.value -%}
+                    {%- if value is null -%}
+                        &mdash;
+                    {%- elseif value is same as(true) -%}
+                        {{ 'mail.yes'|trans({}, 'masilia_ibexa_form_builder_front') }}
+                    {%- elseif value is same as(false) -%}
+                        {{ 'mail.no'|trans({}, 'masilia_ibexa_form_builder_front') }}
+                    {%- elseif value is iterable and value.name is defined -%}
+                        {{ value.name }}
+                    {%- elseif value is iterable -%}
+                        {{ value|join(', ') }}
+                    {%- else -%}
+                        {{ value|nl2br }}
+                    {%- endif -%}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

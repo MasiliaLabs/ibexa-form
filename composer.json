@@ -1,0 +1,115 @@
+{
+    "name": "masilia/ibexa-form-builder",
+    "description": "Forms that editors build in the Ibexa 5 admin, as a field of a content: questions and steps, submissions kept and exported, mail and admin notifications",
+    "keywords": [
+        "ibexa",
+        "ibexa-dxp",
+        "ibexa-5",
+        "symfony-bundle",
+        "form-builder",
+        "forms",
+        "admin-ui"
+    ],
+    "homepage": "https://github.com/MasiliaLabs/ibexa-form-builder",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "MasiliaLabs",
+            "homepage": "https://github.com/MasiliaLabs"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/MasiliaLabs/ibexa-form-builder/issues",
+        "source": "https://github.com/MasiliaLabs/ibexa-form-builder",
+        "security": "https://github.com/MasiliaLabs/ibexa-form-builder/security/policy"
+    },
+    "type": "ibexa-bundle",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/MasiliaLabs/ibexa-dev-tools"
+        }
+    ],
+    "require": {
+        "doctrine/dbal": "^3.8",
+        "ibexa/admin-ui": "^5.0",
+        "ibexa/content-forms": "^5.0",
+        "ibexa/core": "^5.0",
+        "ibexa/core-persistence": "~5.0.0",
+        "ibexa/core-search": "^5.0",
+        "ibexa/cron": "^5.0",
+        "ibexa/doctrine-migrations": "~5.0.0",
+        "ibexa/doctrine-schema": "^5.0",
+        "ibexa/messenger": "^5.0",
+        "ibexa/twig-components": "^5.0",
+        "league/flysystem": "^3.0",
+        "masilia/ibexa-admin-kit": "^0.2.4",
+        "oneup/flysystem-bundle": "^4.0",
+        "pagerfanta/pagerfanta": "^3.8",
+        "php": ">=8.3",
+        "psr/clock": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^7.4",
+        "symfony/console": "^7.4",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/event-dispatcher": "^7.4",
+        "symfony/form": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4",
+        "symfony/mailer": "^7.4",
+        "symfony/messenger": "^7.4",
+        "symfony/mime": "^7.4",
+        "symfony/routing": "^7.4",
+        "symfony/security-csrf": "^7.4",
+        "symfony/translation-contracts": "^3.0",
+        "symfony/validator": "^7.4",
+        "symfony/yaml": "^7.4",
+        "twig/twig": "^3.8"
+    },
+    "require-dev": {
+        "masilia/ibexa-ai": "^3.0",
+        "masilia/ibexa-dev-tools": "^0.2",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "symfony/asset": "^7.4",
+        "symfony/cache": "^7.4",
+        "symfony/rate-limiter": "^7.4",
+        "symfony/translation": "^7.4",
+        "symfony/twig-bridge": "^7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Masilia\\Bundle\\IbexaFormBuilder\\": "src/bundle/",
+            "Masilia\\Contracts\\IbexaFormBuilder\\": "src/contracts/",
+            "Masilia\\IbexaFormBuilder\\": "src/lib/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Masilia\\IbexaFormBuilder\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "phpunit": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "test": [
+            "@phpunit",
+            "@phpstan"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    },
+    "suggest": {
+        "masilia/ibexa-ai": "The assistant reads the kinds of questions and the submissions (form.* capabilities)",
+        "masilia/ibexa-mailer": "The mail transport of each site, set in the admin",
+        "symfony/rate-limiter": "Limits the submissions of a form by visitor",
+        "masilia/ibexa-sites": "Names the sites; a form is shown and kept per siteaccess"
+    }
+}

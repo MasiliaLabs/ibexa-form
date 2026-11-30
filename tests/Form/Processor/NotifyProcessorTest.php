@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Masilia\IbexaFormBuilder\Tests\Form\Processor;
+
+use DateTimeImmutable;
+use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
+use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
+use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
+use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
+use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
+use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\IbexaFormBuilder\Form\Processor\GuardProcessor;
+use Masilia\IbexaFormBuilder\Form\Processor\NotifyProcessor;
+use Masilia\IbexaFormBuilder\Form\Processor\StoreSubmissionProcessor;
+use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaFormBuilder\Tests\Support\SubmittedForm;
+use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use RuntimeException;
+use Stringable;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
+
+final class NotifyProcessorTest extends TestCase
+{
+    /** @var list<object> */
+    private array $posted = [];
+    /** @var list<string> */
+    private array $logged = [];
+    private bool $queueIsDown = false;
+
+    private function processor(array $settings = []): NotifyProcessor
+    {
+        $bus = new class($this) implements MessageBusInterface {
+            public function __construct(private readonly NotifyProcessorTest $test)
+            {
+            }
+
+            public function dispatch(object $message, array $stamps = []): Envelope
+            {
+                $this->test->received($message);
+
+                return new Envelope($message);
+            }
+        };
+        $logger = new class($this) extends AbstractLogger {
+            public function __construct(private readonly NotifyProcessorTest $test)
+            {
+            }
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->test->logged((string) $message);
+            }
+        };
+
+        return new NotifyProcessor($bus, ArrayConfigResolver::settings($settings), $logger);
+    }
+
+    /** @internal for the bus of the test */
+    public function received(object $message): void
+    {
+        if ($this->queueIsDown) {
+            throw new RuntimeException('the queue is down');
+        }
+        $this->posted[] = $message;
+    }
+
+    /** @internal for the logger of the test */
+    public function logged(string $message): void
+    {
+        $this->logged[] = $message;
+    }
+
+    private function sent(?Notifications $notifications = null, bool $skip = false): SubmittedForm
+    {
+        $definition = new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_mail', 'email', 's1', 'E-mail')],
+            notifications: $notifications ?? new Notifications(['staff@example.org'], 'New message', 'f_mail', true),
+        );
+        $sent = SubmittedForm::send(new TestForms(), $definition, ['f_name' => 'Ada', 'f_mail' => 'ada@example.org']);
+        $sent->event->setPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS, [
+            new Answer('f_name', 'text', 'Name', 'Ada'),
+            new Answer('f_mail', 'email', 'E-mail', 'ada@example.org'),
+        ]);
+        $sent->event->setPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION, new Submission(5, 42, 7, 'eng-GB', 3, 'site', null, new DateTimeImmutable(), []));
+        if ($skip) {
+            $sent->event->setPayload(GuardProcessor::PAYLOAD_SKIP, true);
+        }
+
+        return $sent;
+    }
+
+    public function testTheMessageHasWhatTheWorkerNeeds(): void
+    {
+        $this->processor(['from_address' => 'forms@example.org', 'mail.attach_max_size' => 2, 'admin_notification' => true])->onSubmit($this->sent()->event);
+
+        self::assertCount(1, $this->posted);
+        $message = $this->posted[0];
+        self::assertInstanceOf(SubmissionNotificationMessage::class, $message);
+        self::assertSame([42, 7, 'eng-GB', 5], [$message->contentId, $message->fieldDefinitionId, $message->languageCode, $message->submissionId]);
+        self::assertSame(['staff@example.org'], $message->recipients);
+        self::assertSame('New message', $message->subject);
+        self::assertSame('ada@example.org', $message->replyTo);
+        self::assertTrue($message->copyToSubmitter);
+        self::assertSame('forms@example.org', $message->from);
+        self::assertSame(2 * 1024 * 1024, $message->attachMaxSize);
+        self::assertTrue($message->adminNotification);
+        self::assertTrue($message->kept);
+        self::assertSame(
+            [['fieldId' => 'f_name', 'kind' => 'text', 'label' => 'Name', 'value' => 'Ada'], ['fieldId' => 'f_mail', 'kind' => 'email', 'label' => 'E-mail', 'value' => 'ada@example.org']],
+            $message->answers,
+        );
+    }
+
+    public function testAFormARobotFilledTellsNobody(): void
+    {
+        $this->processor()->onSubmit($this->sent(skip: true)->event);
+
+        self::assertSame([], $this->posted);
+    }
+
+    public function testNothingIsPostedWhenThereIsNobodyToTell(): void
+    {
+        $this->processor()->onSubmit($this->sent(new Notifications())->event);
+
+        self::assertSame([], $this->posted);
+    }
+
+    public function testTheAdminAloneIsReasonEnough(): void
+    {
+        $this->processor(['admin_notification' => true])->onSubmit($this->sent(new Notifications())->event);
+
+        self::assertCount(1, $this->posted);
+    }
+
+    public function testACopyNeedsAnAddressThatIsOne(): void
+    {
+        $sent = $this->sent(new Notifications(copyToSubmitter: true, replyToField: 'f_name'));
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertSame([], $this->posted, 'the answer to f_name is "Ada", not an address: nobody to write to');
+    }
+
+    public function testAQueueThatIsDownDoesNotFailTheVisitor(): void
+    {
+        $this->queueIsDown = true;
+
+        $this->processor()->onSubmit($this->sent()->event);
+
+        self::assertSame([], $this->posted);
+        self::assertCount(1, $this->logged);
+        self::assertStringContainsString('could not be handed to the queue', $this->logged[0]);
+    }
+
+    public function testASubmissionThatIsNotKeptSaysSo(): void
+    {
+        $sent = $this->sent();
+        $sent->event->setPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION, null);
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertFalse($this->posted[0]->kept);
+        self::assertNull($this->posted[0]->submissionId);
+    }
+}

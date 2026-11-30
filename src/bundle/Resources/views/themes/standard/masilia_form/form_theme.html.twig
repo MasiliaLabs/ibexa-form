@@ -1,0 +1,30 @@
+{#
+The default form theme of the forms: the markup of Symfony's div layout with the classes of the package (BEM, `masilia-form__*`).
+A design that dresses the forms differently names its own theme with the setting `form_theme`.
+#}
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row -%}
+    <div class="masilia-form__row{% if not valid %} masilia-form__row--invalid{% endif %}">
+        {{- form_label(form) -}}
+        {{- form_widget(form) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row %}
+
+{% block form_errors -%}
+    {% if errors|length > 0 -%}
+        <ul class="masilia-form__errors" role="alert">
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif %}
+{%- endblock form_errors %}
+
+{% block form_help -%}
+    {%- if help is not empty -%}
+        <p class="masilia-form__help">{{ help }}</p>
+    {%- endif -%}
+{%- endblock form_help %}

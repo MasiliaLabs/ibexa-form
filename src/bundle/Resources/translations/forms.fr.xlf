@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file source-language="en" target-language="fr" datatype="plaintext" original="file.ext">
+    <body>
+      <trans-unit id="role.policy.masilia_form" resname="role.policy.masilia_form">
+        <source>Forms</source>
+        <target>Formulaires</target>
+        <note>key: role.policy.masilia_form</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_form.all_functions" resname="role.policy.masilia_form.all_functions">
+        <source>Forms / All functions</source>
+        <target>Formulaires / Toutes les fonctions</target>
+        <note>key: role.policy.masilia_form.all_functions</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_form.read_submissions" resname="role.policy.masilia_form.read_submissions">
+        <source>Forms / Read submissions</source>
+        <target>Formulaires / Voir les réponses</target>
+        <note>key: role.policy.masilia_form.read_submissions</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_form.export_submissions" resname="role.policy.masilia_form.export_submissions">
+        <source>Forms / Export submissions</source>
+        <target>Formulaires / Exporter les réponses</target>
+        <note>key: role.policy.masilia_form.export_submissions</note>
+      </trans-unit>
+      <trans-unit id="role.policy.masilia_form.delete_submissions" resname="role.policy.masilia_form.delete_submissions">
+        <source>Forms / Delete submissions</source>
+        <target>Formulaires / Supprimer les réponses</target>
+        <note>key: role.policy.masilia_form.delete_submissions</note>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

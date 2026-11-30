@@ -1,0 +1,57 @@
+{% extends '@ibexadesign/ui/layout.html.twig' %}
+
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+
+{% block breadcrumbs %}
+    {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
+        { value: content.name, url: path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) },
+        { value: 'list.title'|trans, url: path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) },
+        { value: 'view.title'|trans({'%id%': submission.id}) }
+    ]} %}
+{% endblock %}
+
+{% block header %}
+    {% include '@ibexadesign/ui/page_title.html.twig' with { title: 'view.title'|trans({'%id%': submission.id}) } %}
+{% endblock %}
+
+{% block content %}
+    <section class="container ibexa-container">
+        <dl class="masilia-form-meta">
+            <dt>{{ 'list.created'|trans }}</dt><dd>{{ submission.created|date('Y-m-d H:i:s') }}</dd>
+            <dt>{{ 'list.language'|trans }}</dt><dd>{{ submission.languageCode }}</dd>
+            <dt>{{ 'view.siteaccess'|trans }}</dt><dd>{{ submission.siteaccess }}</dd>
+            <dt>{{ 'list.user'|trans }}</dt><dd>{{ submission.userId ?? '—' }}</dd>
+        </dl>
+        <table class="table ibexa-table">
+            <tbody>
+                {% for answer in submission.answers %}
+                    <tr>
+                        <th scope="row">{{ answer.label }}</th>
+                        <td>
+                            {%- set value = answer.value -%}
+                            {%- if value is null -%}
+                                —
+                            {%- elseif value is same as(true) -%}
+                                {{ 'list.yes'|trans }}
+                            {%- elseif value is same as(false) -%}
+                                {{ 'list.no'|trans }}
+                            {%- elseif value is iterable and value.name is defined -%}
+                                {% if value.path is defined and value.path is not null %}
+                                    <a href="{{ path('masilia.form_builder.submission.file', {contentId: content.id, id: submission.id, fieldId: answer.fieldId}) }}">{{ value.name }}</a>
+                                    ({{ (value.size / 1024)|round(1) }} KB)
+                                {% else %}
+                                    {{ value.name }}
+                                {% endif %}
+                            {%- elseif value is iterable -%}
+                                {{ value|join(', ') }}
+                            {%- else -%}
+                                {{ value|nl2br }}
+                            {%- endif -%}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p><a href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}">{{ 'view.back'|trans }}</a></p>
+    </section>
+{% endblock %}

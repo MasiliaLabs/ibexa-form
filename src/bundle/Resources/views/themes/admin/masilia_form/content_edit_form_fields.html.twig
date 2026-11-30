@@ -1,0 +1,13 @@
+{#
+The field of a masilia_form in the form of a content: a place for the builder (a React app, `form-builder/` of the package, added to the
+scripts of the edit page) and the input that holds what it builds: the definition, as JSON. Without the script, the input is all there is.
+
+The kinds of question the builder offers are in `window.ibexa.adminUiConfig.masiliaFormBuilder`; the widget that picks the page of a
+confirmation is configured by `masilia_form_confirmation`.
+#}
+{% block ezplatform_fieldtype_masilia_form_widget %}
+    <div class="masilia-form-builder"
+         data-input="{{ id }}"
+         data-udw="{{ ibexa_udw_config('masilia_form_confirmation', {})|json_encode|e('html_attr') }}"></div>
+    <input type="hidden" id="{{ id }}" name="{{ full_name }}" value="{{ value }}">
+{% endblock %}

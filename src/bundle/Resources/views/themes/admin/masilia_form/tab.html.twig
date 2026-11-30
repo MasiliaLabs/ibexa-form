@@ -1,0 +1,46 @@
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{#
+The tab "Submissions" of the view of a content that holds a form (SubmissionsTab).
+- submissions  the latest ones
+- total        how many there are
+- forbidden    the user may not read the submissions of this form
+- list_url     the page that lists them all, with its filters
+- export_url   the export
+#}
+<div class="masilia-form-tab">
+    {% if forbidden %}
+        <p class="ibexa-table-header__notice">{{ 'tab.forbidden'|trans }}</p>
+    {% elseif total == 0 %}
+        <p>{{ 'tab.empty'|trans }}</p>
+    {% else %}
+        <p>{{ 'tab.total'|trans({'%count%': total}) }}</p>
+        <table class="table ibexa-table">
+            <thead>
+                <tr>
+                    <th>{{ 'list.created'|trans }}</th>
+                    <th>{{ 'list.language'|trans }}</th>
+                    <th>{{ 'list.summary'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    <tr>
+                        <td>{{ submission.created|date('Y-m-d H:i') }}</td>
+                        <td>{{ submission.languageCode }}</td>
+                        <td>
+                            {%- for answer in submission.answers|slice(0, 2) -%}
+                                {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
+                            {%- endfor -%}
+                        </td>
+                        <td><a href="{{ path('masilia.form_builder.submission.view', {contentId: submission.contentId, id: submission.id}) }}">{{ 'list.open'|trans }}</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p>
+            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ list_url }}"><span class="ibexa-btn__label">{{ 'tab.view_all'|trans }}</span></a>
+            <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ export_url }}"><span class="ibexa-btn__label">{{ 'list.export'|trans }}</span></a>
+        </p>
+    {% endif %}
+</div>

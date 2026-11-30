@@ -1,0 +1,87 @@
+# The submissions of the forms. Loaded by BuildSchemaSubscriber (`ibexa:doctrine:schema:dump-sql`, a new install) and written out in
+# Migrations/InstallSchemaMigration (a project that already runs: `ibexa:doctrine:migrations:migrate`): keep the two together.
+tables:
+    masilia_form_submission:
+        id:
+            id:
+                type: integer
+                nullable: false
+                options:
+                    autoincrement: true
+        fields:
+            content_id:
+                type: integer
+                nullable: false
+            field_definition_id:
+                type: integer
+                nullable: false
+            language_code:
+                type: string
+                nullable: false
+                length: 20
+            version_no:
+                type: integer
+                nullable: false
+            siteaccess:
+                type: string
+                nullable: false
+                length: 64
+            user_id:
+                type: integer
+                nullable: true
+            created:
+                type: integer
+                nullable: false
+        indexes:
+            masilia_form_submission_form_idx:
+                fields:
+                    - content_id
+                    - field_definition_id
+                    - created
+            masilia_form_submission_created_idx:
+                fields:
+                    - created
+
+    masilia_form_submission_answer:
+        id:
+            id:
+                type: integer
+                nullable: false
+                options:
+                    autoincrement: true
+        fields:
+            submission_id:
+                type: integer
+                nullable: false
+            field_id:
+                type: string
+                nullable: false
+                length: 64
+            kind:
+                type: string
+                nullable: false
+                length: 32
+            label:
+                type: string
+                nullable: false
+                length: 255
+            value:
+                type: text
+                nullable: true
+            position:
+                type: integer
+                nullable: false
+        indexes:
+            masilia_form_submission_answer_submission_idx:
+                fields:
+                    - submission_id
+        foreignKeys:
+            masilia_form_submission_answer_submission_fk:
+                foreignTable: masilia_form_submission
+                fields:
+                    - submission_id
+                foreignFields:
+                    - id
+                options:
+                    onDelete: CASCADE
+                    onUpdate: CASCADE

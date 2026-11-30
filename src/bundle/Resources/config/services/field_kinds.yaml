@@ -1,0 +1,11 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    # The kinds of question of the package. FieldKind carries its tag, so autoconfigure is enough: a project adds a kind by
+    # writing a service that implements the interface.
+    Masilia\IbexaFormBuilder\FieldKind\:
+        resource: '../../../../lib/FieldKind/'
+        exclude: ['../../../../lib/FieldKind/Abstract*.php', '../../../../lib/FieldKind/TaggedFieldKindRegistry.php']

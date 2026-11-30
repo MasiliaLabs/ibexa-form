@@ -1,0 +1,34 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    # The submissions for the user who is asking. This is what the other packages and the admin use (the contract, not the class).
+    Masilia\IbexaFormBuilder\Submission\PermissionAwareSubmissionService: ~
+    Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService: '@Masilia\IbexaFormBuilder\Submission\PermissionAwareSubmissionService'
+
+    # The submissions in the admin: the tab of the view of a content, the export, the pages.
+    Masilia\IbexaFormBuilder\Export\CsvExporter: ~
+    Masilia\IbexaFormBuilder\Export\SubmissionExport: ~
+    Masilia\IbexaFormBuilder\Tab\SubmissionsTab:
+        parent: Ibexa\Contracts\AdminUi\Tab\AbstractEventDispatchingTab
+        autowire: true
+        tags:
+            - { name: ibexa.admin_ui.tab, group: location-view }
+    Masilia\Bundle\IbexaFormBuilder\Controller\SubmissionController:
+        public: true
+        tags: [controller.service_arguments]
+        arguments:
+            $files: '@oneup_flysystem.masilia_form_filesystem'
+
+    # What becomes of the submissions: they go with their content, their files go with them, and the oldest go with time.
+    Masilia\IbexaFormBuilder\EventListener\ContentDeletedSubscriber: ~
+    Masilia\IbexaFormBuilder\EventListener\FilesCleanupSubscriber:
+        arguments:
+            $files: '@oneup_flysystem.masilia_form_filesystem'
+    Masilia\IbexaFormBuilder\Purge\SubmissionPurger: ~
+    Masilia\Bundle\IbexaFormBuilder\Command\PurgeSubmissionsCommand:
+        tags:
+            # every night, by `ibexa:cron:run`
+            - { name: ibexa.cron.job, schedule: '15 3 * * *', category: default }
