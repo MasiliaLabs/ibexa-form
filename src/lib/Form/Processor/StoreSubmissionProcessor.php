@@ -15,6 +15,7 @@ use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
 use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
 use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
 use Masilia\IbexaFormBuilder\Form\SubmissionData;
+use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
 use RuntimeException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -40,6 +41,7 @@ final readonly class StoreSubmissionProcessor implements EventSubscriberInterfac
         private SiteAccessServiceInterface $siteAccesses,
         private PermissionResolver $permissions,
         private ConfigResolverInterface $config,
+        private FormBuilderSettings $settings,
     ) {
     }
 
@@ -104,7 +106,7 @@ final readonly class StoreSubmissionProcessor implements EventSubscriberInterfac
             $value = $event->getForm()->get($field->id)->getData();
             $answer = $kind->toAnswer($value, $field);
 
-            if ($value instanceof UploadedFile && is_array($answer->value)) {
+            if ($value instanceof UploadedFile && is_array($answer->value) && $this->isWorthKeeping($value, $data)) {
                 $path = $this->write($value, $data->context->contentId);
                 $written[] = $path;
                 $answer = new Answer($answer->fieldId, $answer->kind, $answer->label, [...$answer->value, 'path' => $path]);
@@ -114,6 +116,20 @@ final readonly class StoreSubmissionProcessor implements EventSubscriberInterfac
         }
 
         return $answers;
+    }
+
+    /**
+     * A file is written for a submission that is kept. For one that is only mailed it is written only to go with the mail: when there is
+     * someone to write to, and it is small enough to be attached; otherwise it would stay on the disk with no row to say so, and no
+     * purge, no deletion of the content, would ever find it. What is not written is still named in the answer.
+     */
+    private function isWorthKeeping(UploadedFile $file, SubmissionData $data): bool
+    {
+        if ($data->definition->store) {
+            return true;
+        }
+
+        return $data->definition->notifications->recipients !== [] && (int) $file->getSize() <= $this->settings->attachMaxSize();
     }
 
     /** The name of the file the visitor sent is only kept as what it was called: the file is stored under a name of ours. */

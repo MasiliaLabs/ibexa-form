@@ -5,7 +5,7 @@ As the blocks of the other fields of Ibexa do, it has the position of the field 
 controller: the query field calls `ibexa_content::viewAction`, this one the form. `parameters.enabled` is told by the view parameter provider
 of the field type: the form is on for the site and has questions.
 
-Only scalars go to the controller: the fragment can be cached by itself (ESI).
+Only scalars go to the controller. The fragment is drawn inline: it reads what a visitor sent in the main request, so it is not for ESI (a fragment fetched on its own would never see a submission).
 
 It extends the base template of the fields of Ibexa, which has the block `field_attributes`, as the template of the query field does.
 #}

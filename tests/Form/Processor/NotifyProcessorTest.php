@@ -32,6 +32,20 @@ final class NotifyProcessorTest extends TestCase
     /** @var list<string> */
     private array $logged = [];
     private bool $queueIsDown = false;
+    private \League\Flysystem\Filesystem $files;
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        $this->directory = sys_get_temp_dir().'/masilia_form_notify_'.bin2hex(random_bytes(4));
+        $this->files = new \League\Flysystem\Filesystem(new \League\Flysystem\Local\LocalFilesystemAdapter($this->directory));
+    }
+
+    protected function tearDown(): void
+    {
+        $this->files->deleteDirectory('');
+        @rmdir($this->directory);
+    }
 
     private function processor(array $settings = []): NotifyProcessor
     {
@@ -58,7 +72,7 @@ final class NotifyProcessorTest extends TestCase
             }
         };
 
-        return new NotifyProcessor($bus, ArrayConfigResolver::settings($settings), $logger);
+        return new NotifyProcessor($bus, ArrayConfigResolver::settings($settings), $logger, $this->files);
     }
 
     /** @internal for the bus of the test */
@@ -168,5 +182,60 @@ final class NotifyProcessorTest extends TestCase
 
         self::assertFalse($this->posted[0]->kept);
         self::assertNull($this->posted[0]->submissionId);
+    }
+
+    private function withAFile(SubmittedForm $sent, bool $kept): void
+    {
+        $this->files->write('42/a.pdf', 'x');
+        $answers = $sent->event->getPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS);
+        $answers[] = new Answer('f_cv', 'file', 'CV', ['name' => 'cv.pdf', 'size' => 1, 'type' => 'application/pdf', 'path' => '42/a.pdf']);
+        $sent->event->setPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS, $answers);
+        if (!$kept) {
+            $sent->event->setPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION, null);
+        }
+    }
+
+    public function testTheFilesOfASubmissionNobodyIsToldOfAndNoRowKeepsAreDeleted(): void
+    {
+        $sent = $this->sent(new Notifications());
+        $this->withAFile($sent, kept: false);
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertSame([], $this->posted);
+        self::assertFalse($this->files->fileExists('42/a.pdf'));
+    }
+
+    public function testTheFilesOfASubmissionTheQueueRefusedAndNoRowKeepsAreDeletedToo(): void
+    {
+        $this->queueIsDown = true;
+        $sent = $this->sent();
+        $this->withAFile($sent, kept: false);
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertFalse($this->files->fileExists('42/a.pdf'));
+    }
+
+    public function testTheFilesOfASubmissionThatIsKeptStayWhateverHappensToTheMessage(): void
+    {
+        $this->queueIsDown = true;
+        $sent = $this->sent();
+        $this->withAFile($sent, kept: true);
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertTrue($this->files->fileExists('42/a.pdf'));
+    }
+
+    public function testTheFilesOfASubmissionThatWasMessagedAreLeftToTheWorker(): void
+    {
+        $sent = $this->sent();
+        $this->withAFile($sent, kept: false);
+
+        $this->processor()->onSubmit($sent->event);
+
+        self::assertCount(1, $this->posted);
+        self::assertTrue($this->files->fileExists('42/a.pdf'), 'the worker deletes it once the mail is sent');
     }
 }

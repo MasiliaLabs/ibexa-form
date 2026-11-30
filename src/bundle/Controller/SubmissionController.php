@@ -10,6 +10,8 @@ use Generator;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Contracts\AdminUi\Notification\TranslatableNotificationHandlerInterface;
 use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
@@ -136,12 +138,21 @@ final class SubmissionController extends Controller
         $field = $request->request->getInt('field');
 
         $deleted = 0;
+        $refused = 0;
         foreach (array_unique(array_map('intval', $request->request->all('ids'))) as $id) {
-            $this->submissions->deleteSubmission($this->submission($contentId, $id));
-            ++$deleted;
+            try {
+                $this->submissions->deleteSubmission($this->submission($contentId, $id));
+                ++$deleted;
+            } catch (UnauthorizedException|NotFoundException|NotFoundHttpException) {
+                // one that cannot be deleted does not stop the others; the person is told how many
+                ++$refused;
+            }
         }
         if ($deleted > 0) {
             $this->notifications->success('flash.deleted', ['%count%' => $deleted], self::DOMAIN);
+        }
+        if ($refused > 0) {
+            $this->notifications->warning('flash.not_deleted', ['%count%' => $refused], self::DOMAIN);
         }
 
         return $this->redirectToRoute('masilia.form_builder.submission.list', ['contentId' => $contentId] + ($field > 0 ? ['field' => $field] : []));

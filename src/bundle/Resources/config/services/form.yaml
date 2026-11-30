@@ -48,6 +48,7 @@ services:
     Masilia\IbexaFormBuilder\Form\Processor\NotifyProcessor:
         arguments:
             $bus: '@ibexa.messenger.bus'
+            $files: '@oneup_flysystem.masilia_form_filesystem'
 
     # The field in the form of a content (the builder), and what the builder is told of the kinds.
     Masilia\IbexaFormBuilder\Form\Type\FormDefinitionType: ~

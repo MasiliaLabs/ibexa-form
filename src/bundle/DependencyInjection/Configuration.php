@@ -50,7 +50,7 @@ final class Configuration extends SiteAccessAware\Configuration
             ->end()
             ->arrayNode('mail')
                 ->children()
-                    ->integerNode('attach_max_size')->min(0)->info('In megabytes: the files up to this size are attached to the mail, the others are linked (default 5)')->end()
+                    ->integerNode('attach_max_size')->min(0)->info('In megabytes: the files up to this size are attached to the mail, a larger one is only named in it (default 5)')->end()
                 ->end()
             ->end()
             ->integerNode('retention_days')

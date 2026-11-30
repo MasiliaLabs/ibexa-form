@@ -44,14 +44,11 @@ final readonly class SubmissionNotificationHandler
 
     public function __invoke(SubmissionNotificationMessage $message): void
     {
-        try {
-            $this->mails($message);
-        } finally {
-            // a submission that is not kept leaves nothing behind once it is told: its files went with the mail
-            if (!$message->kept) {
-                foreach ($message->files() as $path) {
-                    $this->files->delete($path);
-                }
+        // A mail that fails is tried again by the queue, with its files: they go only once it has been sent.
+        $this->mails($message);
+        if (!$message->kept) {
+            foreach ($message->files() as $path) {
+                $this->files->delete($path);
             }
         }
 

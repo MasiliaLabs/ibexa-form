@@ -58,7 +58,7 @@ final class ProcessorsTest extends TestCase
         @rmdir($this->directory);
     }
 
-    private function store(?int $userId = null, bool $anonymous = false): StoreSubmissionProcessor
+    private function store(?int $userId = null, bool $anonymous = false, array $settings = []): StoreSubmissionProcessor
     {
         $permissions = $this->createMock(PermissionResolver::class);
         $permissions->method('getCurrentUserReference')->willReturn(new UserReference($anonymous ? 10 : ($userId ?? 14)));
@@ -72,6 +72,7 @@ final class ProcessorsTest extends TestCase
             $siteAccesses,
             $permissions,
             new ArrayConfigResolver(['anonymous_user_id' => 10]),
+            ArrayConfigResolver::settings($settings),
         );
     }
 
@@ -204,6 +205,59 @@ final class ProcessorsTest extends TestCase
         self::assertSame([], $this->submissions->kept);
         self::assertSame([], $this->written());
         self::assertFalse($sent->event->hasPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS));
+    }
+
+    // ---- a form that is only mailed: its files are written only to go with the mail
+
+    private function mailed(array $recipients): FormDefinition
+    {
+        return new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_cv', 'file', 's1', 'CV')],
+            store: false,
+            notifications: new \Masilia\Contracts\IbexaFormBuilder\Definition\Notifications($recipients),
+        );
+    }
+
+    public function testAFileOfAFormThatIsOnlyMailedIsWrittenWhenSomeoneIsToldOfIt(): void
+    {
+        $sent = SubmittedForm::send($this->forms, $this->mailed(['staff@example.org']), ['f_name' => 'Ada', 'f_cv' => $this->upload()]);
+
+        $this->store()->onSubmit($sent->event);
+
+        self::assertCount(1, $this->written());
+        self::assertNotNull($sent->event->getPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS)[1]->value['path']);
+    }
+
+    public function testAFileOfAFormThatIsOnlyMailedToNobodyIsNeverWritten(): void
+    {
+        $sent = SubmittedForm::send($this->forms, $this->mailed([]), ['f_name' => 'Ada', 'f_cv' => $this->upload()]);
+
+        $this->store()->onSubmit($sent->event);
+
+        self::assertSame([], $this->written(), 'no row would say it is there: nothing would ever delete it');
+        $cv = $sent->event->getPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS)[1]->value;
+        self::assertSame('my cv.pdf', $cv['name'], 'it is still named');
+        self::assertNull($cv['path']);
+    }
+
+    public function testAFileTooLargeToBeAttachedIsNotWrittenForAFormThatIsOnlyMailed(): void
+    {
+        $sent = SubmittedForm::send($this->forms, $this->mailed(['staff@example.org']), ['f_name' => 'Ada', 'f_cv' => $this->upload()]);
+
+        // the site attaches nothing above 0 MB: the file could only be thrown away after the mail
+        $this->store(settings: ['mail.attach_max_size' => 0])->onSubmit($sent->event);
+
+        self::assertSame([], $this->written());
+    }
+
+    public function testAFileOfAKeptSubmissionIsAlwaysWrittenWhateverItsSize(): void
+    {
+        $sent = SubmittedForm::send($this->forms, SubmittedForm::definition(), ['f_name' => 'Ada', 'f_cv' => $this->upload()]);
+
+        $this->store(settings: ['mail.attach_max_size' => 0])->onSubmit($sent->event);
+
+        self::assertCount(1, $this->written());
     }
 
     // ---- the confirmation

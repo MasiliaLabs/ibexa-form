@@ -78,6 +78,11 @@ With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.subm
 
 ## Known limits
 
+- **The visitor's address and the rate limit.** `rate_limit` tells visitors apart by `Request::getClientIp()`: behind Varnish or any proxy, set `framework.trusted_proxies` (and `trusted_headers`), or every visitor has the address of the proxy and one of them can use up the share of all.
+- **A form that does not keep its submissions (`store: false`)** is only mailed. Its files go with the mail and are deleted once it is sent, so only a file up to `mail.attach_max_size` is written at all, and only when the form names someone to write to; a larger one is named in the mail and dropped. A mail that fails is tried again by the queue with its files; a message that fails for good leaves them in `var/masilia_form/` (look in the failed messages of the queue).
+- **The page draws the form inline** (`render(controller())`): it reads what a visitor sent in the main request, so the fragment is not for ESI.
+- **A policy with no limitation** (`masilia_form/read_submissions` without section or subtree) covers every form; the right to read the content of the form is asked on top for a limited policy and in the pages of the admin, not for a user whose policy is unlimited when the service is used directly (the assistant, a command).
+
 - The builder and the pages of the admin were written without being driven in a browser; a first pass by a person is expected.
 - A siteaccess that is a registry of its own (`masilia/ibexa-sites`) is read as any other siteaccess.
 - The steps of the builder move with buttons, the questions with the mouse or the keyboard.

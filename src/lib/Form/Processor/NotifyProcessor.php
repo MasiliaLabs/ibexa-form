@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaFormBuilder\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
+use League\Flysystem\FilesystemOperator;
 use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
 use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
 use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
@@ -28,6 +29,7 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
         private MessageBusInterface $bus,
         private FormBuilderSettings $settings,
         private LoggerInterface $logger,
+        private FilesystemOperator $files,
     ) {
     }
 
@@ -51,11 +53,12 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
         $replyTo = $this->replyTo($answers, $notifications->replyToField);
         $copy = $notifications->copyToSubmitter && $replyTo !== null;
         $adminNotification = $this->settings->adminNotification();
+        $submission = $event->hasPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) ? $event->getPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) : null;
         if ($notifications->recipients === [] && !$copy && !$adminNotification) {
+            $this->discardFiles($answers, $submission);
+
             return;
         }
-
-        $submission = $event->hasPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) ? $event->getPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) : null;
 
         try {
             $this->bus->dispatch(new SubmissionNotificationMessage(
@@ -79,6 +82,22 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
                 'submissionId' => $submission instanceof Submission ? $submission->id : null,
                 'exception' => $e,
             ]);
+            $this->discardFiles($answers, $submission);
+        }
+    }
+
+    /** What nobody will be told of, and no row keeps, has no reason to stay on the disk: a submission that is kept keeps its files. */
+    /** @param list<Answer> $answers */
+    private function discardFiles(array $answers, mixed $submission): void
+    {
+        if ($submission instanceof Submission) {
+            return;
+        }
+        foreach ($answers as $answer) {
+            $path = is_array($answer->value) ? ($answer->value['path'] ?? null) : null;
+            if (is_string($path) && $path !== '') {
+                $this->files->delete($path);
+            }
         }
     }
 

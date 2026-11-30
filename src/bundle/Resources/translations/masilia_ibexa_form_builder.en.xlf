@@ -677,6 +677,11 @@
         <target>%count% submission(s) deleted.</target>
         <note>key: flash.deleted</note>
       </trans-unit>
+      <trans-unit id="flash.not_deleted" resname="flash.not_deleted">
+        <source>%count% submission(s) could not be deleted.</source>
+        <target>%count% submission(s) could not be deleted.</target>
+        <note>key: flash.not_deleted</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

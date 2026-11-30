@@ -236,7 +236,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         self::assertTrue($this->files->fileExists('42/a.pdf'));
     }
 
-    public function testAMailThatFailsLetsTheQueueTryAgainAndTheFilesAreStillGoneWhenNotKept(): void
+    public function testAMailThatFailsLetsTheQueueTryAgainWithItsFilesStillThere(): void
     {
         $this->mailFails = true;
         $answers = [$this->fileAnswer('42/a.pdf', 100)];
@@ -248,6 +248,12 @@ final class SubmissionNotificationHandlerTest extends TestCase
         }
 
         self::assertSame([], $this->notifications, 'the admin is told once the mail is sent, not before: a second try would tell twice');
+        self::assertTrue($this->files->fileExists('42/a.pdf'), 'the second try attaches it: the file goes only once the mail has been sent');
+
+        $this->mailFails = false;
+        ($this->handler())($this->message(answers: $answers, kept: false, admin: true));
+
+        self::assertCount(1, $this->mails[0]->getAttachments());
         self::assertFalse($this->files->fileExists('42/a.pdf'));
     }
 
