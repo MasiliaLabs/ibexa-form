@@ -20,7 +20,7 @@ The tab "Submissions" of the view of a content that holds a form (SubmissionsTab
             {% set col_raw %}<a href="{{ path('masilia.form_builder.submission.view', {contentId: submission.contentId, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
             {% set summary_raw %}
                 {%- for answer in submission.answers|slice(0, 2) -%}
-                    {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
+                    {{ answer.label }}: {{ answer.value is same as(true) ? 'list.yes'|trans : (answer.value is same as(false) ? 'list.no'|trans : (answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value)) }}{{ not loop.last ? ' · ' : '' }}
                 {%- endfor -%}
             {% endset %}
             {% set body_rows = body_rows|merge([{cols: [

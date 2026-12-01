@@ -54,6 +54,23 @@ final class SubmissionsTabTemplateTest extends TestCase
         self::assertStringNotContainsString('Ada <i>', $html);
     }
 
+    public function testTheHeadlineHasItsPlural(): void
+    {
+        self::assertStringContainsString('1 submission', $this->render([$this->submission(5)], 1)[0]);
+        self::assertStringNotContainsString('1 submissions', $this->render([$this->submission(5)], 1)[0]);
+        self::assertStringContainsString('2 submissions', $this->render([$this->submission(5), $this->submission(6)], 2)[0]);
+    }
+
+    public function testACheckboxAnswerIsYesOrNoInTheSummary(): void
+    {
+        $submission = new Submission(5, 42, 7, 'eng-GB', 1, 'site', null, new DateTimeImmutable('2026-06-15 10:30:00 UTC'), [
+            new Answer('f_agree', 'checkbox', 'Agreed', true),
+            new Answer('f_news', 'checkbox', 'News', false),
+        ]);
+
+        self::assertStringContainsString('Agreed: Yes · News: No', $this->render([$submission], 1)[0]);
+    }
+
     public function testTheTwoActionsAreInTheHeaderOfTheTable(): void
     {
         [, $dom] = $this->render([$this->submission(5)], 1);

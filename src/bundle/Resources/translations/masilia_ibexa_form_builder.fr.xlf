@@ -539,7 +539,7 @@
       </trans-unit>
       <trans-unit id="tab.total" resname="tab.total">
         <source>%count% submissions</source>
-        <target>%count% réponses</target>
+        <target>{0} Aucune réponse|{1} 1 réponse|]1,Inf[ %count% réponses</target>
         <note>key: tab.total</note>
       </trans-unit>
       <trans-unit id="tab.view_all" resname="tab.view_all">

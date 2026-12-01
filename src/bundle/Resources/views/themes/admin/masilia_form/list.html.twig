@@ -48,7 +48,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
                 {% endset %}
                 {% include '@ibexadesign/ui/component/dropdown/dropdown.html.twig' with {
                     source: language_source,
-                    choices: language_choices,
+                    choices: languages|map(code => {value: code, label: code}),
                     value: filters.language,
                     placeholder: all_languages,
                     translation_domain: false,
@@ -95,7 +95,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
 
             {% set col_raw %}
                 {%- for answer in submission.answers|slice(0, 3) -%}
-                    {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
+                    {{ answer.label }}: {{ answer.value is same as(true) ? 'list.yes'|trans : (answer.value is same as(false) ? 'list.no'|trans : (answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value)) }}{{ not loop.last ? ' · ' : '' }}
                 {%- endfor -%}
             {% endset %}
             {% set cols = cols|merge([

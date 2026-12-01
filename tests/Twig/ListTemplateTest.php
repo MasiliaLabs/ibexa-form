@@ -75,6 +75,38 @@ final class ListTemplateTest extends TestCase
         self::assertStringContainsString('Results (2)', $html, 'with a filter the list says it has results');
     }
 
+    public function testTheDropdownListsAllLanguagesOnceAndEachLanguageOnce(): void
+    {
+        foreach (['' => 'no filter', 'fre-FR' => 'a language chosen'] as $chosen => $case) {
+            [, $dom] = $this->render(['filters' => ['language' => $chosen, 'from' => '', 'to' => '']]);
+
+            self::assertSame(1, $dom->query('//li[contains(@class,"ibexa-dropdown__item")][@data-value=""]')->length, 'All languages, once ('.$case.')');
+            self::assertSame(1, $dom->query('//li[contains(@class,"ibexa-dropdown__item")][@data-value="fre-FR"]')->length);
+            self::assertSame(3, $dom->query('//li[contains(@class,"ibexa-dropdown__item")]')->length, 'all languages + the two languages of the content');
+        }
+    }
+
+    public function testTheBoxesOfTheLinesAreInTheFormThatIsPosted(): void
+    {
+        [, $dom] = $this->render();
+
+        self::assertSame(2, $dom->query('//form[@method="post"]//input[@name="ids[]"]')->length, 'what is sent is what is checked');
+        self::assertSame(0, $dom->query('//form[@method="get"]//input[@name="ids[]"]')->length);
+    }
+
+    public function testACheckboxAnswerIsYesOrNoInTheSummary(): void
+    {
+        $submission = new Submission(1, 42, 7, 'eng-GB', 1, 'site', null, new DateTimeImmutable('2026-06-15 10:00:00 UTC'), [
+            new Answer('f_agree', 'checkbox', 'Agreed', true),
+            new Answer('f_news', 'checkbox', 'News', false),
+            new Answer('f_more', 'checkbox', 'More', true),
+        ]);
+
+        [$html] = $this->render(['pager' => new Pagerfanta(new ArrayAdapter([$submission]))]);
+
+        self::assertStringContainsString('Agreed: Yes · News: No · More: Yes', $html);
+    }
+
     public function testResetIsOnlyThereWhenAFilterIs(): void
     {
         self::assertSame(0, $this->render()[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
