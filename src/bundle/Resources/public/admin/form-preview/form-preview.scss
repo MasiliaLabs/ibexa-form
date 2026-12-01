@@ -16,6 +16,13 @@
         margin-bottom: calculateRem(16px);
     }
 
+    // the title of a step is the header of a block of Ibexa: in a tab it has a margin above it, and none below. In the card of the form
+    // it is the first thing, and the first question follows it.
+    [data-masilia-preview-step] .ibexa-table-header {
+        margin-top: 0;
+        margin-bottom: calculateRem(24px);
+    }
+
     // a long title of a step is cut, it does not make the switcher wider than the form
     .ibexa-tab-switcher__tab {
         flex: 1 1 0;

@@ -36,9 +36,9 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; wit
         {% for step in definition.steps %}
             {% set questions = definition.fieldsOf(step.id) %}
             <section data-masilia-preview-step{{ several ? ' role="tabpanel"' : '' }}>
-                <h5 class="mt-4">
-                    {{- step.title is not empty ? step.title : (several ? 'preview.step'|trans({'%number%': loop.index}) : 'preview.questions'|trans) -}}
-                </h5>
+                {% include '@ibexadesign/ui/component/table/table_header.html.twig' with {
+                    headline: step.title is not empty ? step.title : (several ? 'preview.step'|trans({'%number%': loop.index}) : 'preview.questions'|trans),
+                } only %}
                 {% for question in questions %}
                     {% if question.kind == 'paragraph' %}
                         <p>{{ question.label }}</p>
@@ -85,30 +85,44 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; wit
 
 {% set submissions_link %}<a href="{{ path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) }}#{{ submissions_fragment }}">{{ 'preview.see_submissions'|trans }}</a>{% endset %}
 
-{% set items = [
+{# the settings of the form, in blocks of details as the tab "Details" of Ibexa has them: each block its header, each datum a label above its value #}
+{% set sending = [
     {label: 'preview.submit_label'|trans, content: submit_label},
     {label: 'preview.confirmation'|trans}|merge(after),
-    {label: 'preview.notifications'|trans, content: recipients ~ (definition.notifications.copyToSubmitter ? ' · ' ~ 'preview.copy'|trans : '')},
+] %}
+
+{% set notifications = [
+    {label: 'preview.notifications'|trans, content: recipients},
+    {label: 'preview.copy_to_visitor'|trans, content: definition.notifications.copyToSubmitter ? 'list.yes'|trans : 'list.no'|trans},
 ] %}
 {% if definition.notifications.subject is not empty %}
-    {% set items = items|merge([{label: 'preview.subject'|trans, content: definition.notifications.subject}]) %}
+    {% set notifications = notifications|merge([{label: 'preview.subject'|trans, content: definition.notifications.subject}]) %}
 {% endif %}
 {% if reply_field is not null %}
-    {% set items = items|merge([{label: 'preview.reply_to'|trans, content: reply_field.label}]) %}
+    {% set notifications = notifications|merge([{label: 'preview.reply_to'|trans, content: reply_field.label}]) %}
 {% endif %}
-{% set items = items|merge([
+
+{% set submissions = [
     definition.store
         ? {label: 'preview.storage'|trans, content_raw: ('preview.stored'|trans|e) ~ ' ' ~ submissions_link}
         : {label: 'preview.storage'|trans, content: 'preview.not_stored'|trans},
-]) %}
+] %}
 
-<div class="mt-4">
-    {% include '@ibexadesign/ui/component/details/details.html.twig' with {
-        headline: 'preview.configuration'|trans,
-        is_small_headline: true,
-        view_mode: 'vertical',
-        item_inline: true,
-        items: items,
-    } only %}
-</div>
+{% include '@ibexadesign/ui/component/details/details.html.twig' with {
+    headline: 'preview.section_sending'|trans,
+    is_small_headline: true,
+    items: sending,
+} only %}
+
+{% include '@ibexadesign/ui/component/details/details.html.twig' with {
+    headline: 'preview.section_notifications'|trans,
+    is_small_headline: true,
+    items: notifications,
+} only %}
+
+{% include '@ibexadesign/ui/component/details/details.html.twig' with {
+    headline: 'preview.section_submissions'|trans,
+    is_small_headline: true,
+    items: submissions,
+} only %}
 </div>

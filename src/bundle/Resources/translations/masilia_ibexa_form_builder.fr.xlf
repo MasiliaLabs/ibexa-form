@@ -707,14 +707,9 @@
         <target>Personne (aucun mail n'est envoyé).</target>
         <note>key: preview.nobody</note>
       </trans-unit>
-      <trans-unit id="preview.copy" resname="preview.copy">
-        <source>a copy goes to the visitor</source>
-        <target>une copie part chez le visiteur</target>
-        <note>key: preview.copy</note>
-      </trans-unit>
       <trans-unit id="preview.storage" resname="preview.storage">
-        <source>Submissions</source>
-        <target>Réponses</target>
+        <source>Storage</source>
+        <target>Conservation</target>
         <note>key: preview.storage</note>
       </trans-unit>
       <trans-unit id="preview.stored" resname="preview.stored">
@@ -726,11 +721,6 @@
         <source>Not kept: they are only mailed.</source>
         <target>Non conservées : elles ne sont que envoyées par mail.</target>
         <note>key: preview.not_stored</note>
-      </trans-unit>
-      <trans-unit id="preview.configuration" resname="preview.configuration">
-        <source>Configuration</source>
-        <target>Configuration</target>
-        <note>key: preview.configuration</note>
       </trans-unit>
       <trans-unit id="preview.submit_default" resname="preview.submit_default">
         <source>Send</source>
@@ -826,6 +816,26 @@
         <source>Period</source>
         <target>Période</target>
         <note>key: list.period</note>
+      </trans-unit>
+      <trans-unit id="preview.section_sending" resname="preview.section_sending">
+        <source>Sending</source>
+        <target>Envoi</target>
+        <note>key: preview.section_sending</note>
+      </trans-unit>
+      <trans-unit id="preview.section_notifications" resname="preview.section_notifications">
+        <source>Notifications</source>
+        <target>Notifications</target>
+        <note>key: preview.section_notifications</note>
+      </trans-unit>
+      <trans-unit id="preview.section_submissions" resname="preview.section_submissions">
+        <source>Submissions</source>
+        <target>Réponses</target>
+        <note>key: preview.section_submissions</note>
+      </trans-unit>
+      <trans-unit id="preview.copy_to_visitor" resname="preview.copy_to_visitor">
+        <source>Copy to the visitor</source>
+        <target>Copie au visiteur</target>
+        <note>key: preview.copy_to_visitor</note>
       </trans-unit>
     </body>
   </file>
