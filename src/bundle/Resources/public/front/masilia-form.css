@@ -1,0 +1,312 @@
+/*
+ * The forms of masilia/ibexa-form-builder on the front office.
+ *
+ * A theme dresses them by giving values to the custom properties below (on `.masilia-form-wrapper`), not by rewriting the rules. The
+ * defaults are in :where(), which has no specificity: a rule of a theme wins whatever is loaded first (this sheet is linked from the
+ * body, after the CSS of the theme).
+ *
+ *   --masilia-form-accent           buttons, checked boxes, focus, the confirmation
+ *   --masilia-form-accent-contrast  text on the accent
+ *   --masilia-form-accent-text      the accent as text or outline on the surface (the accent itself when it reads on it)
+ *   --masilia-form-text, --masilia-form-muted   text; help and progress
+ *   --masilia-form-border, --masilia-form-surface   fields
+ *   --masilia-form-error            required mark, invalid field, error messages
+ *   --masilia-form-focus            outline of the focused field (the accent by default)
+ *   --masilia-form-radius, --masilia-form-gap, --masilia-form-font
+ *
+ * Logical properties throughout: the forms of an Arabic site (right to left) need no other sheet.
+ */
+:where(.masilia-form-wrapper) {
+    --masilia-form-accent: #1f4e79;
+    --masilia-form-accent-contrast: #ffffff;
+    --masilia-form-accent-text: var(--masilia-form-accent);
+    --masilia-form-text: #1c2430;
+    --masilia-form-muted: #5b6575;
+    --masilia-form-border: #c9d0da;
+    --masilia-form-surface: #ffffff;
+    --masilia-form-error: #b42318;
+    --masilia-form-focus: var(--masilia-form-accent);
+    --masilia-form-radius: 0.5rem;
+    --masilia-form-gap: 1.25rem;
+    --masilia-form-font: inherit;
+}
+
+.masilia-form-wrapper {
+    max-width: 40rem;
+    color: var(--masilia-form-text);
+    font-family: var(--masilia-form-font);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.masilia-form-wrapper *,
+.masilia-form-wrapper *::before,
+.masilia-form-wrapper *::after {
+    box-sizing: border-box;
+}
+
+/* what the script hides (the steps, the buttons that do not apply) stays hidden whatever a rule below gives it */
+.masilia-form-wrapper [hidden] {
+    display: none !important;
+}
+
+.masilia-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--masilia-form-gap);
+}
+
+/* ---- steps ------------------------------------------------------------------------------------------------------------- */
+.masilia-form__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--masilia-form-gap);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.masilia-form__step-title {
+    margin: 0 0 0.25rem;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.masilia-form__text {
+    margin: 0;
+    color: var(--masilia-form-muted);
+}
+
+/* ---- rows -------------------------------------------------------------------------------------------------------------- */
+.masilia-form__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.masilia-form__row > label {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.masilia-form__row > label.required::after {
+    content: ' *';
+    color: var(--masilia-form-error);
+}
+
+.masilia-form__help {
+    margin: 0;
+    color: var(--masilia-form-muted);
+    font-size: 0.875rem;
+}
+
+.masilia-form__errors {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--masilia-form-error);
+    font-size: 0.875rem;
+}
+
+/* ---- fields ------------------------------------------------------------------------------------------------------------ */
+.masilia-form input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='submit'], [type='button']),
+.masilia-form select,
+.masilia-form textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--masilia-form-border);
+    border-radius: var(--masilia-form-radius);
+    background: var(--masilia-form-surface);
+    color: inherit;
+    font: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.masilia-form textarea {
+    min-height: 8rem;
+    resize: vertical;
+}
+
+.masilia-form ::placeholder {
+    color: var(--masilia-form-muted);
+    opacity: 0.8;
+}
+
+.masilia-form input:focus-visible,
+.masilia-form select:focus-visible,
+.masilia-form textarea:focus-visible {
+    border-color: var(--masilia-form-focus);
+    outline: 2px solid var(--masilia-form-focus);
+    outline-offset: 1px;
+}
+
+.masilia-form input[type='file'] {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px dashed var(--masilia-form-border);
+    border-radius: var(--masilia-form-radius);
+    background: var(--masilia-form-surface);
+    color: inherit;
+    font: inherit;
+}
+
+.masilia-form input[type='file']::file-selector-button {
+    margin-inline-end: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 0;
+    border-radius: calc(var(--masilia-form-radius) - 2px);
+    background: var(--masilia-form-accent);
+    color: var(--masilia-form-accent-contrast);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.masilia-form__row--invalid input:not([type='checkbox'], [type='radio']),
+.masilia-form__row--invalid select,
+.masilia-form__row--invalid textarea,
+.masilia-form [aria-invalid='true'] {
+    border-color: var(--masilia-form-error);
+}
+
+/* ---- choices: radio buttons, checkboxes, a single checkbox ------------------------------------------------------------- */
+.masilia-form input[type='checkbox'],
+.masilia-form input[type='radio'] {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--masilia-form-accent);
+}
+
+.masilia-form__choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.masilia-form__choice,
+.masilia-form__row--check {
+    align-items: flex-start;
+    gap: 0.625rem;
+}
+
+.masilia-form__choice {
+    display: flex;
+}
+
+.masilia-form__row--check {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.masilia-form__choice > input,
+.masilia-form__row--check > input {
+    margin-block-start: 0.2rem;
+}
+
+.masilia-form__choice > label,
+.masilia-form__row--check > label {
+    font-weight: 400;
+    cursor: pointer;
+}
+
+/* the help and the errors of a single checkbox go under it, on the whole width */
+.masilia-form__row--check > .masilia-form__help,
+.masilia-form__row--check > .masilia-form__errors {
+    flex: 1 0 100%;
+}
+
+/* ---- actions ----------------------------------------------------------------------------------------------------------- */
+.masilia-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.masilia-form__progress {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--masilia-form-muted);
+    font-size: 0.875rem;
+}
+
+.masilia-form__submit,
+.masilia-form__next,
+.masilia-form__previous {
+    min-height: 2.75rem;
+    padding: 0.625rem 1.5rem;
+    border: 1px solid var(--masilia-form-accent);
+    border-radius: var(--masilia-form-radius);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.masilia-form__submit,
+.masilia-form__next {
+    margin-inline-start: auto;
+    background: var(--masilia-form-accent);
+    color: var(--masilia-form-accent-contrast);
+}
+
+.masilia-form__previous {
+    border-color: var(--masilia-form-accent-text);
+    background: transparent;
+    color: var(--masilia-form-accent-text);
+}
+
+.masilia-form__submit:hover,
+.masilia-form__next:hover {
+    filter: brightness(0.92);
+}
+
+.masilia-form__previous:hover {
+    background: color-mix(in srgb, var(--masilia-form-accent-text) 10%, transparent);
+}
+
+.masilia-form__submit:focus-visible,
+.masilia-form__next:focus-visible,
+.masilia-form__previous:focus-visible {
+    outline: 2px solid var(--masilia-form-focus);
+    outline-offset: 2px;
+}
+
+.masilia-form__submit:disabled,
+.masilia-form__next:disabled,
+.masilia-form__previous:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---- once it is sent --------------------------------------------------------------------------------------------------- */
+.masilia-form__confirmation {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--masilia-form-accent);
+    border-inline-start-width: 0.25rem;
+    border-radius: var(--masilia-form-radius);
+    background: var(--masilia-form-surface);
+}
+
+.masilia-form__confirmation p {
+    margin: 0;
+}
+
+@media (max-width: 30rem) {
+    .masilia-form__actions > button {
+        flex: 1 1 100%;
+        margin-inline-start: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .masilia-form-wrapper * {
+        transition: none !important;
+    }
+}

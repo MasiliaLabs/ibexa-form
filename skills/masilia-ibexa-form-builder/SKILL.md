@@ -26,6 +26,7 @@ The definition of a form is the value of a field `masilia_form` (JSON in `ibexa_
 ## Troubleshooting
 - The block fails with "No renderer for the field type masilia_form": `masilia/ibexa-blocks` is there and the siteaccess lists its own `fields.ignored_types`: add `masilia_form`.
 - The form does not show: `masilia_ibexa_form_builder.system.<scope>.enabled`, or the form has no question.
+- The form has no style: `assets:install` was not run (`/bundles/masiliaibexaformbuilder/front/masilia-form.css` gives a 404), or the browser keeps the old sheet. A theme changes the look with the custom properties `--masilia-form-accent`, `-accent-contrast`, `-accent-text`, `-text`, `-muted`, `-border`, `-surface`, `-error`, `-focus`, `-radius`, `-gap`, `-font` on `.masilia-form-wrapper` (see the README, Styling), not by rewriting `.masilia-form__*`.
 - A valid submission is refused as "CSRF token is invalid": the request carries no `Sec-Fetch-Site: same-origin`, `Origin` nor `Referer` of the site (a proxy that strips them, a tool that posts).
 - Nothing is mailed: no worker, no table `ibexa_messenger_messages` (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`), or no `from_address`.
 - The builder does not show: `ibexa:encore:compile --config-name ibexa` failed (`@dnd-kit` aliases come from `ibexa.config.setup.js`, then `yarn ibexa-generate-tsconfig`).

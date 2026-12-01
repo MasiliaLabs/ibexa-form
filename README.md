@@ -52,6 +52,37 @@ With `masilia/ibexa-blocks`, the bundle adds `masilia_form` to `masilia_ibexa_bl
 
 The form is protected by Symfony's stateless CSRF token (same origin check on `Sec-Fetch-Site`, `Origin` or `Referer`): no session is started, so the page stays cacheable.
 
+## Styling
+
+The form links the stylesheet of the package, `bundles/masiliaibexaformbuilder/front/masilia-form.css` (plain CSS, published by `assets:install`, nothing to compile). It is a reading column of 40rem, fields and buttons with a visible focus, the steps with Previous / Next and the progress, the error and the confirmation states, in logical properties (a right-to-left site needs nothing more).
+
+A theme dresses the forms by giving values to these custom properties on `.masilia-form-wrapper`, not by rewriting the rules. The defaults of the sheet have no specificity, so a rule of a theme wins whatever is loaded first (the sheet is linked from the body, after the CSS of the theme):
+
+| Property | Default | |
+|---|---|---|
+| `--masilia-form-accent` | `#1f4e79` | Buttons, checked boxes, focus, the confirmation |
+| `--masilia-form-accent-contrast` | `#ffffff` | Text on the accent |
+| `--masilia-form-accent-text` | the accent | The accent as text or outline on the surface (the "Previous" button): set it when the accent does not read on the surface |
+| `--masilia-form-text` | `#1c2430` | Text |
+| `--masilia-form-muted` | `#5b6575` | Help, progress, intro texts |
+| `--masilia-form-border` | `#c9d0da` | Border of the fields |
+| `--masilia-form-surface` | `#ffffff` | Background of the fields |
+| `--masilia-form-error` | `#b42318` | Required mark, invalid field, error messages |
+| `--masilia-form-focus` | the accent | Outline of the focused field |
+| `--masilia-form-radius` | `0.5rem` | Corners of fields and buttons |
+| `--masilia-form-gap` | `1.25rem` | Space between the questions |
+| `--masilia-form-font` | `inherit` | Font of the form |
+
+```scss
+.masilia-form-wrapper {
+  --masilia-form-accent: var(--primary-color);
+  --masilia-form-text: var(--text-color);
+  --masilia-form-radius: 4px;
+}
+```
+
+A design that wants to style everything itself overrides `masilia_form/form.html.twig` (and then does not link the sheet), or names its own form theme with the `form_theme` setting. The default form theme adds, to Symfony's div layout, `masilia-form__row--check` on the row of a single checkbox (the box first, then its label) and `masilia-form__choices` / `masilia-form__choice` around the radio buttons and checkboxes of a list.
+
 ## Kinds of question
 
 `text`, `textarea`, `email`, `tel`, `url`, `number`, `date`, `select`, `radio`, `checkboxes`, `checkbox`, `file`, `hidden`, `paragraph`. A project adds one:

@@ -7,9 +7,11 @@ The form of a masilia_form field, as the visitor sees it (FormController::viewAc
 - theme       the form theme of the site (setting `form_theme`)
 - sent        the form has just been sent: the message is shown instead of the form
 
-A design dresses it by overriding this template or by naming another form theme. Without JavaScript every step is shown at once.
+A design dresses it by giving values to the custom properties of the stylesheet of the package (--masilia-form-*), or by overriding this
+template (and then it does not have to load the sheet), or by naming another form theme. Without JavaScript every step is shown at once.
 #}
 {% form_theme form theme %}
+<link rel="stylesheet" href="{{ asset('bundles/masiliaibexaformbuilder/front/masilia-form.css') }}">
 <div class="masilia-form-wrapper" id="{{ anchor }}">
     {% if sent %}
         {% include '@ibexadesign/masilia_form/confirmation.html.twig' with {definition: definition} only %}

@@ -5,13 +5,33 @@ A design that dresses the forms differently names its own theme with the setting
 {% use 'form_div_layout.html.twig' %}
 
 {% block form_row -%}
-    <div class="masilia-form__row{% if not valid %} masilia-form__row--invalid{% endif %}">
-        {{- form_label(form) -}}
-        {{- form_widget(form) -}}
+    {#- A single checkbox: its label goes after the box, on the same line (the label of Symfony's div layout comes first). -#}
+    {%- set single_check = 'checkbox' in block_prefixes -%}
+    <div class="masilia-form__row{% if single_check %} masilia-form__row--check{% endif %}{% if not valid %} masilia-form__row--invalid{% endif %}">
+        {%- if single_check -%}
+            {{- form_widget(form) -}}
+            {{- form_label(form) -}}
+        {%- else -%}
+            {{- form_label(form) -}}
+            {{- form_widget(form) -}}
+        {%- endif -%}
         {{- form_help(form) -}}
         {{- form_errors(form) -}}
     </div>
 {%- endblock form_row %}
+
+{# The radio buttons and the checkboxes of a choice: each box with its label in one element, all in one list, so that a style can lay them out. #}
+{% block choice_widget_expanded -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' masilia-form__choices')|trim}) -%}
+    <div {{ block('widget_container_attributes') }}>
+        {%- for child in form -%}
+            <div class="masilia-form__choice">
+                {{- form_widget(child) -}}
+                {{- form_label(child, null, {translation_domain: choice_translation_domain}) -}}
+            </div>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded %}
 
 {% block form_errors -%}
     {% if errors|length > 0 -%}
