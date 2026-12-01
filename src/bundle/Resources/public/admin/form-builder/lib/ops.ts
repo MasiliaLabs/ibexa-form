@@ -66,6 +66,33 @@ export function moveStep(definition: Definition, stepId: string, delta: -1 | 1):
     return flatten(moved, groups(moved));
 }
 
+/**
+ * The form becomes a simple one, a single step: the questions of every step go to the first one, in the order they have (the steps in
+ * their order, then the questions of each), and the titles go. The ids of the questions do not change (the answers are kept under them).
+ */
+export function mergeSteps(definition: Definition): Definition {
+    const [first] = definition.steps;
+    if (definition.steps.length === 1 && first.title === '') {
+        return definition;
+    }
+
+    return {
+        ...definition,
+        steps: [{ ...first, title: '' }],
+        // grouped by step, in the order of the steps: that is the order the visitor goes through them
+        fields: groups(definition)
+            .flat()
+            .map((field): Field => (field.step === first.id ? field : { ...field, step: first.id })),
+    };
+}
+
+/** Does making the form a simple one lose something: a title, or questions that were grouped in more than one step. */
+export function mergeLoses(definition: Definition): boolean {
+    const withQuestions = definition.steps.filter((step) => definition.fields.some((field) => field.step === step.id)).length;
+
+    return definition.steps.some((step) => step.title.trim() !== '') || withQuestions > 1;
+}
+
 // ---- the questions
 
 export interface Seed {

@@ -19,6 +19,8 @@ interface StepPanelProps {
     selected: boolean;
     openField: string | null;
     problems: Problem[];
+    /** A simple form: its only step has no header (no title, no buttons of a step), it is just the list of the questions */
+    simple: boolean;
     onSelect: () => void;
     onRename: (title: string) => void;
     onMoveStep: (delta: -1 | 1) => void;
@@ -31,15 +33,20 @@ interface StepPanelProps {
     onRemoveField: (id: string) => void;
 }
 
-/** A step: its title, the buttons that act on it, and its questions, which are what is dropped on. */
+/** A step: its title, the buttons that act on it, and its questions, which are what is dropped on. In a simple form, only the questions. */
 export function StepPanel(props: StepPanelProps): React.ReactElement {
     const { t } = useBuilder();
-    const { step, number, count, fields, selected, openField, problems } = props;
+    const { step, number, count, fields, selected, openField, problems, simple } = props;
     const { setNodeRef, isOver } = useDroppable({ id: stepDropId(step.id) });
     const said = (id: string): string[] => problems.filter((problem) => problem.target === id).map((problem) => t(problem.key, problem.params));
 
     return (
-        <section ref={setNodeRef} className={`masilia-fb-step${selected ? ' masilia-fb-step--selected' : ''}${isOver ? ' masilia-fb-step--over' : ''}`} aria-label={t('builder.step.number', { number })}>
+        <section
+            ref={setNodeRef}
+            className={`masilia-fb-step${simple ? ' masilia-fb-step--simple' : ''}${selected && !simple ? ' masilia-fb-step--selected' : ''}${isOver ? ' masilia-fb-step--over' : ''}`}
+            aria-label={simple ? t('builder.tab.questions') : t('builder.step.number', { number })}
+        >
+            {simple ? null : (
             <header className="masilia-fb-step__header">
                 <label className="masilia-fb-step__select" title={t('builder.step.select')}>
                     <input type="radio" name="masilia-fb-step" checked={selected} onChange={props.onSelect} aria-label={`${t('builder.step.select')} (${t('builder.step.number', { number })})`} />
@@ -52,6 +59,7 @@ export function StepPanel(props: StepPanelProps): React.ReactElement {
                     <IconButton icon="trash" label={t('builder.step.remove')} disabled={count === 1} onClick={props.onRemoveStep} />
                 </span>
             </header>
+            )}
             <SortableContext items={fields.map((field) => fieldDragId(field.id))} strategy={verticalListSortingStrategy}>
                 <ul className="masilia-fb-step__fields">
                     {fields.map((field) => (

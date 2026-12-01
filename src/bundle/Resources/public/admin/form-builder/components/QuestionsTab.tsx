@@ -4,14 +4,17 @@ import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 import { buttonClassName } from '@masilia-admin-kit/buttons';
+import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { TextField } from '@masilia-admin-kit/Field';
+import { SegmentedField } from '@masilia-admin-kit/Segmented';
 
 import { kindLabel, useBuilder } from '../context';
 import { kindOf } from '../lib/catalog';
 import type { KindInfo } from '../lib/catalog';
 import { parseDragId, resolveDrop } from '../lib/drop';
+import type { Mode } from '../lib/mode';
 import type { Definition } from '../lib/model';
-import { addField, addStep, duplicateField, fieldsOf, moveField, moveFieldBy, moveStep, removeField, removeStep, renameStep, setSetting, setSubmitLabel, updateField } from '../lib/ops';
+import { addField, addStep, duplicateField, fieldsOf, mergeLoses, mergeSteps, moveField, moveFieldBy, moveStep, removeField, removeStep, renameStep, setSetting, setSubmitLabel, updateField } from '../lib/ops';
 import type { Problem } from '../lib/problems';
 import { Palette } from './Palette';
 import { StepPanel } from './StepPanel';
@@ -19,6 +22,8 @@ import { StepPanel } from './StepPanel';
 interface QuestionsTabProps {
     definition: Definition;
     apply: (change: (definition: Definition) => Definition) => void;
+    mode: Mode;
+    onModeChange: (mode: Mode) => void;
     selectedStep: string;
     onSelectStep: (id: string) => void;
     openField: string | null;
@@ -26,10 +31,17 @@ interface QuestionsTabProps {
     problems: Problem[];
 }
 
-/** The steps and their questions, and the kinds of question to put in them: a question is dragged from the palette into a step, and from step to step. */
-export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, openField, onOpenField, problems }: QuestionsTabProps): React.ReactElement {
+/**
+ * The questions of the form, and the kinds of question to put in them. The editor says first what kind of form it is: a simple one (the
+ * questions only) or one in steps (the steps and their questions: a question is dragged from the palette into a step, and from step to step).
+ */
+export function QuestionsTab({ definition, apply, mode, onModeChange, selectedStep, onSelectStep, openField, onOpenField, problems }: QuestionsTabProps): React.ReactElement {
     const { t, catalog } = useBuilder();
     const [dragging, setDragging] = useState<string | null>(null);
+    const [confirming, setConfirming] = useState(false);
+    const simple = mode === 'simple';
+    // in a simple form the only step is where every question goes
+    const target = simple ? definition.steps[0].id : selectedStep;
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
     /** A question of a kind, in a step (at its end unless a place is given); it opens, ready to be written. */
@@ -79,6 +91,32 @@ export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, op
         return label.trim() !== '' ? label : t('builder.field.untitled');
     };
 
+    /** The form becomes a simple one: its steps become one. */
+    const makeSimple = (): void => {
+        apply(mergeSteps);
+        onSelectStep(definition.steps[0].id);
+        onModeChange('simple');
+        setConfirming(false);
+    };
+
+    /** To a form in steps nothing is done to the form; to a simple one, what the merge loses is said first. */
+    const chooseMode = (next: Mode): void => {
+        if (next === mode) {
+            return;
+        }
+        if (next === 'multi') {
+            onModeChange('multi');
+
+            return;
+        }
+        if (mergeLoses(definition)) {
+            setConfirming(true);
+
+            return;
+        }
+        makeSimple();
+    };
+
     const addAStep = (): void => {
         let id = '';
         apply((current) => {
@@ -98,6 +136,29 @@ export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, op
             onDragEnd={onDragEnd}
             onDragCancel={() => setDragging(null)}
         >
+            <div className="masilia-fb-mode">
+                <SegmentedField<Mode>
+                    label={t('builder.mode.label')}
+                    value={mode}
+                    options={[
+                        { value: 'simple', label: t('builder.mode.simple') },
+                        { value: 'multi', label: t('builder.mode.multi') },
+                    ]}
+                    hint={t(simple ? 'builder.mode.simple_hint' : 'builder.mode.multi_hint')}
+                    onChange={chooseMode}
+                />
+            </div>
+            {confirming ? (
+                <ConfirmDialog
+                    title={t('builder.mode.merge_title')}
+                    confirmLabel={t('builder.mode.merge_confirm')}
+                    cancelLabel={t('builder.mode.cancel')}
+                    onConfirm={makeSimple}
+                    onCancel={() => setConfirming(false)}
+                >
+                    {definition.steps.length > 1 ? t('builder.mode.merge_text', { count: definition.steps.length }) : t('builder.mode.merge_text_title')}
+                </ConfirmDialog>
+            ) : null}
             <div className="masilia-fb-layout">
                 <div className="masilia-fb-steps">
                     {definition.steps.map((step, index) => (
@@ -107,7 +168,8 @@ export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, op
                             number={index + 1}
                             count={definition.steps.length}
                             fields={fieldsOf(definition, step.id)}
-                            selected={selectedStep === step.id}
+                            selected={target === step.id}
+                            simple={simple}
                             openField={openField}
                             problems={problems}
                             onSelect={() => onSelectStep(step.id)}
@@ -131,11 +193,13 @@ export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, op
                             onRemoveField={(id) => apply((current) => removeField(current, id))}
                         />
                     ))}
-                    <div>
-                        <button type="button" className={buttonClassName('secondary', { size: 'small' })} onClick={addAStep}>
-                            {t('builder.step.add')}
-                        </button>
-                    </div>
+                    {simple ? null : (
+                        <div>
+                            <button type="button" className={buttonClassName('secondary', { size: 'small' })} onClick={addAStep}>
+                                {t('builder.step.add')}
+                            </button>
+                        </div>
+                    )}
                     <TextField
                         label={t('builder.submit.label')}
                         hint={t('builder.submit.hint')}
@@ -143,7 +207,7 @@ export function QuestionsTab({ definition, apply, selectedStep, onSelectStep, op
                         onChange={(label) => apply((current) => setSubmitLabel(current, label))}
                     />
                 </div>
-                <Palette onAdd={(kind) => add(kind, selectedStep, null)} />
+                <Palette simple={simple} onAdd={(kind) => add(kind, target, null)} />
             </div>
             <DragOverlay>{dragging !== null ? <div className="masilia-fb-overlay">{overlay(dragging)}</div> : null}</DragOverlay>
         </DndContext>

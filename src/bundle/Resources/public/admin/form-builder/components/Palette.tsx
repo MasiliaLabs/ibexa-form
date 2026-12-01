@@ -31,13 +31,14 @@ function PaletteItem({ kind, onAdd }: { kind: KindInfo; onAdd: (kind: KindInfo) 
     );
 }
 
-export function Palette({ onAdd }: { onAdd: (kind: KindInfo) => void }): React.ReactElement {
+/** The kinds of question. In a form in steps the hint speaks of steps; in a simple form it does not. */
+export function Palette({ onAdd, simple }: { onAdd: (kind: KindInfo) => void; simple: boolean }): React.ReactElement {
     const { t, catalog } = useBuilder();
 
     return (
         <aside className="masilia-fb-palette" aria-labelledby="masilia-fb-palette-title">
             <h3 className="masilia-fb-palette__title" id="masilia-fb-palette-title">{t('builder.palette.title')}</h3>
-            <p className="masilia-fb-palette__hint">{t('builder.palette.hint')}</p>
+            <p className="masilia-fb-palette__hint">{t(simple ? 'builder.palette.hint_simple' : 'builder.palette.hint')}</p>
             <ul className="masilia-fb-palette__list">
                 {catalog.map((kind) => (
                     <PaletteItem key={kind.id} kind={kind} onAdd={onAdd} />

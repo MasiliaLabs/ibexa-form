@@ -116,7 +116,7 @@ With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.subm
 
 - The builder and the pages of the admin were written without being driven in a browser; a first pass by a person is expected.
 - A siteaccess that is a registry of its own (`masilia/ibexa-sites`) is read as any other siteaccess.
-- The steps of the builder move with buttons, the questions with the mouse or the keyboard.
+- The type of form (simple, or in steps) is not stored: it is the number of steps of the definition (and a title on the only step makes it a form in steps). The steps of the builder move with buttons, the questions with the mouse or the keyboard.
 
 ## License
 

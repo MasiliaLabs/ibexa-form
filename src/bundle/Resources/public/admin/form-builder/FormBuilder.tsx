@@ -9,6 +9,8 @@ import { QuestionsTab } from './components/QuestionsTab';
 import { BuilderContext } from './context';
 import { DEFAULTS } from './i18n/messages';
 import type { KindInfo } from './lib/catalog';
+import { initialMode } from './lib/mode';
+import type { Mode } from './lib/mode';
 import { findProblems } from './lib/problems';
 import { parseDefinition, serializeDefinition } from './lib/model';
 import type { Definition } from './lib/model';
@@ -32,6 +34,7 @@ export function FormBuilder({ initial, catalog, udw, onChange }: FormBuilderProp
     const [definition, setDefinition] = useState<Definition>(current.current);
     const [tab, setTab] = useState('questions');
     const [selectedStep, setSelectedStep] = useState<string>(current.current.steps[0].id);
+    const [chosenMode, setMode] = useState<Mode>(initialMode(current.current));
     const [openField, setOpenField] = useState<string | null>(null);
 
     /** A change to the definition: it is kept, shown, and written to the input. Nothing is written until the editor changes something. */
@@ -49,6 +52,8 @@ export function FormBuilder({ initial, catalog, udw, onChange }: FormBuilderProp
     );
 
     const problems = useMemo(() => findProblems(definition, catalog), [definition, catalog]);
+    // A simple form has a single step: a definition that has more (it was not built here) is shown as what it is, never with its steps hidden.
+    const mode: Mode = chosenMode === 'simple' && definition.steps.length > 1 ? 'multi' : chosenMode;
     // A step that was deleted is no longer the one the next question goes to.
     const step = definition.steps.some((candidate) => candidate.id === selectedStep) ? selectedStep : definition.steps[0].id;
     const context = useMemo(() => ({ t, catalog, udw }), [t, catalog, udw]);
@@ -79,6 +84,8 @@ export function FormBuilder({ initial, catalog, udw, onChange }: FormBuilderProp
                                 <QuestionsTab
                                     definition={definition}
                                     apply={apply}
+                                    mode={mode}
+                                    onModeChange={setMode}
                                     selectedStep={step}
                                     onSelectStep={setSelectedStep}
                                     openField={openField}

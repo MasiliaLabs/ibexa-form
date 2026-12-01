@@ -5,7 +5,7 @@ import type { KindInfo } from './catalog';
 import type { Definition } from './model';
 import { emptyDefinition } from './model';
 import {
-    addField, addStep, duplicateField, fieldsOf, moveField, moveFieldBy, moveStep, removeField, removeStep, renameStep, setConfirmation,
+    addField, addStep, duplicateField, fieldsOf, mergeLoses, mergeSteps, moveField, moveFieldBy, moveStep, removeField, removeStep, renameStep, setConfirmation,
     setNotifications, setSetting, updateField,
 } from './ops';
 
@@ -200,4 +200,94 @@ test('the addresses typed are told apart by a new line, a comma or a semicolon, 
     assert.deepEqual(parseRecipients(' a@example.org, b@example.org ;c@example.org\n\n'), ['a@example.org', 'b@example.org', 'c@example.org']);
     assert.deepEqual(parseRecipients(''), []);
     assert.deepEqual(parseRecipients('a@example.org\n'), ['a@example.org'], 'a new line typed before the next address is not an address');
+});
+
+// ---- a form of one step
+
+/** Three steps (with titles); s1 has a, b; s2 has c; s3 has d. */
+function threeSteps(): Definition {
+    let definition = renameStep(form(), form().steps[0].id, 'About you');
+    definition = addStep(definition, () => 0.7);
+    const [first, second, third] = definition.steps.map((step) => step.id);
+    definition = renameStep(renameStep(definition, second, 'Your request'), third, 'Contact');
+    const added = addField(definition, text, third, null, { ...seed, label: 'd' }, () => 0.4);
+    definition = { ...added.definition, fields: added.definition.fields.map((field) => (field.id === added.id ? { ...field, id: 'd', label: 'd' } : field)) };
+    assert.deepEqual(definition.steps.map((step) => step.id), [first, second, third]);
+
+    return definition;
+}
+
+test('a form in steps becomes a simple one: a single step, no title, every question in it in the order of the steps', () => {
+    const base = threeSteps();
+
+    const merged = mergeSteps(base);
+
+    assert.equal(merged.steps.length, 1);
+    assert.deepEqual(merged.steps[0], { id: base.steps[0].id, title: '' });
+    assert.deepEqual(order(merged, merged.steps[0].id), ['a', 'b', 'c', 'd']);
+    assert.deepEqual(merged.fields.map((field) => field.step), ['a', 'b', 'c', 'd'].map(() => base.steps[0].id));
+});
+
+test('the questions are the same ones after the merge: ids, texts and settings are untouched', () => {
+    const base = threeSteps();
+
+    const merged = mergeSteps(base);
+
+    assert.deepEqual(
+        merged.fields.map(({ step: _step, ...rest }) => rest),
+        base.fields.map(({ step: _step, ...rest }) => rest),
+    );
+    assert.equal(merged.submitLabel, base.submitLabel);
+    assert.deepEqual(merged.notifications, base.notifications);
+});
+
+test('the steps keep their order after the merge, and the questions of a step theirs', () => {
+    const base = threeSteps();
+    // a definition whose list of questions is not grouped by step (as a hand-made JSON can be): b is listed before a, d before c
+    const mixed: Definition = { ...base, fields: ['d', 'b', 'c', 'a'].map((id) => base.fields.find((field) => field.id === id)!) };
+
+    assert.deepEqual(order(mergeSteps(mixed), base.steps[0].id), ['b', 'a', 'c', 'd']);
+});
+
+test('a form that has one step and no title is already simple: it is not changed', () => {
+    const one = emptyDefinition();
+
+    assert.equal(mergeSteps(one), one);
+});
+
+test('the only step loses its title when the form becomes a simple one', () => {
+    const titled = renameStep(emptyDefinition(), emptyDefinition().steps[0].id, 'Your details');
+
+    assert.equal(mergeSteps(titled).steps[0].title, '');
+    assert.equal(mergeSteps(mergeSteps(titled)).steps[0].title, '', 'again: nothing more happens');
+});
+
+test('the merge is not given another definition: the one it is given is as it was', () => {
+    const base = threeSteps();
+    const before = JSON.stringify(base);
+
+    mergeSteps(base);
+
+    assert.equal(JSON.stringify(base), before);
+});
+
+test('making the form simple loses something when a step has a title', () => {
+    assert.equal(mergeLoses(renameStep(emptyDefinition(), emptyDefinition().steps[0].id, 'Your details')), true);
+});
+
+test('making the form simple loses something when the questions are in several steps', () => {
+    assert.equal(mergeLoses(form()), true);
+});
+
+test('making the form simple loses nothing when the other steps are empty and nothing has a title', () => {
+    const empty = addStep(addStep(emptyDefinition(), () => 0.3), () => 0.8);
+    const withQuestions = addField(empty, text, empty.steps[0].id, null, seed, () => 0.2).definition;
+
+    assert.equal(mergeLoses(empty), false);
+    assert.equal(mergeLoses(withQuestions), false, 'all the questions are in the first step already: only empty steps go');
+    assert.equal(mergeLoses(emptyDefinition()), false);
+});
+
+test('a title made of spaces is not a title', () => {
+    assert.equal(mergeLoses(renameStep(emptyDefinition(), emptyDefinition().steps[0].id, '   ')), false);
 });

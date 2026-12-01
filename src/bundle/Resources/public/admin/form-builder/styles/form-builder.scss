@@ -31,6 +31,11 @@
     padding: calculateRem(16px) 0;
 }
 
+// The choice between a simple form and a form in steps, above the list of the questions.
+.masilia-fb-mode {
+    padding-top: calculateRem(16px);
+}
+
 // The steps on the left, the kinds of question to drag on the right.
 .masilia-fb-layout {
     display: grid;

@@ -837,6 +837,61 @@
         <target>Copy to the visitor</target>
         <note>key: preview.copy_to_visitor</note>
       </trans-unit>
+      <trans-unit id="builder.mode.label" resname="builder.mode.label">
+        <source>Type of form</source>
+        <target>Type of form</target>
+        <note>key: builder.mode.label</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.simple" resname="builder.mode.simple">
+        <source>Simple form</source>
+        <target>Simple form</target>
+        <note>key: builder.mode.simple</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.multi" resname="builder.mode.multi">
+        <source>Multi-step form</source>
+        <target>Multi-step form</target>
+        <note>key: builder.mode.multi</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.simple_hint" resname="builder.mode.simple_hint">
+        <source>One page: every question is shown together.</source>
+        <target>One page: every question is shown together.</target>
+        <note>key: builder.mode.simple_hint</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.multi_hint" resname="builder.mode.multi_hint">
+        <source>Several steps, each with its own questions: the visitor goes from one to the next.</source>
+        <target>Several steps, each with its own questions: the visitor goes from one to the next.</target>
+        <note>key: builder.mode.multi_hint</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.merge_title" resname="builder.mode.merge_title">
+        <source>Make it a simple form?</source>
+        <target>Make it a simple form?</target>
+        <note>key: builder.mode.merge_title</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.merge_text" resname="builder.mode.merge_text">
+        <source>The questions of the %count% steps are put together in one, in their order. The titles of the steps are lost.</source>
+        <target>The questions of the %count% steps are put together in one, in their order. The titles of the steps are lost.</target>
+        <note>key: builder.mode.merge_text</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.merge_text_title" resname="builder.mode.merge_text_title">
+        <source>The title of the step is lost: a simple form has none.</source>
+        <target>The title of the step is lost: a simple form has none.</target>
+        <note>key: builder.mode.merge_text_title</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.merge_confirm" resname="builder.mode.merge_confirm">
+        <source>Make it simple</source>
+        <target>Make it simple</target>
+        <note>key: builder.mode.merge_confirm</note>
+      </trans-unit>
+      <trans-unit id="builder.mode.cancel" resname="builder.mode.cancel">
+        <source>Cancel</source>
+        <target>Cancel</target>
+        <note>key: builder.mode.cancel</note>
+      </trans-unit>
+      <trans-unit id="builder.palette.hint_simple" resname="builder.palette.hint_simple">
+        <source>Drag a kind of question into the form, or click it to add it at the end.</source>
+        <target>Drag a kind of question into the form, or click it to add it at the end.</target>
+        <note>key: builder.palette.hint_simple</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>
