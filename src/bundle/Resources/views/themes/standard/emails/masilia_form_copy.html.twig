@@ -1,33 +1,19 @@
 {#
-The copy of what the visitor sent, for the visitor who asked for one (the form says so).
-Same variables as masilia_form_submission.html.twig.
+The copy of what the visitor sent, for the visitor who asked for one (the form says so). Same variables and blocks as
+masilia_form_submission.html.twig; no title, an intro, and no size of the files.
 #}
-<!doctype html>
-<html>
-<body style="font-family: sans-serif; color: #222;">
-    <p>{{ 'mail.copy.intro'|trans({}, 'masilia_ibexa_form_builder_front') }}</p>
-    <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
-        {% for answer in answers %}
-            <tr>
-                <th align="left" valign="top" style="border-bottom: 1px solid #ddd;">{{ answer.label }}</th>
-                <td valign="top" style="border-bottom: 1px solid #ddd;">
-                    {%- set value = answer.value -%}
-                    {%- if value is null -%}
-                        &mdash;
-                    {%- elseif value is same as(true) -%}
-                        {{ 'mail.yes'|trans({}, 'masilia_ibexa_form_builder_front') }}
-                    {%- elseif value is same as(false) -%}
-                        {{ 'mail.no'|trans({}, 'masilia_ibexa_form_builder_front') }}
-                    {%- elseif value is iterable and value.name is defined -%}
-                        {{ value.name }}
-                    {%- elseif value is iterable -%}
-                        {{ value|join(', ') }}
-                    {%- else -%}
-                        {{ value|nl2br }}
-                    {%- endif -%}
-                </td>
-            </tr>
-        {% endfor %}
-    </table>
-</body>
-</html>
+{% extends '@' ~ design ~ '/emails/masilia_form_layout.html.twig' %}
+
+{% set preheader = subject %}
+{% set domain = 'masilia_ibexa_form_builder_front' %}
+
+{% block content %}
+    {% block heading %}{% endblock %}
+    {% block intro %}
+        <p style="margin:0 0 24px 0;">{{ 'mail.copy.intro'|trans({}, domain) }}</p>
+    {% endblock %}
+    {% block answers %}
+        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: false} only %}
+    {% endblock %}
+    {% block reference %}{% endblock %}
+{% endblock %}

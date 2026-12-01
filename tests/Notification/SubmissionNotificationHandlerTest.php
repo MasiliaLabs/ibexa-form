@@ -14,6 +14,7 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use Masilia\IbexaFormBuilder\Notification\MessageProvider;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationHandler;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -50,7 +51,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         @rmdir($this->directory);
     }
 
-    private function handler(): SubmissionNotificationHandler
+    private function handler(string $design = 'standard'): SubmissionNotificationHandler
     {
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->method('send')->willReturnCallback(function (RawMessage $mail): void {
@@ -62,8 +63,8 @@ final class SubmissionNotificationHandlerTest extends TestCase
         });
 
         $twig = new Environment(new ArrayLoader([
-            SubmissionNotificationHandler::TEMPLATE => 'TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}',
-            SubmissionNotificationHandler::COPY_TEMPLATE => 'COPY {{ subject }}',
+            '@'.$design.'/'.SubmissionNotificationHandler::TEMPLATE => ($design === 'standard' ? '' : 'DESIGN={{ design }} ').'TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}',
+            '@'.$design.'/'.SubmissionNotificationHandler::COPY_TEMPLATE => 'COPY {{ subject }}',
         ]));
 
         $translator = $this->createMock(TranslatorInterface::class);
@@ -97,7 +98,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
             }
         };
 
-        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger);
+        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver(['design' => $design]));
     }
 
     /** @internal for the logger of the test */
@@ -307,5 +308,13 @@ final class SubmissionNotificationHandlerTest extends TestCase
         $message = $this->message(answers: [$this->fileAnswer('42/a.pdf', 1), ['fieldId' => 'x', 'kind' => 'text', 'label' => 'X', 'value' => 'y']]);
 
         self::assertSame(['42/a.pdf'], $message->files());
+    }
+
+    public function testTheMailIsRenderedInTheNamespaceOfTheDesignOfTheSiteaccessAndKnowsItsName(): void
+    {
+        // the templates exist under @mattcch only: the handler does not use @ibexadesign (which a worker remembers from its first message)
+        ($this->handler('mattcch'))($this->message());
+
+        self::assertStringStartsWith('DESIGN=mattcch TO STAFF', (string) $this->mails[0]->getHtmlBody());
     }
 }

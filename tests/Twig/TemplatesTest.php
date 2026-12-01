@@ -62,7 +62,7 @@ final class TemplatesTest extends TestCase
         sort($names);
 
         self::assertSame(
-            ['confirmation.html.twig', 'content_edit_form_fields.html.twig', 'field.html.twig', 'form.html.twig', 'form_theme.html.twig', 'list.html.twig', 'masilia_form_copy.html.twig', 'masilia_form_submission.html.twig', 'preview.html.twig', 'preview_form.html.twig', 'tab.html.twig', 'view.html.twig'],
+            ['confirmation.html.twig', 'content_edit_form_fields.html.twig', 'field.html.twig', 'form.html.twig', 'form_theme.html.twig', 'list.html.twig', 'masilia_form_answers.html.twig', 'masilia_form_copy.html.twig', 'masilia_form_layout.html.twig', 'masilia_form_submission.html.twig', 'preview.html.twig', 'preview_form.html.twig', 'tab.html.twig', 'view.html.twig'],
             $names,
         );
     }

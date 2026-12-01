@@ -83,6 +83,43 @@ A theme dresses the forms by giving values to these custom properties on `.masil
 
 A design that wants to style everything itself overrides `masilia_form/form.html.twig` (and then does not link the sheet), or names its own form theme with the `form_theme` setting. The default form theme adds, to Symfony's div layout, `masilia-form__row--check` on the row of a single checkbox (the box first, then its label) and `masilia-form__choices` / `masilia-form__choice` around the radio buttons and checkboxes of a list.
 
+## Mails
+
+A submission sends two mails, by the worker of the queue: one to the people the form names, and, when the form says so, a copy to the visitor. They are made of four templates in `Resources/views/themes/standard/emails/`:
+
+| Template | What it is |
+|---|---|
+| `masilia_form_layout.html.twig` | The skeleton of the mails (tables and inline styles, what mail clients read). It asks of the mails a `block content` only. |
+| `masilia_form_answers.html.twig` | The answers, one under another: the label small above, the answer under it. |
+| `masilia_form_submission.html.twig` | The mail to the people the form names: the subject as a title, the answers, the reference of the submission. |
+| `masilia_form_copy.html.twig` | The copy to the visitor: an intro and the answers (no title, no size of the files). |
+
+The mails fill the blocks `heading`, `intro`, `answers` and `reference` (inside `content`).
+
+### Changing how they look
+
+A design (a folder `templates/themes/<design>/emails/`) changes the mails by writing a file with the name of the one it changes. Three levels, from the common one to the rare one:
+
+1. **Restyle**: write `emails/masilia_form_layout.html.twig`, extend the layout of the package by its physical name, and say the `brand`. Both mails follow.
+
+   ```twig
+   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+   {% set brand = {name: 'My site', primary: '#065f46', font: 'Georgia, serif'} %}
+   ```
+
+   `brand`, every key optional: `primary`, `contrast` (text on the primary), `text`, `muted`, `background`, `surface`, `border`, `font`, `radius`, `name`, `logo` (the address of an image). With a `name` or a `logo` the mail has a band of the primary colour at its top.
+2. **Remake the skeleton**: the same file, without extending the package: write your own layout, or extend the frame of the site (`{% extends '@my_design/emails/parts/frame.twig' %}`). The mails only need it to have a `block content`; they give `preheader` and `subject`.
+3. **Change a content**: write `emails/masilia_form_answers.html.twig` (another table) or one of the mails. To change one part of a mail, extend it by its physical name and give the block:
+
+   ```twig
+   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
+   {% block heading %}<h1>A new message for the Alliance</h1>{% endblock %}
+   ```
+
+The physical name (`@MasiliaIbexaFormBuilder/…`) is for extending: a file of a design that extends `@ibexadesign/…` under its own name would extend itself.
+
+**Name the design, not `@ibexadesign`.** The design engine of Ibexa remembers what `@ibexadesign/x` stands for, for as long as a process lives, and a worker handles the messages of every site: the mail of the second site would have the design of the first. The handler therefore renders `@<design>/emails/…`, with the design of the siteaccess the form was sent on, and gives it to the mails as `design`: they name their layout and their answers with it. A template of yours that is rendered in a worker should do the same (`{% extends '@my_design/…' %}`, or `'@' ~ design ~ '/…'`). Restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
+
 ## Kinds of question
 
 `text`, `textarea`, `email`, `tel`, `url`, `number`, `date`, `select`, `radio`, `checkboxes`, `checkbox`, `file`, `hidden`, `paragraph`. A project adds one:

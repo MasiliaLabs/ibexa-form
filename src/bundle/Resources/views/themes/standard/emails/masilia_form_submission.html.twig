@@ -1,38 +1,33 @@
 {#
 The mail to the people a form names: what the visitor answered, question by question.
+
+The layout is the one of the design (`emails/masilia_form_layout.html.twig`), named with the design that the handler gives: a worker
+remembers what `@ibexadesign` stands for, and handles every site. To change a part, write the mail in the design (or extend this one by its
+physical name, `@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig`, and give the block).
+
 - message  the SubmissionNotificationMessage
-- answers  the answers, in the order of the questions: fieldId, kind, label, value (a text, a number, a list, yes/no, or a file: name, size, type, path)
+- answers  the answers (see masilia_form_answers.html.twig)
 - subject  the subject of the mail
+- design   the design of the site the form was sent on
+
+Blocks, in `content`: heading, intro, answers, reference.
 #}
-<!doctype html>
-<html>
-<body style="font-family: sans-serif; color: #222;">
-    <h1 style="font-size: 18px;">{{ subject }}</h1>
-    <table cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
-        {% for answer in answers %}
-            <tr>
-                <th align="left" valign="top" style="border-bottom: 1px solid #ddd;">{{ answer.label }}</th>
-                <td valign="top" style="border-bottom: 1px solid #ddd;">
-                    {%- set value = answer.value -%}
-                    {%- if value is null -%}
-                        &mdash;
-                    {%- elseif value is same as(true) -%}
-                        {{ 'mail.yes'|trans({}, 'masilia_ibexa_form_builder') }}
-                    {%- elseif value is same as(false) -%}
-                        {{ 'mail.no'|trans({}, 'masilia_ibexa_form_builder') }}
-                    {%- elseif value is iterable and value.name is defined -%}
-                        {{ value.name }} ({{ (value.size / 1024)|round(1) }} KB)
-                    {%- elseif value is iterable -%}
-                        {{ value|join(', ') }}
-                    {%- else -%}
-                        {{ value|nl2br }}
-                    {%- endif -%}
-                </td>
-            </tr>
-        {% endfor %}
-    </table>
-    {% if message.submissionId is not null %}
-        <p style="color: #666; font-size: 12px;">{{ 'mail.reference'|trans({'%id%': message.submissionId}, 'masilia_ibexa_form_builder') }}</p>
-    {% endif %}
-</body>
-</html>
+{% extends '@' ~ design ~ '/emails/masilia_form_layout.html.twig' %}
+
+{% set preheader = subject %}
+{% set domain = 'masilia_ibexa_form_builder' %}
+
+{% block content %}
+    {% block heading %}
+        <h1 style="margin:0 0 24px 0;font-size:22px;line-height:1.3;color:inherit;">{{ subject }}</h1>
+    {% endblock %}
+    {% block intro %}{% endblock %}
+    {% block answers %}
+        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: true} only %}
+    {% endblock %}
+    {% block reference %}
+        {% if message.submissionId is not null %}
+            <p style="margin:24px 0 0 0;font-size:13px;line-height:1.5;color:#6b7280;">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</p>
+        {% endif %}
+    {% endblock %}
+{% endblock %}

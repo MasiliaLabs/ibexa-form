@@ -1,0 +1,34 @@
+{#
+The answers of a submission, question by question: the label small above, the answer under it (it reads on a narrow screen).
+A design that wants another table writes this file in its own folder (`emails/masilia_form_answers.html.twig`).
+
+- answers     the answers, in the order of the questions: fieldId, kind, label, value (a text, a number, a list, yes/no, nothing, or a file:
+              name, size, type, path)
+- domain      the translation domain of "Yes" and "No" (`mail.yes`, `mail.no`)
+- with_sizes  say the size of a file (the mail to the people the form names does; the copy to the visitor does not)
+#}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+    {% for answer in answers %}
+        <tr>
+            <td style="padding:14px 0;border-bottom:1px solid #e3e6ea;">
+                <div style="font-size:12px;line-height:1.4;letter-spacing:0.04em;text-transform:uppercase;color:#6b7280;">{{ answer.label }}</div>
+                <div style="padding-top:4px;font-size:16px;line-height:1.5;">
+                    {%- set value = answer.value -%}
+                    {%- if value is null -%}
+                        &mdash;
+                    {%- elseif value is same as(true) -%}
+                        {{ 'mail.yes'|trans({}, domain) }}
+                    {%- elseif value is same as(false) -%}
+                        {{ 'mail.no'|trans({}, domain) }}
+                    {%- elseif value is iterable and value.name is defined -%}
+                        {{ value.name }}{% if with_sizes|default(false) %} ({{ (value.size / 1024)|round(1) }} KB){% endif %}
+                    {%- elseif value is iterable -%}
+                        {{ value|join(', ') }}
+                    {%- else -%}
+                        {{ value|nl2br }}
+                    {%- endif -%}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+</table>

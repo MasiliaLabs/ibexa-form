@@ -6,6 +6,7 @@ namespace Masilia\IbexaFormBuilder\Notification;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use League\Flysystem\FilesystemOperator;
 use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
 use Psr\Log\LoggerInterface;
@@ -28,8 +29,14 @@ use Twig\Environment;
 #[AsMessageHandler]
 final readonly class SubmissionNotificationHandler
 {
-    public const string TEMPLATE = '@ibexadesign/emails/masilia_form_submission.html.twig';
-    public const string COPY_TEMPLATE = '@ibexadesign/emails/masilia_form_copy.html.twig';
+    /**
+     * The mails, by the name they have in the folder of a design. They are rendered in the namespace of the design of the siteaccess that
+     * the form was sent on (`@mattcch/emails/…`), not in `@ibexadesign`: the design engine remembers what `@ibexadesign/x` stands for
+     * for as long as a process lives, and a worker handles the messages of every site. The name of the design is a variable of the
+     * mails (`design`), which they use to name their layout and their parts.
+     */
+    public const string TEMPLATE = 'emails/masilia_form_submission.html.twig';
+    public const string COPY_TEMPLATE = 'emails/masilia_form_copy.html.twig';
     public const string DOMAIN = 'masilia_ibexa_form_builder';
 
     public function __construct(
@@ -39,6 +46,7 @@ final readonly class SubmissionNotificationHandler
         private Repository $repository,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private ConfigResolverInterface $config,
     ) {
     }
 
@@ -77,15 +85,29 @@ final readonly class SubmissionNotificationHandler
 
     private function email(SubmissionNotificationMessage $message, string $subject, string $template): Email
     {
+        $design = $this->design();
         $email = (new Email())
             ->subject($subject)
-            ->html($this->twig->render($template, ['message' => $message, 'answers' => $message->answers, 'subject' => $subject]))
+            ->html($this->twig->render('@'.$design.'/'.$template, [
+                'message' => $message,
+                'answers' => $message->answers,
+                'subject' => $subject,
+                'design' => $design,
+            ]))
             ->text($this->plain($message));
         if ($message->from !== null) {
             $email->from($message->from);
         }
 
         return $email;
+    }
+
+    /** The design of the siteaccess that the worker has restored for this message. */
+    private function design(): string
+    {
+        $design = $this->config->hasParameter('design') ? $this->config->getParameter('design') : null;
+
+        return is_string($design) && $design !== '' ? $design : 'standard';
     }
 
     /** The files up to the limit of the site go with the mail; a larger one is only named, and stays in the admin. */
