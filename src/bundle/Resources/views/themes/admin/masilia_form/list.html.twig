@@ -1,4 +1,17 @@
+{#
+The submissions of a form, listed (SubmissionController::listAction), in the components of the admin of Ibexa: the table with its header
+and its select-all box, the bulk delete (a button that a checked line enables, and the modal that confirms), the filters in Ibexa's fields.
+
+- content, field   the content and the field of the form
+- pager            the submissions of the page
+- languages        the languages of the content, for the filter
+- filters          language, from, to: what is asked
+- delete_token     the id of the token of the deletion
+- can_export, can_delete
+#}
 {% extends '@ibexadesign/ui/layout.html.twig' %}
+
+{% from '@ibexadesign/ui/component/macros.html.twig' import results_headline %}
 
 {% trans_default_domain 'masilia_ibexa_form_builder' %}
 
@@ -16,66 +29,140 @@
 {% endblock %}
 
 {% block content %}
+    {% set has_filters = filters.language != '' or filters.from != '' or filters.to != '' %}
+    {% set all_languages = 'list.all_languages'|trans %}
+    {% set language_choices = [{value: '', label: all_languages}]|merge(languages|map(code => {value: code, label: code})) %}
+
     <section class="container ibexa-container">
-        <form method="get" class="masilia-form-filters">
+        <form method="get" class="ibexa-form masilia-form-filters">
             <input type="hidden" name="field" value="{{ field.id }}">
-            <label>{{ 'list.language'|trans }}
-                <select name="language">
-                    <option value="">{{ 'list.all_languages'|trans }}</option>
-                    {% for code in languages %}
-                        <option value="{{ code }}" {{ filters.language == code ? 'selected' }}>{{ code }}</option>
-                    {% endfor %}
-                </select>
-            </label>
-            <label>{{ 'list.from'|trans }} <input type="date" name="from" value="{{ filters.from }}"></label>
-            <label>{{ 'list.to'|trans }} <input type="date" name="to" value="{{ filters.to }}"></label>
-            <button type="submit" class="btn ibexa-btn ibexa-btn--secondary"><span class="ibexa-btn__label">{{ 'list.filter'|trans }}</span></button>
-            {% if can_export %}
-                <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.export', {contentId: content.id, field: field.id}) }}"><span class="ibexa-btn__label">{{ 'list.export'|trans }}</span></a>
-            {% endif %}
+
+            <div class="masilia-form-filters__item masilia-form-filters__item--language">
+                <label class="ibexa-label" for="masilia-form-filter-language">{{ 'list.language'|trans }}</label>
+                {% set language_source %}
+                    <select id="masilia-form-filter-language" name="language" class="ibexa-input ibexa-input--select">
+                        {% for choice in language_choices %}
+                            <option value="{{ choice.value }}"{{ choice.value == filters.language ? ' selected' : '' }}>{{ choice.label }}</option>
+                        {% endfor %}
+                    </select>
+                {% endset %}
+                {% include '@ibexadesign/ui/component/dropdown/dropdown.html.twig' with {
+                    source: language_source,
+                    choices: language_choices,
+                    value: filters.language,
+                    placeholder: all_languages,
+                    translation_domain: false,
+                } only %}
+            </div>
+
+            <div class="masilia-form-filters__item">
+                <label class="ibexa-label" for="masilia-form-filter-from">{{ 'list.from'|trans }}</label>
+                <input type="date" id="masilia-form-filter-from" name="from" value="{{ filters.from }}" class="ibexa-input ibexa-input--text">
+            </div>
+
+            <div class="masilia-form-filters__item">
+                <label class="ibexa-label" for="masilia-form-filter-to">{{ 'list.to'|trans }}</label>
+                <input type="date" id="masilia-form-filter-to" name="to" value="{{ filters.to }}" class="ibexa-input ibexa-input--text">
+            </div>
+
+            <div class="masilia-form-filters__actions">
+                <button type="submit" class="btn ibexa-btn ibexa-btn--primary"><span class="ibexa-btn__label">{{ 'list.filter'|trans }}</span></button>
+                {% if has_filters %}
+                    <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}"><span class="ibexa-btn__label">{{ 'list.reset'|trans }}</span></a>
+                {% endif %}
+            </div>
         </form>
 
-        {% if pager.nbResults == 0 %}
-            <p>{{ 'list.empty'|trans }}</p>
-        {% else %}
-            <form method="post" action="{{ path('masilia.form_builder.submission.delete', {contentId: content.id}) }}">
-                <input type="hidden" name="_token" value="{{ csrf_token(delete_token) }}">
-                <input type="hidden" name="field" value="{{ field.id }}">
-                <table class="table ibexa-table">
-                    <thead>
-                        <tr>
-                            {% if can_delete %}<th></th>{% endif %}
-                            <th>{{ 'list.created'|trans }}</th>
-                            <th>{{ 'list.language'|trans }}</th>
-                            <th>{{ 'list.user'|trans }}</th>
-                            <th>{{ 'list.summary'|trans }}</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for submission in pager.currentPageResults %}
-                            <tr>
-                                {% if can_delete %}<td><input type="checkbox" name="ids[]" value="{{ submission.id }}" aria-label="{{ 'list.select'|trans }}"></td>{% endif %}
-                                <td>{{ submission.created|date('Y-m-d H:i') }}</td>
-                                <td>{{ submission.languageCode }}</td>
-                                <td>{{ submission.userId ?? '—' }}</td>
-                                <td>
-                                    {%- for answer in submission.answers|slice(0, 3) -%}
-                                        {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
-                                    {%- endfor -%}
-                                </td>
-                                <td><a href="{{ path('masilia.form_builder.submission.view', {contentId: content.id, id: submission.id}) }}">{{ 'list.open'|trans }}</a></td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% if can_delete %}
-                    <button type="submit" class="btn ibexa-btn ibexa-btn--ghost" onclick="return confirm({{ 'list.delete_confirm'|trans|json_encode|e('html_attr') }});"><span class="ibexa-btn__label">{{ 'list.delete'|trans }}</span></button>
-                {% endif %}
-            </form>
-            {% if pager.haveToPaginate %}
-                {% include '@ibexadesign/ui/pagination.html.twig' with { pager: pager } %}
+        {% set head_cols = can_delete ? [{has_checkbox: true}] : [] %}
+        {% set head_cols = head_cols|merge([
+            {content: 'list.created'|trans},
+            {content: 'list.language'|trans},
+            {content: 'list.user'|trans},
+            {content: 'list.summary'|trans},
+        ]) %}
+
+        {% set body_rows = [] %}
+        {% for submission in pager.currentPageResults %}
+            {% set cols = [] %}
+
+            {% if can_delete %}
+                {% set col_raw %}<input type="checkbox" name="ids[]" value="{{ submission.id }}" class="ibexa-input ibexa-input--checkbox" aria-label="{{ 'list.select'|trans }}">{% endset %}
+                {% set cols = cols|merge([{has_checkbox: true, content: col_raw, raw: true}]) %}
             {% endif %}
+
+            {% set col_raw %}<a href="{{ path('masilia.form_builder.submission.view', {contentId: content.id, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
+            {% set cols = cols|merge([{content: col_raw, raw: true}]) %}
+
+            {% set col_raw %}
+                {%- for answer in submission.answers|slice(0, 3) -%}
+                    {{ answer.label }}: {{ answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value }}{{ not loop.last ? ' · ' : '' }}
+                {%- endfor -%}
+            {% endset %}
+            {% set cols = cols|merge([
+                {content: submission.languageCode},
+                {content: submission.userId ?? '—'},
+                {content: col_raw, raw: true},
+            ]) %}
+
+            {% set body_rows = body_rows|merge([{cols: cols}]) %}
+        {% endfor %}
+
+        {% embed '@ibexadesign/ui/component/table/table.html.twig' with {
+            headline: results_headline(pager.nbResults, has_filters),
+            head_cols: head_cols,
+            body_rows: body_rows,
+            empty_table_info_text: has_filters ? 'list.empty_filtered'|trans : 'list.empty'|trans,
+        } %}
+            {% block header %}
+                {% embed '@ibexadesign/ui/component/table/table_header.html.twig' %}
+                    {# the blocks of an embed are compiled apart: they do not have the default domain of this template #}
+                    {% block actions %}
+                        {% if can_export %}
+                            <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.export', {contentId: content.id, field: field.id}) }}">
+                                <svg class="ibexa-icon ibexa-icon--small-medium ibexa-icon--download">
+                                    <use xlink:href="{{ ibexa_icon_path('download') }}"></use>
+                                </svg>
+                                <span class="ibexa-btn__label">{{ 'list.export'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                            </a>
+                        {% endif %}
+                        {% if can_delete %}
+                            <button id="masilia-form-delete" type="button" class="btn ibexa-btn ibexa-btn--ghost" disabled data-bs-toggle="modal" data-bs-target="#masilia-form-delete-modal">
+                                <svg class="ibexa-icon ibexa-icon--small-medium ibexa-icon--trash">
+                                    <use xlink:href="{{ ibexa_icon_path('trash') }}"></use>
+                                </svg>
+                                <span class="ibexa-btn__label">{{ 'list.delete'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                            </button>
+                            {% include '@ibexadesign/ui/modal/bulk_delete_confirmation.html.twig' with {
+                                id: 'masilia-form-delete-modal',
+                                message: 'list.delete_modal'|trans({}, 'masilia_ibexa_form_builder'),
+                                data_click: '#masilia-form-delete-submit',
+                            } %}
+                        {% endif %}
+                    {% endblock %}
+                {% endembed %}
+            {% endblock %}
+
+            {% block between_header_and_table %}
+                {% if can_delete %}
+                    <form method="post" action="{{ path('masilia.form_builder.submission.delete', {contentId: content.id}) }}" class="ibexa-toggle-btn-state" data-toggle-button-id="#masilia-form-delete">
+                        <input type="hidden" name="_token" value="{{ csrf_token(delete_token) }}">
+                        <input type="hidden" name="field" value="{{ field.id }}">
+                        <button type="submit" id="masilia-form-delete-submit" hidden></button>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+        {% if can_delete %}</form>{% endif %}
+
+        {% if pager.haveToPaginate %}
+            {% include '@ibexadesign/ui/pagination.html.twig' with { pager: pager } %}
         {% endif %}
     </section>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ encore_entry_link_tags('ibexa-admin-ui-masilia-form-submissions-css', null, 'ibexa') }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ encore_entry_script_tags('ibexa-admin-ui-masilia-form-submissions-js', null, 'ibexa') }}
 {% endblock %}

@@ -1,6 +1,14 @@
+{#
+One submission (SubmissionController::viewAction), in the components of the admin of Ibexa: its details, then its answers in a table.
+
+- content, field   the content and the field of the form
+- submission       the submission
+#}
 {% extends '@ibexadesign/ui/layout.html.twig' %}
 
 {% trans_default_domain 'masilia_ibexa_form_builder' %}
+
+{% block body_class %}masilia-form-submission{% endblock %}
 
 {% block breadcrumbs %}
     {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
@@ -14,44 +22,78 @@
     {% include '@ibexadesign/ui/page_title.html.twig' with { title: 'view.title'|trans({'%id%': submission.id}) } %}
 {% endblock %}
 
+{% block context_menu %}
+    {% set menu_items %}
+        <li class="ibexa-context-menu__item ibexa-adaptive-items__item">
+            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}">
+                <span class="ibexa-btn__label">{{ 'view.back'|trans }}</span>
+            </a>
+        </li>
+    {% endset %}
+
+    {{ include('@ibexadesign/ui/component/context_menu/context_menu.html.twig', {
+        menu_items: menu_items,
+    }) }}
+{% endblock %}
+
 {% block content %}
+    {% set body_rows = [] %}
+    {% for answer in submission.answers %}
+        {% set value = answer.value %}
+        {% set answer_raw %}
+            {%- if value is null -%}
+                —
+            {%- elseif value is same as(true) -%}
+                {{ 'list.yes'|trans }}
+            {%- elseif value is same as(false) -%}
+                {{ 'list.no'|trans }}
+            {%- elseif value is iterable and value.name is defined -%}
+                {% if value.path is defined and value.path is not null %}
+                    <a class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href="{{ path('masilia.form_builder.submission.file', {contentId: content.id, id: submission.id, fieldId: answer.fieldId}) }}" title="{{ 'view.download'|trans }}">
+                        <svg class="ibexa-icon ibexa-icon--small ibexa-icon--download">
+                            <use xlink:href="{{ ibexa_icon_path('download') }}"></use>
+                        </svg>
+                        <span class="ibexa-btn__label">{{ value.name }}</span>
+                    </a>
+                    ({{ (value.size / 1024)|round(1) }} KB)
+                {% else %}
+                    {{ value.name }}
+                {% endif %}
+            {%- elseif value is iterable -%}
+                {{ value|join(', ') }}
+            {%- else -%}
+                {{ value|nl2br }}
+            {%- endif -%}
+        {% endset %}
+        {% set body_rows = body_rows|merge([{cols: [
+            {content: answer.label},
+            {content: answer_raw, raw: true},
+        ]}]) %}
+    {% endfor %}
+
     <section class="container ibexa-container">
-        <dl class="masilia-form-meta">
-            <dt>{{ 'list.created'|trans }}</dt><dd>{{ submission.created|date('Y-m-d H:i:s') }}</dd>
-            <dt>{{ 'list.language'|trans }}</dt><dd>{{ submission.languageCode }}</dd>
-            <dt>{{ 'view.siteaccess'|trans }}</dt><dd>{{ submission.siteaccess }}</dd>
-            <dt>{{ 'list.user'|trans }}</dt><dd>{{ submission.userId ?? '—' }}</dd>
-        </dl>
-        <table class="table ibexa-table">
-            <tbody>
-                {% for answer in submission.answers %}
-                    <tr>
-                        <th scope="row">{{ answer.label }}</th>
-                        <td>
-                            {%- set value = answer.value -%}
-                            {%- if value is null -%}
-                                —
-                            {%- elseif value is same as(true) -%}
-                                {{ 'list.yes'|trans }}
-                            {%- elseif value is same as(false) -%}
-                                {{ 'list.no'|trans }}
-                            {%- elseif value is iterable and value.name is defined -%}
-                                {% if value.path is defined and value.path is not null %}
-                                    <a href="{{ path('masilia.form_builder.submission.file', {contentId: content.id, id: submission.id, fieldId: answer.fieldId}) }}">{{ value.name }}</a>
-                                    ({{ (value.size / 1024)|round(1) }} KB)
-                                {% else %}
-                                    {{ value.name }}
-                                {% endif %}
-                            {%- elseif value is iterable -%}
-                                {{ value|join(', ') }}
-                            {%- else -%}
-                                {{ value|nl2br }}
-                            {%- endif -%}
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <p><a href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}">{{ 'view.back'|trans }}</a></p>
+        {% include '@ibexadesign/ui/component/details/details.html.twig' with {
+            headline: 'view.details'|trans,
+            is_small_headline: true,
+            view_mode: 'vertical',
+            item_inline: true,
+            items: [
+                {label: 'list.created'|trans, content: submission.created|date('Y-m-d H:i:s')},
+                {label: 'list.language'|trans, content: submission.languageCode},
+                {label: 'view.siteaccess'|trans, content: submission.siteaccess},
+                {label: 'list.user'|trans, content: submission.userId ?? '—'},
+            ],
+        } only %}
+
+        <div class="mt-4">
+            {% embed '@ibexadesign/ui/component/table/table.html.twig' with {
+                headline: 'view.answers'|trans,
+                head_cols: [
+                    {content: 'view.question'|trans},
+                    {content: 'view.answer'|trans},
+                ],
+                body_rows: body_rows,
+            } %}{% endembed %}
+        </div>
     </section>
 {% endblock %}

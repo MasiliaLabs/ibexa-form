@@ -45,6 +45,9 @@ final class TemplatesTest extends TestCase
         // the routing and the CSRF of the application
         $twig->addFunction(new TwigFunction('path', static fn (string $name, array $parameters = []): string => '/'.$name));
         $twig->addFunction(new TwigFunction('csrf_token', static fn (string $id): string => $id));
+        $twig->addFunction(new TwigFunction('ibexa_icon_path', static fn (string $name): string => $name));
+        $twig->addFunction(new TwigFunction('encore_entry_link_tags', static fn (string $entry): string => $entry));
+        $twig->addFunction(new TwigFunction('encore_entry_script_tags', static fn (string $entry): string => $entry));
         $twig->addFunction(new TwigFunction('ibexa_udw_config', static fn (string $name, array $context = []): array => []));
 
         $source = new Source((string) file_get_contents($path), basename($path));

@@ -577,11 +577,6 @@
         <target>Réponses</target>
         <note>key: list.summary</note>
       </trans-unit>
-      <trans-unit id="list.open" resname="list.open">
-        <source>Open</source>
-        <target>Ouvrir</target>
-        <note>key: list.open</note>
-      </trans-unit>
       <trans-unit id="list.all_languages" resname="list.all_languages">
         <source>All languages</source>
         <target>Toutes les langues</target>
@@ -608,8 +603,8 @@
         <note>key: list.export</note>
       </trans-unit>
       <trans-unit id="list.empty" resname="list.empty">
-        <source>No submission matches.</source>
-        <target>Aucune réponse ne correspond.</target>
+        <source>No submission yet.</source>
+        <target>Aucune réponse pour le moment.</target>
         <note>key: list.empty</note>
       </trans-unit>
       <trans-unit id="list.select" resname="list.select">
@@ -621,11 +616,6 @@
         <source>Delete the selected submissions</source>
         <target>Supprimer les réponses sélectionnées</target>
         <note>key: list.delete</note>
-      </trans-unit>
-      <trans-unit id="list.delete_confirm" resname="list.delete_confirm">
-        <source>Delete the selected submissions? This cannot be undone.</source>
-        <target>Supprimer les réponses sélectionnées ? Cette action est irréversible.</target>
-        <note>key: list.delete_confirm</note>
       </trans-unit>
       <trans-unit id="list.yes" resname="list.yes">
         <source>Yes</source>
@@ -801,6 +791,46 @@
         <source>Steps of the form</source>
         <target>Étapes du formulaire</target>
         <note>key: preview.switcher</note>
+      </trans-unit>
+      <trans-unit id="list.reset" resname="list.reset">
+        <source>Reset</source>
+        <target>Réinitialiser</target>
+        <note>key: list.reset</note>
+      </trans-unit>
+      <trans-unit id="list.empty_filtered" resname="list.empty_filtered">
+        <source>No submission matches these filters.</source>
+        <target>Aucune réponse ne correspond à ces filtres.</target>
+        <note>key: list.empty_filtered</note>
+      </trans-unit>
+      <trans-unit id="list.delete_modal" resname="list.delete_modal">
+        <source>Do you want to delete the selected submission(s)? Their files are deleted too, and this cannot be undone.</source>
+        <target>Voulez-vous supprimer les réponses sélectionnées ? Leurs fichiers sont supprimés aussi, et cela ne peut pas être annulé.</target>
+        <note>key: list.delete_modal</note>
+      </trans-unit>
+      <trans-unit id="view.details" resname="view.details">
+        <source>Details</source>
+        <target>Détails</target>
+        <note>key: view.details</note>
+      </trans-unit>
+      <trans-unit id="view.answers" resname="view.answers">
+        <source>Answers</source>
+        <target>Réponses</target>
+        <note>key: view.answers</note>
+      </trans-unit>
+      <trans-unit id="view.question" resname="view.question">
+        <source>Question</source>
+        <target>Question</target>
+        <note>key: view.question</note>
+      </trans-unit>
+      <trans-unit id="view.answer" resname="view.answer">
+        <source>Answer</source>
+        <target>Réponse</target>
+        <note>key: view.answer</note>
+      </trans-unit>
+      <trans-unit id="view.download" resname="view.download">
+        <source>Download the file</source>
+        <target>Télécharger le fichier</target>
+        <note>key: view.download</note>
       </trans-unit>
     </body>
   </file>

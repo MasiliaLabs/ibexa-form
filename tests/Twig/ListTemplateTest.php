@@ -5,77 +5,167 @@ declare(strict_types=1);
 namespace Masilia\IbexaFormBuilder\Tests\Twig;
 
 use DateTimeImmutable;
-use DOMDocument;
+use DOMXPath;
+use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
 use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\IbexaFormBuilder\Tests\Support\AdminTemplates;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use PHPUnit\Framework\TestCase;
-use Symfony\Bridge\Twig\Extension\TranslationExtension;
-use Symfony\Component\Translation\Loader\ArrayLoader as MessageLoader;
-use Symfony\Component\Translation\Translator;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
-use Twig\TwigFunction;
 
-/** The list of the submissions is rendered for real (the page around it is replaced by an empty one): what is in it is what the admin gets. */
+/** The list of the submissions, rendered with the real components of the admin of Ibexa (see AdminTemplates). */
 final class ListTemplateTest extends TestCase
 {
-    private function render(string $deleteConfirm): string
+    /** @return list<Submission> */
+    private function submissions(int $count = 2): array
     {
-        $source = (string) file_get_contents(__DIR__.'/../../src/bundle/Resources/views/themes/admin/masilia_form/list.html.twig');
-        $twig = new Environment(new ArrayLoader([
-            'list.html.twig' => $source,
-            '@ibexadesign/ui/layout.html.twig' => '{% block body_class %}{% endblock %}{% block breadcrumbs %}{% endblock %}{% block header %}{% endblock %}{% block content %}{% endblock %}',
-            '@ibexadesign/ui/breadcrumbs.html.twig' => '',
-            '@ibexadesign/ui/page_title.html.twig' => '',
-            '@ibexadesign/ui/pagination.html.twig' => '',
-        ]), ['autoescape' => 'html']);
+        $list = [];
+        for ($i = 1; $i <= $count; ++$i) {
+            $list[] = new Submission($i, 42, 7, 'eng-GB', 1, 'site', null, new DateTimeImmutable('2026-06-15 10:00:00 UTC +'.$i.' minutes'), [
+                new Answer('f_name', 'text', 'Name', 'Ada <b>'.$i),
+                new Answer('f_topic', 'select', 'Topic', 'press'),
+            ]);
+        }
 
-        $translator = new Translator('en');
-        $translator->addLoader('array', new MessageLoader());
-        $translator->addResource('array', ['list.delete_confirm' => $deleteConfirm], 'en', 'masilia_ibexa_form_builder');
-        $twig->addExtension(new TranslationExtension($translator));
-        $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/'.$name));
-        $twig->addFunction(new TwigFunction('csrf_token', static fn (string $id): string => 'token-'.$id));
+        return $list;
+    }
 
-        $submission = new Submission(5, 42, 7, 'eng-GB', 1, 'site', null, new DateTimeImmutable('2026-06-15 10:00:00 UTC'), []);
-
-        return $twig->render('list.html.twig', [
-            'content' => ['id' => 42, 'name' => 'Contact', 'contentInfo' => ['mainLocationId' => 99]],
-            'field' => ['id' => 7],
-            'pager' => new Pagerfanta(new ArrayAdapter([$submission])),
-            'languages' => ['eng-GB'],
+    /**
+     * @param array<string, mixed> $override
+     *
+     * @return array{string, DOMXPath}
+     */
+    private function render(array $override = [], int $count = 2): array
+    {
+        $html = AdminTemplates::render('list.html.twig', $override + [
+            'content' => (object) ['id' => 42, 'name' => 'Contact', 'contentInfo' => (object) ['mainLocationId' => 99]],
+            'field' => (object) ['id' => 7],
+            'pager' => new Pagerfanta(new ArrayAdapter($this->submissions($count))),
+            'languages' => ['eng-GB', 'fre-FR'],
             'filters' => ['language' => '', 'from' => '', 'to' => ''],
             'delete_token' => 'masilia_form_delete',
             'can_export' => true,
             'can_delete' => true,
         ]);
+
+        return [$html, AdminTemplates::dom($html)];
     }
 
-    public function testTheConfirmationOfTheDeletionIsAScriptThatRunsEvenWhenItsTextHasQuotes(): void
+    public function testThePageLoadsItsEntriesAndIsInTheTableOfTheAdmin(): void
     {
-        $html = $this->render('Delete "these" submissions? It\'s final.');
+        [$html, $dom] = $this->render();
 
-        $page = new DOMDocument();
-        @$page->loadHTML('<?xml encoding="utf-8"?>'.$html);
-        $button = null;
-        foreach ($page->getElementsByTagName('button') as $candidate) {
-            if ($candidate->hasAttribute('onclick')) {
-                $button = $candidate;
-            }
-        }
-
-        self::assertNotNull($button, 'the button that deletes has its confirmation');
-        // the attribute, as the browser reads it, is a call with a string that JavaScript can read back as the text
-        self::assertSame('return confirm("Delete \"these\" submissions? It\'s final.");', $button->getAttribute('onclick'));
+        self::assertStringContainsString('<link data-entry="ibexa-admin-ui-masilia-form-submissions-css">', $html);
+        self::assertStringContainsString('<script data-entry="ibexa-admin-ui-masilia-form-submissions-js"></script>', $html);
+        self::assertSame(1, $dom->query('//table[contains(@class,"ibexa-table")]')->length, 'the table of the admin, not a table of ours');
+        self::assertStringContainsString('List (2)', $html, 'the headline of Ibexa for a list');
     }
 
-    public function testTheListHasItsFormAndItsToken(): void
+    public function testTheFiltersAreTheFieldsOfIbexa(): void
     {
-        $html = $this->render('Sure?');
+        [$html, $dom] = $this->render(['filters' => ['language' => 'fre-FR', 'from' => '2026-06-01', 'to' => '']]);
 
-        self::assertStringContainsString('action="/masilia.form_builder.submission.delete"', $html);
-        self::assertStringContainsString('value="token-masilia_form_delete"', $html);
-        self::assertStringContainsString('name="ids[]" value="5"', $html);
+        self::assertSame(1, $dom->query('//form[contains(@class,"masilia-form-filters")]//div[contains(@class,"ibexa-dropdown--single")]')->length, 'the language is a dropdown of Ibexa');
+        self::assertSame(1, $dom->query('//select[@name="language"][contains(@class,"ibexa-input--select")]')->length);
+        self::assertSame(1, $dom->query('//select[@name="language"]/option[@value="fre-FR"][@selected]')->length);
+        self::assertSame(2, $dom->query('//input[@type="date"][contains(@class,"ibexa-input--text")]')->length);
+        self::assertSame(1, $dom->query('//input[@name="from"][@value="2026-06-01"]')->length);
+        self::assertSame(3, $dom->query('//form[contains(@class,"masilia-form-filters")]//label[contains(@class,"ibexa-label")]')->length);
+        self::assertSame(1, $dom->query('//form[contains(@class,"masilia-form-filters")]//input[@type="hidden"][@name="field"][@value="7"]')->length);
+        self::assertStringContainsString('Results (2)', $html, 'with a filter the list says it has results');
+    }
+
+    public function testResetIsOnlyThereWhenAFilterIs(): void
+    {
+        self::assertSame(0, $this->render()[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
+        self::assertSame(1, $this->render(['filters' => ['language' => '', 'from' => '', 'to' => '2026-06-30']])[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
+    }
+
+    public function testEachLineHasItsBoxAndTheHeaderHasTheSelectAllBox(): void
+    {
+        [, $dom] = $this->render();
+
+        self::assertSame(1, $dom->query('//thead//input[contains(@class,"ibexa-table__header-cell-checkbox")]')->length);
+        self::assertSame(2, $dom->query('//tbody//td[contains(@class,"ibexa-table__cell--has-checkbox")]//input[@name="ids[]"][contains(@class,"ibexa-input--checkbox")]')->length);
+        self::assertSame(1, $dom->query('//input[@name="ids[]"][@value="2"]')->length);
+    }
+
+    public function testTheBulkDeleteIsTheNativePatternAndHasNoInlineScript(): void
+    {
+        [$html, $dom] = $this->render();
+
+        $form = $dom->query('//form[@method="post"][contains(@class,"ibexa-toggle-btn-state")]');
+        self::assertSame(1, $form->length);
+        self::assertSame('#masilia-form-delete', $form->item(0)?->attributes?->getNamedItem('data-toggle-button-id')?->nodeValue, 'the button that the script enables');
+        self::assertSame(1, $dom->query('//button[@id="masilia-form-delete"][@disabled][@data-bs-target="#masilia-form-delete-modal"]')->length, 'disabled until a line is checked');
+        self::assertSame(1, $dom->query('//form//button[@id="masilia-form-delete-submit"][@type="submit"][@hidden]')->length, 'what the modal clicks');
+        self::assertSame(1, $dom->query('//form//input[@name="_token"][@value="token-masilia_form_delete"]')->length);
+        self::assertSame(1, $dom->query('//div[@id="masilia-form-delete-modal"]//button[@data-click="#masilia-form-delete-submit"]')->length, 'the modal confirms');
+        self::assertStringNotContainsString('onclick', $html);
+        self::assertStringNotContainsString('confirm(', $html);
+        self::assertStringContainsString('cannot be undone', $html);
+    }
+
+    public function testWhoMayNotDeleteHasNoBoxNoButtonNoForm(): void
+    {
+        [$html, $dom] = $this->render(['can_delete' => false]);
+
+        self::assertSame(0, $dom->query('//input[@type="checkbox"]')->length);
+        self::assertSame(0, $dom->query('//form[@method="post"]')->length);
+        self::assertStringNotContainsString('masilia-form-delete', $html);
+        self::assertSame(1, $dom->query('//a[contains(@href,"submission.export")]')->length, 'the export is another right');
+    }
+
+    public function testTheExportIsAnotherRight(): void
+    {
+        [, $dom] = $this->render(['can_export' => false]);
+
+        self::assertSame(0, $dom->query('//a[contains(@href,"submission.export")]')->length);
+        self::assertSame(1, $dom->query('//button[@id="masilia-form-delete"]')->length);
+    }
+
+    public function testTheExportIsAButtonOfTheHeaderOfTheTableWithItsIcon(): void
+    {
+        [, $dom] = $this->render();
+
+        self::assertSame(1, $dom->query('//div[contains(@class,"ibexa-table-header__actions")]//a[contains(@class,"ibexa-btn--ghost")][contains(@href,"submission.export")]//use[contains(@*,"download")]')->length);
+    }
+
+    public function testTheDateOfALineIsTheLinkToItAndWhatWasAnsweredIsEscaped(): void
+    {
+        [$html, $dom] = $this->render();
+
+        self::assertSame(1, $dom->query('//tbody//td//a[contains(@href,"/masilia.form_builder.submission.view?contentId=42&id=1")][contains(.,"2026-06-15 10:01")]')->length);
+        self::assertStringContainsString('Name: Ada &lt;b&gt;1 · Topic: press', $html);
+        self::assertStringNotContainsString('Ada <b>', $html);
+    }
+
+    public function testWithoutSubmissionsTheTableSaysSoAndFiltersChangeTheWords(): void
+    {
+        [, $dom] = $this->render(count: 0);
+        // the empty state of the table is always in a <template> for the script; it is in the body only when there is nothing to list
+        self::assertSame(1, $dom->query('//tbody//td[contains(@class,"ibexa-table__empty-table-cell")]')->length);
+        self::assertStringContainsString('No submission yet.', $dom->query('//tbody//td[contains(@class,"ibexa-table__empty-table-cell")]')->item(0)?->textContent ?? '');
+
+        $filtered = $this->render(['filters' => ['language' => 'fre-FR', 'from' => '', 'to' => '']], 0)[1];
+        self::assertStringContainsString('No submission matches these filters.', $filtered->query('//tbody//td[contains(@class,"ibexa-table__empty-table-cell")]')->item(0)?->textContent ?? '');
+
+        self::assertSame(0, $this->render()[1]->query('//tbody//td[contains(@class,"ibexa-table__empty-table-cell")]')->length, 'with submissions the body is the lines');
+    }
+
+    public function testNothingOfTheTemplatesIsLeftAsAKey(): void
+    {
+        [$html] = $this->render();
+
+        self::assertDoesNotMatchRegularExpression('/\b(list|tab|view)\.[a-z_]+\b/', strip_tags($html), 'a key that shows is a text that was not translated (the blocks of an embed have no default domain)');
+    }
+
+    public function testThePaginationOfIbexaIsThereWhenThereAreSeveralPages(): void
+    {
+        $many = new Pagerfanta(new ArrayAdapter($this->submissions(60)));
+        $many->setMaxPerPage(10);
+
+        self::assertSame(1, $this->render(['pager' => $many])[1]->query('//div[@data-pagination]')->length);
+        self::assertSame(0, $this->render()[1]->query('//div[@data-pagination]')->length);
     }
 }

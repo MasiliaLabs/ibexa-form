@@ -1,0 +1,28 @@
+// The filters of the list of the submissions in the admin. What is under them (the table, its header, the buttons, the modal) is
+// Ibexa's own; this is only the bar of the filters, which Ibexa has no component for outside of a Symfony form.
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-form-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: calculateRem(16px);
+    margin-bottom: calculateRem(24px);
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        gap: calculateRem(4px);
+        min-width: calculateRem(180px);
+    }
+
+    &__item--language {
+        min-width: calculateRem(240px);
+    }
+
+    &__actions {
+        display: flex;
+        gap: calculateRem(8px);
+    }
+}
