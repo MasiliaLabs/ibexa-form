@@ -12,7 +12,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'builder.mode.simple_hint': "One page: every question is shown together.",
     'builder.mode.multi_hint': "Several steps, each with its own questions: the visitor goes from one to the next.",
     'builder.mode.merge_title': "Make it a simple form?",
-    'builder.mode.merge_text': "The questions of the %count% steps are put together in one, in their order. The titles of the steps are lost.",
+    'builder.mode.merge_text': "The questions of the %count% steps are put together in one, in their order. The steps are removed, and their titles with them.",
     'builder.mode.merge_text_title': "The title of the step is lost: a simple form has none.",
     'builder.mode.merge_confirm': "Make it simple",
     'builder.mode.cancel': "Cancel",

@@ -291,3 +291,37 @@ test('making the form simple loses nothing when the other steps are empty and no
 test('a title made of spaces is not a title', () => {
     assert.equal(mergeLoses(renameStep(emptyDefinition(), emptyDefinition().steps[0].id, '   ')), false);
 });
+
+test('a form whose first step is empty and whose second has the questions merges silently: the questions keep their ids and go to the first step', () => {
+    const two = addStep(emptyDefinition(), () => 0.3);
+    const [first, second] = two.steps.map((step) => step.id);
+    const added = addField(two, text, second, null, seed, () => 0.6);
+
+    assert.equal(mergeLoses(added.definition), false, 'nothing is lost: only an empty step goes');
+    const merged = mergeSteps(added.definition);
+    assert.deepEqual(merged.steps, [{ id: first, title: '' }]);
+    assert.deepEqual(merged.fields.map((field) => [field.id, field.step]), [[added.id, first]]);
+});
+
+test('two steps of which one is empty merge into the first, and the empty one is gone', () => {
+    const two = addStep(emptyDefinition(), () => 0.3);
+    const withQuestion = addField(two, text, two.steps[0].id, null, seed, () => 0.6).definition;
+
+    const merged = mergeSteps(withQuestion);
+
+    assert.equal(merged.steps.length, 1);
+    assert.equal(merged.fields.length, 1);
+});
+
+test('merging a form in steps twice is merging it once', () => {
+    const once = mergeSteps(threeSteps());
+
+    assert.equal(mergeSteps(once), once);
+});
+
+test('a form without a question merges to one empty step', () => {
+    const merged = mergeSteps(addStep(addStep(emptyDefinition(), () => 0.3), () => 0.8));
+
+    assert.equal(merged.steps.length, 1);
+    assert.deepEqual(merged.fields, []);
+});

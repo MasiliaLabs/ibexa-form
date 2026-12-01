@@ -868,8 +868,8 @@
         <note>key: builder.mode.merge_title</note>
       </trans-unit>
       <trans-unit id="builder.mode.merge_text" resname="builder.mode.merge_text">
-        <source>The questions of the %count% steps are put together in one, in their order. The titles of the steps are lost.</source>
-        <target>The questions of the %count% steps are put together in one, in their order. The titles of the steps are lost.</target>
+        <source>The questions of the %count% steps are put together in one, in their order. The steps are removed, and their titles with them.</source>
+        <target>The questions of the %count% steps are put together in one, in their order. The steps are removed, and their titles with them.</target>
         <note>key: builder.mode.merge_text</note>
       </trans-unit>
       <trans-unit id="builder.mode.merge_text_title" resname="builder.mode.merge_text_title">
