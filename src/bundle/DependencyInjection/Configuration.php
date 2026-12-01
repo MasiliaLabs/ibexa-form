@@ -101,7 +101,7 @@ final class Configuration extends SiteAccessAware\Configuration
     private static function text(string $name, string $info, string $pattern, string $message): ScalarNodeDefinition
     {
         $node = new ScalarNodeDefinition($name);
-        $node->info($info)->validate()->ifTrue(static fn (mixed $value): bool => !is_string($value) || preg_match($pattern, $value) !== 1)->thenInvalid($message)->end();
+        $node->info($info)->validate()->ifTrue(static fn (mixed $value): bool => !is_string($value) || preg_match($pattern.'D', $value) !== 1)->thenInvalid($message)->end();
 
         return $node;
     }

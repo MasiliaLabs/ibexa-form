@@ -90,6 +90,8 @@ final class ConfigurationTest extends TestCase
             'a logo with a script' => ['logo', 'javascript:alert(1)'],
             'a logo with a quote' => ['logo', 'https://example.org/"onerror="x'],
             'a name that is too long' => ['name', str_repeat('a', 101)],
+            'a colour with a new line at the end' => ['primary', "#fff\n"],
+            'a logo with a new line at the end' => ['logo', "https://example.org/a.png\n"],
         ];
     }
 
@@ -97,6 +99,7 @@ final class ConfigurationTest extends TestCase
     public function testAnInvalidTokenIsRefusedWhenTheConfigurationIsRead(string $key, string $value): void
     {
         $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/mail\.tokens/');
 
         $this->process(['system' => ['default' => ['mail' => ['tokens' => [$key => $value]]]]]);
     }
