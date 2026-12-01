@@ -43,6 +43,7 @@ final class ListTemplateTest extends TestCase
             'pager' => new Pagerfanta(new ArrayAdapter($this->submissions($count))),
             'languages' => ['eng-GB', 'fre-FR'],
             'filters' => ['language' => '', 'from' => '', 'to' => ''],
+            'range' => ['start' => null, 'end' => null],
             'delete_token' => 'masilia_form_delete',
             'can_export' => true,
             'can_delete' => true,
@@ -63,16 +64,50 @@ final class ListTemplateTest extends TestCase
 
     public function testTheFiltersAreTheFieldsOfIbexa(): void
     {
-        [$html, $dom] = $this->render(['filters' => ['language' => 'fre-FR', 'from' => '2026-06-01', 'to' => '']]);
+        [$html, $dom] = $this->render(['filters' => ['language' => 'fre-FR', 'from' => '1780000000', 'to' => ''], 'range' => ['start' => 1780000000, 'end' => null]]);
 
         self::assertSame(1, $dom->query('//form[contains(@class,"masilia-form-filters")]//div[contains(@class,"ibexa-dropdown--single")]')->length, 'the language is a dropdown of Ibexa');
         self::assertSame(1, $dom->query('//select[@name="language"][contains(@class,"ibexa-input--select")]')->length);
         self::assertSame(1, $dom->query('//select[@name="language"]/option[@value="fre-FR"][@selected]')->length);
-        self::assertSame(2, $dom->query('//input[@type="date"][contains(@class,"ibexa-input--text")]')->length);
-        self::assertSame(1, $dom->query('//input[@name="from"][@value="2026-06-01"]')->length);
-        self::assertSame(3, $dom->query('//form[contains(@class,"masilia-form-filters")]//label[contains(@class,"ibexa-label")]')->length);
+        self::assertSame(2, $dom->query('//form[contains(@class,"masilia-form-filters")]//label[contains(@class,"ibexa-label")]')->length, 'the language and the period');
         self::assertSame(1, $dom->query('//form[contains(@class,"masilia-form-filters")]//input[@type="hidden"][@name="field"][@value="7"]')->length);
         self::assertStringContainsString('Results (2)', $html, 'with a filter the list says it has results');
+    }
+
+    public function testThePeriodIsTheRangePickerOfIbexaThatWritesTheTwoFieldsThatTheListReads(): void
+    {
+        [, $dom] = $this->render();
+
+        $picker = $dom->query('//form//div['.AdminTemplates::cls('ibexa-date-time-range-single').']');
+        self::assertSame(1, $picker->length, 'the component of Ibexa, inside the form of the filters');
+        $data = static fn (string $name): ?string => $picker->item(0)?->attributes?->getNamedItem($name)?->nodeValue;
+        self::assertSame('#masilia-form-filter-period', $data('data-period-selector'));
+        self::assertSame('#masilia-form-filter-from', $data('data-start-selector'));
+        self::assertSame('#masilia-form-filter-to', $data('data-end-selector'));
+        self::assertSame(1, $dom->query('//form//input[contains(@class,"ibexa-date-time-picker__input")]')->length, 'the flatpickr input that the user sees');
+        self::assertSame(1, $dom->query('//input[@id="masilia-form-filter-from"][@type="hidden"][@name="from"]')->length, 'the field the script writes, and the list reads');
+        self::assertSame(1, $dom->query('//input[@id="masilia-form-filter-to"][@type="hidden"][@name="to"]')->length);
+        self::assertSame(1, $dom->query('//input[@id="masilia-form-filter-period"][@type="hidden"][not(@name)]')->length, 'the field the script empties is not sent');
+        self::assertSame(0, $dom->query('//input[@type="date"]')->length, 'no date field of the browser');
+    }
+
+    public function testThePickerStartsWithThePeriodThatIsAsked(): void
+    {
+        [, $dom] = $this->render(['filters' => ['language' => '', 'from' => '1780000000', 'to' => '1780259200'], 'range' => ['start' => 1780000000, 'end' => 1780259200]]);
+
+        $picker = $dom->query('//div['.AdminTemplates::cls('ibexa-date-time-range-single').']')->item(0);
+        self::assertSame('1780000000', $picker?->attributes?->getNamedItem('data-start')?->nodeValue);
+        self::assertSame('1780259200', $picker?->attributes?->getNamedItem('data-end')?->nodeValue);
+        self::assertSame(1, $dom->query('//input[@name="from"][@value="1780000000"]')->length);
+        self::assertSame(1, $dom->query('//input[@name="to"][@value="1780259200"]')->length);
+    }
+
+    public function testWithoutAPeriodTheFieldsAreEmpty(): void
+    {
+        [, $dom] = $this->render();
+
+        self::assertSame(1, $dom->query('//input[@name="from"][@value=""]')->length);
+        self::assertSame(1, $dom->query('//input[@name="to"][@value=""]')->length);
     }
 
     public function testTheDropdownListsAllLanguagesOnceAndEachLanguageOnce(): void
@@ -110,7 +145,7 @@ final class ListTemplateTest extends TestCase
     public function testResetIsOnlyThereWhenAFilterIs(): void
     {
         self::assertSame(0, $this->render()[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
-        self::assertSame(1, $this->render(['filters' => ['language' => '', 'from' => '', 'to' => '2026-06-30']])[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
+        self::assertSame(1, $this->render(['filters' => ['language' => '', 'from' => '', 'to' => '1780000000'], 'range' => ['start' => null, 'end' => 1780000000]])[1]->query('//a[contains(@href,"submission.list")][contains(.,"Reset")]')->length);
     }
 
     public function testEachLineHasItsBoxAndTheHeaderHasTheSelectAllBox(): void

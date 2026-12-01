@@ -582,16 +582,6 @@
         <target>Toutes les langues</target>
         <note>key: list.all_languages</note>
       </trans-unit>
-      <trans-unit id="list.from" resname="list.from">
-        <source>From</source>
-        <target>Du</target>
-        <note>key: list.from</note>
-      </trans-unit>
-      <trans-unit id="list.to" resname="list.to">
-        <source>To</source>
-        <target>Au</target>
-        <note>key: list.to</note>
-      </trans-unit>
       <trans-unit id="list.filter" resname="list.filter">
         <source>Filter</source>
         <target>Filtrer</target>
@@ -831,6 +821,11 @@
         <source>Download the file</source>
         <target>Télécharger le fichier</target>
         <note>key: view.download</note>
+      </trans-unit>
+      <trans-unit id="list.period" resname="list.period">
+        <source>Period</source>
+        <target>Période</target>
+        <note>key: list.period</note>
       </trans-unit>
     </body>
   </file>

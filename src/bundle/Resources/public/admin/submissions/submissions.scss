@@ -20,6 +20,10 @@
         min-width: calculateRem(240px);
     }
 
+    &__item--period {
+        min-width: calculateRem(300px);
+    }
+
     &__actions {
         display: flex;
         gap: calculateRem(8px);

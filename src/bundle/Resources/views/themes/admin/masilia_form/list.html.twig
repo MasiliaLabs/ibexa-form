@@ -6,6 +6,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
 - pager            the submissions of the page
 - languages        the languages of the content, for the filter
 - filters          language, from, to: what is asked
+- range            start, end: the instants at which the first and the last day of the period start (Unix time), for the picker
 - delete_token     the id of the token of the deletion
 - can_export, can_delete
 #}
@@ -55,14 +56,20 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
                 } only %}
             </div>
 
-            <div class="masilia-form-filters__item">
-                <label class="ibexa-label" for="masilia-form-filter-from">{{ 'list.from'|trans }}</label>
-                <input type="date" id="masilia-form-filter-from" name="from" value="{{ filters.from }}" class="ibexa-input ibexa-input--text">
-            </div>
-
-            <div class="masilia-form-filters__item">
-                <label class="ibexa-label" for="masilia-form-filter-to">{{ 'list.to'|trans }}</label>
-                <input type="date" id="masilia-form-filter-to" name="to" value="{{ filters.to }}" class="ibexa-input ibexa-input--text">
+            {# the period: the range picker of the admin of Ibexa (as the list of the trash has). The script writes the instants at which the first
+               and the last day start in the fields `from` and `to`, and empties the field of the period (it has no name: it is not sent) #}
+            <div class="masilia-form-filters__item masilia-form-filters__item--period">
+                <label class="ibexa-label">{{ 'list.period'|trans }}</label>
+                <input type="hidden" id="masilia-form-filter-period">
+                <input type="hidden" id="masilia-form-filter-from" name="from" value="{{ range.start ?? '' }}">
+                <input type="hidden" id="masilia-form-filter-to" name="to" value="{{ range.end ?? '' }}">
+                {% include '@ibexadesign/ui/component/date_time_range_single/date_time_range_single.twig' with {
+                    period_input_selector: '#masilia-form-filter-period',
+                    start_input_selector: '#masilia-form-filter-from',
+                    end_input_selector: '#masilia-form-filter-to',
+                    start_date: range.start ?? '',
+                    end_date: range.end ?? '',
+                } only %}
             </div>
 
             <div class="masilia-form-filters__actions">

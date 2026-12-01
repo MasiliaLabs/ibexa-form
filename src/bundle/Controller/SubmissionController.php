@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaFormBuilder\Controller;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use Generator;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Contracts\AdminUi\Notification\TranslatableNotificationHandlerInterface;
@@ -27,6 +25,7 @@ use Masilia\IbexaFormBuilder\FieldType\Form\Type;
 use Masilia\IbexaFormBuilder\FieldType\Form\Value;
 use Masilia\IbexaFormBuilder\Pagination\SubmissionAdapter;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaFormBuilder\Submission\DayFilter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -67,8 +66,8 @@ final class SubmissionController extends Controller
         [$content, $field] = $this->form($contentId, $request->query->getInt('field'));
 
         $language = $request->query->getString('language');
-        $from = $this->day($request->query->getString('from'), false);
-        $to = $this->day($request->query->getString('to'), true);
+        $from = DayFilter::start($request->query->getString('from'));
+        $to = DayFilter::end($request->query->getString('to'));
         $query = static fn (int $limit, int $offset): SubmissionQuery => SubmissionQuery::forForm($contentId, $field->id, $language !== '' ? $language : null, $from, $to, $limit, $offset);
 
         $pager = new Pagerfanta(new SubmissionAdapter($this->submissions, $query));
@@ -81,6 +80,8 @@ final class SubmissionController extends Controller
             'pager' => $pager,
             'languages' => $content->getVersionInfo()->languageCodes,
             'filters' => ['language' => $language, 'from' => $request->query->getString('from'), 'to' => $request->query->getString('to')],
+            // what the range picker shows: the instants at which the first and the last day of the range start
+            'range' => ['start' => $from?->getTimestamp(), 'end' => $to === null ? null : DayFilter::start($request->query->getString('to'))?->getTimestamp()],
             'delete_token' => self::DELETE_TOKEN,
             'can_export' => $this->permissions->canUser('masilia_form', 'export_submissions', $content->getContentInfo()),
             'can_delete' => $this->permissions->canUser('masilia_form', 'delete_submissions', $content->getContentInfo()),
@@ -237,17 +238,6 @@ final class SubmissionController extends Controller
                 return;
             }
         }
-    }
-
-    /** A day typed in a filter, as the start of the day or its end (UTC); nothing for what is not a day. */
-    private function day(string $text, bool $end): ?DateTimeImmutable
-    {
-        $day = DateTimeImmutable::createFromFormat('!Y-m-d', $text, new DateTimeZone('UTC'));
-        if ($day === false || $day->format('Y-m-d') !== $text) {
-            return null;
-        }
-
-        return $end ? $day->setTime(23, 59, 59) : $day;
     }
 
     /** A name for a download: letters, digits and a few signs; what a name could do to a header or a path is not allowed. */
