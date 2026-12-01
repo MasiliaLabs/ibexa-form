@@ -16,6 +16,17 @@
         margin-bottom: calculateRem(16px);
     }
 
+    // the details of the configuration: Ibexa sizes their items for a tab as wide as the page (four to a row); here the block is no wider
+    // than a form is, so two to a row, and the header of a block has no margin of the tab above it (the blocks are spaced by Ibexa's own
+    // rule between them)
+    .ibexa-details__item {
+        flex-basis: 50%;
+    }
+
+    .ibexa-details .ibexa-table-header {
+        margin-top: 0;
+    }
+
     // the title of a step is the header of a block of Ibexa: in a tab it has a margin above it, and none below. In the card of the form
     // it is the first thing, and the first question follows it.
     [data-masilia-preview-step] .ibexa-table-header {
