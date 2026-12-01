@@ -65,6 +65,7 @@
         "symfony/translation-contracts": "^3.0",
         "symfony/validator": "^7.4",
         "symfony/yaml": "^7.4",
+        "twig/cssinliner-extra": "^3.8",
         "twig/twig": "^3.8"
     },
     "require-dev": {

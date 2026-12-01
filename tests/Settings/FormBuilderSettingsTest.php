@@ -81,4 +81,38 @@ final class FormBuilderSettingsTest extends TestCase
         self::assertNull($settings->retentionDays());
         self::assertNull($settings->rateLimit(), 'a limit without an interval limits nothing');
     }
+
+    public function testTheMailsHaveTheirDefaultLookWhenASiteSaysNothing(): void
+    {
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS, ArrayConfigResolver::settings()->mailTokens());
+        self::assertSame('', ArrayConfigResolver::settings()->mailTokens()['name']);
+    }
+
+    public function testASiteSaysTheKeysItChangesAndTheRestKeepsItsDefault(): void
+    {
+        $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => '#065f46', 'mail.tokens.name' => 'MATTCCh', 'mail.tokens.accent' => '#d4a843'])->mailTokens();
+
+        self::assertSame('#065f46', $tokens['primary']);
+        self::assertSame('MATTCCh', $tokens['name']);
+        self::assertSame('#d4a843', $tokens['accent']);
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $tokens['text'], 'what is not said is the default');
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $tokens['font']);
+    }
+
+    public function testAnEmptyColourFallsBackButAnEmptyNameLogoOrAccentIsNothing(): void
+    {
+        $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => '', 'mail.tokens.name' => '', 'mail.tokens.accent' => ''])->mailTokens();
+
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS['primary'], $tokens['primary'], 'a band with no colour is not a band');
+        self::assertSame('', $tokens['name']);
+        self::assertSame('', $tokens['accent'], 'no rule');
+    }
+
+    public function testAValueThatIsNotATextFallsBack(): void
+    {
+        $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => 12, 'mail.tokens.font' => ['Inter']])->mailTokens();
+
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS['primary'], $tokens['primary']);
+        self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $tokens['font']);
+    }
 }

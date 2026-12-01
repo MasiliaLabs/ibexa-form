@@ -63,8 +63,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         });
 
         $twig = new Environment(new ArrayLoader([
-            '@'.$design.'/'.SubmissionNotificationHandler::TEMPLATE => ($design === 'standard' ? '' : 'DESIGN={{ design }} ').'TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}',
-            '@'.$design.'/'.SubmissionNotificationHandler::COPY_TEMPLATE => 'COPY {{ subject }}',
+            '@'.$design.'/'.SubmissionNotificationHandler::TEMPLATE => ($design === 'standard' ? '' : 'NAME={{ mail.name }} ').'{{ copy ? "COPY" : "TO STAFF" }} {{ subject }}{% if not copy %}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}{% endif %}',
         ]));
 
         $translator = $this->createMock(TranslatorInterface::class);
@@ -98,7 +97,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
             }
         };
 
-        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver($configured === '' ? [] : ['design' => $configured ?? $design]));
+        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver($configured === '' ? [] : ['design' => $configured ?? $design]), ArrayConfigResolver::settings($design === 'standard' ? [] : ['mail.tokens.name' => 'Site of '.$design]));
     }
 
     /** @internal for the logger of the test */
@@ -310,12 +309,19 @@ final class SubmissionNotificationHandlerTest extends TestCase
         self::assertSame(['42/a.pdf'], $message->files());
     }
 
-    public function testTheMailIsRenderedInTheNamespaceOfTheDesignOfTheSiteaccessAndKnowsItsName(): void
+    public function testTheMailIsRenderedInTheNamespaceOfTheDesignOfTheSiteaccessWithTheTokensOfTheSite(): void
     {
-        // the templates exist under @mattcch only: the handler does not use @ibexadesign (which a worker remembers from its first message)
+        // the template exists under @mattcch only: the handler does not use @ibexadesign (which a worker remembers from its first message)
         ($this->handler('mattcch'))($this->message());
 
-        self::assertStringStartsWith('DESIGN=mattcch TO STAFF', (string) $this->mails[0]->getHtmlBody());
+        self::assertStringStartsWith('NAME=Site of mattcch TO STAFF', (string) $this->mails[0]->getHtmlBody());
+    }
+
+    public function testTheCopyIsTheSameTemplateAskedForACopy(): void
+    {
+        ($this->handler('mattcch'))($this->message(copy: true));
+
+        self::assertStringStartsWith('NAME=Site of mattcch COPY', (string) $this->mails[1]->getHtmlBody());
     }
 
     public function testASiteaccessWithoutADesignHasTheDesignStandard(): void

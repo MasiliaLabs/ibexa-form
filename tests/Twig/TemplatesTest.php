@@ -15,6 +15,7 @@ use Symfony\Bridge\Twig\Extension\HttpKernelExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Asset\Packages;
 use Twig\Environment;
+use Twig\Extra\CssInliner\CssInlinerExtension;
 use Twig\Loader\ArrayLoader;
 use Twig\Source;
 use Twig\TwigFunction;
@@ -38,6 +39,7 @@ final class TemplatesTest extends TestCase
     {
         $twig = new Environment(new ArrayLoader());
         $twig->addExtension(new TranslationExtension());
+        $twig->addExtension(new CssInlinerExtension());
         $twig->addExtension(new FormExtension());
         $twig->addExtension(new AssetExtension(new Packages()));
         $twig->addExtension(new HttpKernelExtension());
@@ -62,7 +64,7 @@ final class TemplatesTest extends TestCase
         sort($names);
 
         self::assertSame(
-            ['confirmation.html.twig', 'content_edit_form_fields.html.twig', 'field.html.twig', 'form.html.twig', 'form_theme.html.twig', 'list.html.twig', 'masilia_form_answers.html.twig', 'masilia_form_copy.html.twig', 'masilia_form_layout.html.twig', 'masilia_form_submission.html.twig', 'preview.html.twig', 'preview_form.html.twig', 'tab.html.twig', 'view.html.twig'],
+            ['confirmation.html.twig', 'content_edit_form_fields.html.twig', 'field.html.twig', 'form.html.twig', 'form_theme.html.twig', 'list.html.twig', 'masilia_form_mail.html.twig', 'preview.html.twig', 'preview_form.html.twig', 'tab.html.twig', 'view.html.twig'],
             $names,
         );
     }

@@ -7,25 +7,25 @@ namespace Masilia\IbexaFormBuilder\Tests\Twig;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignEngine\Templating\ThemeTemplateNameResolver;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\Translator;
 use Twig\Environment;
+use Twig\Extra\CssInliner\CssInlinerExtension;
 use Twig\Loader\FilesystemLoader;
 
 /**
- * The mails of the forms, rendered for real: the layout, the answers, the two mails, with the texts of the package, and the folders of
- * the designs as Ibexa chains them (the folder of the design of the site first, the package after).
+ * The mail of the forms, rendered for real (the team's and the visitor's copy), with the texts of the package, the tokens of a site and the
+ * folders of the designs as Ibexa chains them (the folder of the design of the site first, the package after).
  */
 final class MailTemplatesTest extends TestCase
 {
     private const PACKAGE = __DIR__.'/../../src/bundle/Resources/views';
     private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
-    private const SUBMISSION = 'emails/masilia_form_submission.html.twig';
-    private const COPY = 'emails/masilia_form_copy.html.twig';
-    private const PHYSICAL = '@MasiliaIbexaFormBuilder/themes/standard/emails/';
+    private const MAIL = 'emails/masilia_form_mail.html.twig';
 
     private string $root;
 
@@ -78,6 +78,7 @@ final class MailTemplatesTest extends TestCase
             $translator->addResource('xlf', self::TRANSLATIONS.$domain.'.en.xlf', 'en', $domain);
         }
         $twig->addExtension(new TranslationExtension($translator));
+        $twig->addExtension(new CssInlinerExtension());
 
         return $twig;
     }
@@ -117,12 +118,24 @@ final class MailTemplatesTest extends TestCase
     }
 
     /** @param array<string, mixed> $extra */
-    private function render(Environment $twig, string $template, string $design = 'standard', array $extra = []): string
+    private function render(Environment $twig, string $design = 'standard', array $extra = []): string
     {
         $message = $extra['message'] ?? $this->message();
         unset($extra['message']);
 
-        return $twig->render('@'.$design.'/'.$template, $extra + ['message' => $message, 'answers' => $message->answers, 'subject' => 'New message', 'design' => $design]);
+        return $twig->render('@'.$design.'/'.self::MAIL, $extra + [
+            'message' => $message,
+            'answers' => $message->answers,
+            'subject' => 'New message',
+            'copy' => false,
+            'mail' => FormBuilderSettings::MAIL_TOKENS,
+        ]);
+    }
+
+    /** @param array<string, string> $tokens what a site says; the rest is the default */
+    private function tokens(array $tokens): array
+    {
+        return ['mail' => $tokens + FormBuilderSettings::MAIL_TOKENS];
     }
 
     private function text(string $html): string
@@ -130,29 +143,31 @@ final class MailTemplatesTest extends TestCase
         return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
     }
 
-    // ---- the mails
+    // ---- the mail
 
     public function testTheMailToTheTeamHasItsSubjectEveryAnswerWithItsSizeAndItsReference(): void
     {
-        $html = $this->render($this->twig(), self::SUBMISSION);
+        $html = $this->render($this->twig());
 
         self::assertStringContainsString('<h1', $html);
         self::assertStringContainsString('Ada &lt;b&gt;Lovelace&lt;/b&gt;', $html, 'what a visitor wrote is escaped');
-        self::assertStringContainsString('line one<br />', $html);
+        self::assertMatchesRegularExpression('#line one<br ?/?>#', $html, 'a new line of the answer is kept');
         self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
         self::assertStringNotContainsString('<script>', $html);
         $text = $this->text($html);
+        self::assertStringContainsString('New message', $text);
         self::assertStringContainsString('Agreed Yes', $text);
         self::assertStringContainsString('News No', $text);
         self::assertStringContainsString('Topics climate, energy', $text);
         self::assertStringContainsString('Phone —', $text);
         self::assertStringContainsString('CV cv <1>.pdf (2 KB)', $text, 'the name of a file and its size');
         self::assertStringContainsString('Submission 42', $text, 'the reference of the submission');
+        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text, 'no translation key is left as it is');
     }
 
     public function testTheCopyToTheVisitorHasItsIntroAndTheAnswersWithoutSizesTitleOrReference(): void
     {
-        $html = $this->render($this->twig(), self::COPY);
+        $html = $this->render($this->twig(), extra: ['copy' => true]);
         $text = $this->text($html);
 
         self::assertStringNotContainsString('<h1', $html);
@@ -160,164 +175,116 @@ final class MailTemplatesTest extends TestCase
         self::assertStringContainsString('CV cv <1>.pdf', $text);
         self::assertStringNotContainsString('KB', $text, 'the visitor is not told the size of their own file');
         self::assertStringNotContainsString('Submission 42', $text);
-        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text, 'no translation key is left as it is');
-    }
-
-    public function testNoTranslationKeyIsLeftInTheMailToTheTeam(): void
-    {
-        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $this->text($this->render($this->twig(), self::SUBMISSION)));
+        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text);
+        self::assertStringContainsString('Agreed Yes', $text, 'yes and no are said in the texts of the front');
     }
 
     public function testTheSubmissionWithoutAReferenceHasNone(): void
     {
-        $html = $this->render($this->twig(), self::SUBMISSION, extra: ['message' => $this->message(submission: null)]);
+        $html = $this->render($this->twig(), extra: ['message' => $this->message(submission: null)]);
 
         self::assertStringNotContainsString('Submission', $this->text($html));
     }
 
-    // ---- the layout
-
-    public function testTheDefaultLayoutHasTheSkeletonAndNoBandWithoutABrand(): void
+    public function testTheStyleIsPutInlineForTheMailClients(): void
     {
-        $html = $this->render($this->twig(), self::SUBMISSION);
+        $html = $this->render($this->twig());
 
-        self::assertStringStartsWith('<!doctype html>', ltrim($html));
+        self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-left: 4px solid #1f4e79/', $html);
         self::assertStringContainsString('<html lang="en" dir="ltr">', $html);
-        self::assertStringContainsString('border-top:4px solid #1f4e79', $html, 'the colour of the layout, by default');
-        self::assertSame(1, substr_count($html, '<table role="presentation" width="600"'));
-        self::assertStringNotContainsString('<img', $html);
-        self::assertStringContainsString('<title>New message</title>', $html);
+        self::assertStringStartsWith('<!doctype html>', strtolower(ltrim($html)));
     }
 
     public function testAFormInArabicIsWrittenFromRightToLeft(): void
     {
-        $html = $this->render($this->twig(), self::SUBMISSION, extra: ['message' => $this->message(language: 'ara-MA')]);
+        $html = $this->render($this->twig(), extra: ['message' => $this->message(language: 'ara-MA')]);
 
         self::assertStringContainsString('<html lang="ar" dir="rtl">', $html);
     }
 
+    // ---- the tokens of a site
+
+    public function testWithoutAnyTokenThereIsNoBandAndNoRule(): void
+    {
+        $html = $this->render($this->twig());
+
+        self::assertStringNotContainsString('class="header"', $html);
+        self::assertStringNotContainsString('<img', $html);
+        self::assertStringNotContainsString('class="accent"', $html);
+    }
+
+    public function testTheTokensChangeTheColoursTheFontAndTheRadius(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens([
+            'primary' => '#065f46', 'contrast' => '#fefefe', 'text' => '#111111', 'muted' => '#222222', 'background' => '#f6f7f9', 'surface' => '#fafafa',
+            'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '16px',
+        ]));
+
+        self::assertStringContainsString('border-left: 4px solid #065f46', $html);
+        self::assertStringContainsString('color: #065f46', $html, 'the labels');
+        self::assertStringContainsString('#fefefe', $html);
+        self::assertStringContainsString("font-family: 'Source Sans 3', Arial, sans-serif", $html, 'a quote in a font is not escaped');
+        self::assertStringContainsString('border-radius: 16px', $html);
+        self::assertStringContainsString('color: #222222', $html, 'the reference');
+        self::assertStringNotContainsString('#1f4e79', $html, 'the default colour is replaced');
+    }
+
+    public function testANameGivesTheBandAndIsEscaped(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh <b>']));
+
+        self::assertStringContainsString('class="header"', $html);
+        self::assertStringContainsString('MATTCCh &lt;b&gt;', $html);
+        self::assertStringNotContainsString('MATTCCh <b>', $html);
+    }
+
+    public function testALogoReplacesTheNameAndTheNameStaysItsAlternativeText(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png']));
+
+        self::assertStringContainsString('<img class="logo" src="https://example.org/logo.png" alt="MATTCCh"', $html);
+        self::assertStringNotContainsString('class="brand"', $html);
+    }
+
+    public function testAnAccentDrawsARuleUnderTheBandAndNothingWithoutIt(): void
+    {
+        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL', 'accent' => '#D5C28D']));
+        $without = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL']));
+
+        self::assertStringContainsString('class="accent"', $with);
+        self::assertStringContainsString('background: #D5C28D', $with);
+        self::assertStringNotContainsString('class="accent"', $without);
+    }
+
     // ---- what a design does
 
-    public function testADesignThatRestylesExtendsTheLayoutOfThePackageAndSaysItsBrand(): void
+    public function testAFileOfTheSameNameInTheFolderOfADesignReplacesTheMailForBothMails(): void
     {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
-            {% set brand = {name: 'MATTCCh', primary: '#065f46', font: 'Georgia, serif'} %}
-            TWIG);
-
-        $twig = $this->twig(['mattcch']);
-        foreach ([self::SUBMISSION, self::COPY] as $template) {
-            $html = $this->render($twig, $template, 'mattcch');
-
-            self::assertStringContainsString('border-top:4px solid #065f46', $html, $template);
-            self::assertStringContainsString('font-family:Georgia, serif', $html);
-            self::assertStringContainsString('<span style="font-size:18px;font-weight:600;">MATTCCh</span>', $html, 'a name gives the band');
-            self::assertStringContainsString('Ada', $html, 'the content is the one of the package');
-            self::assertStringNotContainsString('#1f4e79', $html, 'the default colour is replaced');
-        }
-    }
-
-    public function testAnImageInTheBrandReplacesTheName(): void
-    {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
-            {% set brand = {name: 'MATTCCh', logo: 'https://example.org/logo.png'} %}
-            TWIG);
-
-        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
-
-        self::assertStringContainsString('<img src="https://example.org/logo.png" alt="MATTCCh"', $html);
-    }
-
-    public function testADesignThatRemakesTheSkeletonReplacesTheLayoutByItsNameForBothMails(): void
-    {
-        // the frame of a site (as the Hub has): a layout that only has a block `content`, and does not know `brand`
-        $this->inDesign('hub', 'masilia_form_layout.html.twig', '<main class="hub-frame">{% block content %}{% endblock %}</main>');
+        $this->inDesign('hub', 'masilia_form_mail.html.twig', '<main class="hub-frame">{{ copy ? "COPY" : "TEAM" }} {% for a in answers %}{{ a.label }};{% endfor %} {{ mail.primary }}</main>');
 
         $twig = $this->twig(['hub']);
-        foreach ([self::SUBMISSION, self::COPY] as $template) {
-            $html = $this->render($twig, $template, 'hub');
 
-            self::assertStringStartsWith('<main class="hub-frame">', ltrim($html), $template);
-            self::assertStringContainsString('Ada', $html);
-            self::assertStringNotContainsString('<!doctype', $html, 'the skeleton of the package is not there');
-        }
+        self::assertSame('<main class="hub-frame">TEAM Name;Message;Agreed;News;Topics;Phone;CV; #1f4e79</main>', $this->render($twig, 'hub'));
+        self::assertStringContainsString('COPY', $this->render($twig, 'hub', ['copy' => true]));
+        self::assertStringNotContainsString('hub-frame', $this->render($twig, 'standard'), 'the other designs keep the mail of the package');
     }
 
-    public function testADesignThatSpecialisesAMailExtendsItByItsPhysicalNameAndGivesABlock(): void
+    public function testTwoDesignsInTheSameProcessEachHaveTheirOwnMailAndTheirOwnTokens(): void
     {
-        $this->inDesign('mattcch', 'masilia_form_submission.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
-            {% block heading %}<h1>A new message for the Alliance</h1>{% endblock %}
-            TWIG);
-
-        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
-
-        self::assertStringContainsString('<h1>A new message for the Alliance</h1>', $html);
-        self::assertStringContainsString('Ada', $html, 'the answers are those of the package');
-        self::assertStringContainsString('Submission 42', $this->text($html), 'and so is the reference');
-    }
-
-    public function testADesignThatChangesTheTableOfTheAnswersWritesItByItsName(): void
-    {
-        $this->inDesign('mattcch', 'masilia_form_answers.html.twig', '<ol>{% for answer in answers %}<li>{{ answer.label }}</li>{% endfor %}</ol>');
-
-        $twig = $this->twig(['mattcch']);
-
-        self::assertStringContainsString('<ol><li>Name</li>', $this->render($twig, self::SUBMISSION, 'mattcch'));
-        self::assertStringContainsString('<ol><li>Name</li>', $this->render($twig, self::COPY, 'mattcch'));
-        self::assertStringNotContainsString('<ol>', $this->render($twig, self::SUBMISSION, 'standard'), 'the other designs keep the table of the package');
-    }
-
-    public function testTwoDesignsInTheSameProcessEachHaveTheirOwnLayout(): void
-    {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% set brand = {primary: '#065f46'} %}");
-        $this->inDesign('fossil', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% set brand = {primary: '#c1272d'} %}");
-        $twig = $this->twig(['mattcch', 'fossil']);
+        $this->inDesign('fossil', 'masilia_form_mail.html.twig', 'FOSSIL {{ mail.name }}');
+        $twig = $this->twig(['fossil']);
 
         // as a worker does: the messages of the sites, one after another, in the same Twig
-        $order = ['mattcch', 'fossil', 'standard', 'mattcch'];
-        $colours = ['mattcch' => '#065f46', 'fossil' => '#c1272d', 'standard' => '#1f4e79'];
-        foreach ($order as $design) {
-            $html = $this->render($twig, self::SUBMISSION, $design);
+        foreach (['fossil', 'standard', 'fossil', 'standard'] as $design) {
+            $html = $this->render($twig, $design, $this->tokens(['name' => 'Site '.$design]));
 
-            self::assertStringContainsString('border-top:4px solid '.$colours[$design], $html, $design);
+            if ($design === 'fossil') {
+                self::assertSame('FOSSIL Site fossil', $html);
+            } else {
+                self::assertStringContainsString('Site standard', $html);
+                self::assertStringNotContainsString('FOSSIL', $html);
+            }
         }
-    }
-
-    public function testTheMutedAndBorderColoursOfTheBrandAreThoseOfTheAnswersAndTheReference(): void
-    {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% set brand = {muted: '#123456', border: '#abcdef'} %}");
-
-        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
-
-        self::assertStringContainsString('color:#123456', $html, 'the labels and the reference');
-        self::assertStringContainsString('border-bottom:1px solid #abcdef', $html, 'the rule between the answers');
-        self::assertStringNotContainsString('#6b7280', $html);
-    }
-
-    public function testWithoutABrandTheColoursOfTheAnswersAreTheDefaults(): void
-    {
-        $this->inDesign('hub', 'masilia_form_layout.html.twig', '<main>{% block content %}{% endblock %}</main>');
-
-        $html = $this->render($this->twig(['hub']), self::SUBMISSION, 'hub');
-
-        self::assertStringContainsString('color:#6b7280', $html);
-        self::assertStringContainsString('border-bottom:1px solid #e3e6ea', $html);
-    }
-
-    public function testADesignThatAddsToTheBandGivesTheBlockAndKeepsTheRest(): void
-    {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
-            {% set brand = {name: 'MATTCCh'} %}
-            {% block brand_header %}{{ parent() }}<tr><td data-rule="gold"></td></tr>{% endblock %}
-            TWIG);
-
-        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
-
-        self::assertStringContainsString('MATTCCh</span>', $html, 'the band of the layout');
-        self::assertLessThan(strpos($html, 'Ada'), strpos($html, 'data-rule="gold"'), 'the rule is above the content');
     }
 
     // ---- why the handler names the design

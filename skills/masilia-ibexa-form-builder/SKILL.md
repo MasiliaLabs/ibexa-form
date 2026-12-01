@@ -15,7 +15,7 @@ The definition of a form is the value of a field `masilia_form` (JSON in `ibexa_
 - The submissions: tab **Submissions** of the content, then the list (filters, CSV export, deletion).
 - Settings by siteaccess: `masilia_ibexa_form_builder.system.<scope>` (`from_address`, `admin_notification`, `uploads.*`, `limits.*`, `retention_days`, `rate_limit.*`, `form_theme`, `enabled`).
 - `masilia:form:purge [--dry-run]` applies each siteaccess's `retention_days`.
-- The look of the mails: write `emails/masilia_form_layout.html.twig` in the folder of a design, extend `@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig` and `{% set brand = {name, primary, font, …} %}` (see the README, Mails). To change the table of the answers, write `emails/masilia_form_answers.html.twig`. Inside a template that the worker renders, name the design (`@<design>/…`), never `@ibexadesign` (the design engine remembers it for the life of the process).
+- The look of the mails: one template, `emails/masilia_form_mail.html.twig`. A site changes colours, font, name and logo with `mail.tokens` in the config (`masilia_ibexa_form_builder.system.<siteaccess or group>.mail.tokens`, see the README, Mails); a design that wants more writes a file of the same name in its folder (variables `message`, `answers`, `subject`, `copy`, `mail`). The worker renders `@<design>/…`, never `@ibexadesign` (the design engine remembers it for the life of the process).
 - Assistant: `form.kinds.list` then `content.create` / `content.update` with the value it shows; `form.submissions.count`, `form.submissions.list`.
 
 ## Rules

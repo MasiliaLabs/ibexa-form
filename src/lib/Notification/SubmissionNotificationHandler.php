@@ -8,6 +8,7 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use League\Flysystem\FilesystemOperator;
+use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
 use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -32,11 +33,9 @@ final readonly class SubmissionNotificationHandler
     /**
      * The mails, by the name they have in the folder of a design. They are rendered in the namespace of the design of the siteaccess that
      * the form was sent on (`@mattcch/emails/…`), not in `@ibexadesign`: the design engine remembers what `@ibexadesign/x` stands for
-     * for as long as a process lives, and a worker handles the messages of every site. The name of the design is a variable of the
-     * mails (`design`), which they use to name their layout and their parts.
+     * for as long as a process lives, and a worker handles the messages of every site. The template does not need to know the design.
      */
-    public const string TEMPLATE = 'emails/masilia_form_submission.html.twig';
-    public const string COPY_TEMPLATE = 'emails/masilia_form_copy.html.twig';
+    public const string TEMPLATE = 'emails/masilia_form_mail.html.twig';
     public const string DOMAIN = 'masilia_ibexa_form_builder';
 
     public function __construct(
@@ -47,6 +46,7 @@ final readonly class SubmissionNotificationHandler
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private ConfigResolverInterface $config,
+        private FormBuilderSettings $settings,
     ) {
     }
 
@@ -70,7 +70,7 @@ final readonly class SubmissionNotificationHandler
         $subject = $message->subject !== '' ? $message->subject : $this->translator->trans('mail.subject', [], self::DOMAIN);
 
         if ($message->recipients !== []) {
-            $email = $this->email($message, $subject, self::TEMPLATE)->to(...$message->recipients);
+            $email = $this->email($message, $subject, false)->to(...$message->recipients);
             if ($message->replyTo !== null) {
                 $email->replyTo($message->replyTo);
             }
@@ -79,20 +79,20 @@ final readonly class SubmissionNotificationHandler
         }
 
         if ($message->copyToSubmitter && $message->replyTo !== null) {
-            $this->mailer->send($this->email($message, $subject, self::COPY_TEMPLATE)->to($message->replyTo));
+            $this->mailer->send($this->email($message, $subject, true)->to($message->replyTo));
         }
     }
 
-    private function email(SubmissionNotificationMessage $message, string $subject, string $template): Email
+    private function email(SubmissionNotificationMessage $message, string $subject, bool $copy): Email
     {
-        $design = $this->design();
         $email = (new Email())
             ->subject($subject)
-            ->html($this->twig->render('@'.$design.'/'.$template, [
+            ->html($this->twig->render('@'.$this->design().'/'.self::TEMPLATE, [
                 'message' => $message,
                 'answers' => $message->answers,
                 'subject' => $subject,
-                'design' => $design,
+                'copy' => $copy,
+                'mail' => $this->settings->mailTokens(),
             ]))
             ->text($this->plain($message));
         if ($message->from !== null) {

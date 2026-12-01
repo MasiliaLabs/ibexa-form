@@ -85,40 +85,39 @@ A design that wants to style everything itself overrides `masilia_form/form.html
 
 ## Mails
 
-A submission sends two mails, by the worker of the queue: one to the people the form names, and, when the form says so, a copy to the visitor. They are made of four templates in `Resources/views/themes/standard/emails/`:
-
-| Template | What it is |
-|---|---|
-| `masilia_form_layout.html.twig` | The skeleton of the mails (tables and inline styles, what mail clients read). It asks of the mails a `block content` only. |
-| `masilia_form_answers.html.twig` | The answers, one under another: the label small above, the answer under it. |
-| `masilia_form_submission.html.twig` | The mail to the people the form names: the subject as a title, the answers, the reference of the submission. |
-| `masilia_form_copy.html.twig` | The copy to the visitor: an intro and the answers (no title, no size of the files). |
-
-The mails fill the blocks `heading`, `intro`, `answers` and `reference` (inside `content`).
+A submission sends two mails, by the worker of the queue: one to the people the form names and, when the form says so, a copy to the visitor. Both are the **one template** `emails/masilia_form_mail.html.twig` (in `Resources/views/themes/standard/`), written flat from top to bottom: a style in classes (put inline by `inline_css`, what mail clients read), a band with the name or the logo of the site, a box per answer, the reference. The copy has an intro instead of the title, no size of the files and no reference.
 
 ### Changing how they look
 
-A design (a folder `templates/themes/<design>/emails/`) changes the mails by writing a file with the name of the one it changes. Three levels, from the common one to the rare one:
+From the common to the rare:
 
-1. **Restyle**: write `emails/masilia_form_layout.html.twig`, extend the layout of the package by its physical name, and say the `brand`. Both mails follow.
+1. **Tokens, in the config of the site.** Colours, font, name and logo are `mail.tokens`, by siteaccess or group (every key optional, what is not said is the default):
 
-   ```twig
-   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
-   {% set brand = {name: 'My site', primary: '#065f46', font: 'Georgia, serif'} %}
+   ```yaml
+   masilia_ibexa_form_builder:
+       system:
+           mattcch_group:
+               mail:
+                   tokens:
+                       name: MATTCCh              # the band at the top (nothing without a name or a logo)
+                       logo: 'https://example.org/logo.png'   # replaces the name
+                       primary: '#065f46'         # the band, the marks of the answers
+                       contrast: '#ffffff'        # the text on the primary colour
+                       accent: '#d4a843'          # a thin rule under the band (none by default)
+                       text: '#1c2430'
+                       muted: '#5b6575'           # the reference
+                       background: '#f3f4f6'      # behind the mail, and the answers
+                       surface: '#ffffff'         # the mail itself
+                       font: "'Source Sans 3', Arial, sans-serif"
+                       radius: 8px
    ```
 
-   `brand`, every key optional: `primary`, `contrast` (text on the primary), `text`, `muted`, `background`, `surface`, `border`, `font`, `radius`, `name`, `logo` (the address of an image). With a `name` or a `logo` the mail has a band of the primary colour at its top.
-2. **Remake the skeleton**: the same file, without extending the package: write your own layout, or extend the frame of the site (`{% extends '@my_design/emails/parts/frame.twig' %}`). The mails only need it to have a `block content`; they give `preheader` and `subject`.
-3. **Change a content**: write `emails/masilia_form_answers.html.twig` (another table) or one of the mails. To change one part of a mail, extend it by its physical name and give the block:
+   The values go into a style, so they are checked when the configuration is read: a colour is `#rgb` or `#rrggbb`, the font names fonts, the radius is in `px`, `rem` or `em`, the logo is an `http(s)` address.
+2. **Another template, by the design engine.** Write `emails/masilia_form_mail.html.twig` in the folder of a design (`templates/themes/<design>/emails/`): it replaces the one of the package for the sites of that design, with no `extends`. It gets `message`, `answers` (label, kind, value), `subject`, `copy` (true for the copy to the visitor) and `mail` (the tokens above).
 
-   ```twig
-   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
-   {% block heading %}<h1>A new message for the Alliance</h1>{% endblock %}
-   ```
+There are no blocks and no partial override on purpose: to change more than the tokens, copy the template and change it.
 
-The physical name (`@MasiliaIbexaFormBuilder/…`) is for extending: a file of a design that extends `@ibexadesign/…` under its own name would extend itself.
-
-**Name the design, not `@ibexadesign`.** The design engine of Ibexa remembers what `@ibexadesign/x` stands for, for as long as a process lives, and a worker handles the messages of every site: the mail of the second site would have the design of the first. The handler therefore renders `@<design>/emails/…`, with the design of the siteaccess the form was sent on, and gives it to the mails as `design`: they name their layout and their answers with it. A template of yours that is rendered in a worker should do the same (`{% extends '@my_design/…' %}`, or `'@' ~ design ~ '/…'`). Restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
+**The handler names the design, not `@ibexadesign`.** The design engine of Ibexa remembers what `@ibexadesign/x` stands for, for as long as a process lives, and a worker handles the messages of every site: the mail of the second site would have the design of the first. The handler therefore renders `@<design>/emails/masilia_form_mail.html.twig`, with the design of the siteaccess the form was sent on (your template does not have to know it). A template of yours that is rendered in a worker should do the same; restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
 
 ## Kinds of question
 

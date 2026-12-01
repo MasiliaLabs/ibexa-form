@@ -89,6 +89,39 @@ final readonly class FormBuilderSettings
         return is_numeric($megabytes) ? max(0, (int) $megabytes) * self::MEGABYTE : 5 * self::MEGABYTE;
     }
 
+    /** The keys of `mail.tokens` and what the mails look like when a site says nothing. A key that is not said keeps its default. */
+    public const array MAIL_TOKENS = [
+        'name' => '',
+        'logo' => '',
+        'primary' => '#1f4e79',
+        'contrast' => '#ffffff',
+        'accent' => '',
+        'text' => '#1c2430',
+        'muted' => '#5b6575',
+        'background' => '#f3f4f6',
+        'surface' => '#ffffff',
+        'font' => "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+        'radius' => '8px',
+    ];
+
+    /**
+     * How the mails of the site look, key by key (a site says the keys it changes, the rest is the default).
+     *
+     * @return array{name: string, logo: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, radius: string}
+     */
+    public function mailTokens(): array
+    {
+        $tokens = [];
+        foreach (self::MAIL_TOKENS as $key => $default) {
+            $value = $this->setting('mail.tokens.'.$key);
+            // a text, even an empty one for the keys that may be (no name, no logo, no accent); the others fall back when it is empty
+            $tokens[$key] = is_string($value) && ($value !== '' || $default === '') ? $value : $default;
+        }
+
+        /** @var array{name: string, logo: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, radius: string} $tokens */
+        return $tokens;
+    }
+
     /** After how many days the submissions are deleted; null when they are kept. For a siteaccess that is not the one being served, when it is given. */
     public function retentionDays(?string $siteaccess = null): ?int
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaFormBuilder\Tests\Bundle;
 
 use Masilia\Bundle\IbexaFormBuilder\DependencyInjection\Configuration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
@@ -55,5 +56,55 @@ final class ConfigurationTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
 
         $this->process(['system' => ['default' => ['nope' => 1]]]);
+    }
+
+    public function testASiteSaysHowItsMailsLook(): void
+    {
+        $config = $this->process(['system' => ['mattcch_group' => ['mail' => ['tokens' => [
+            'name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png', 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
+        ]]]]]);
+
+        self::assertSame('#065f46', $config['system']['mattcch_group']['mail']['tokens']['primary']);
+        self::assertSame("'Source Sans 3', Arial, sans-serif", $config['system']['mattcch_group']['mail']['tokens']['font']);
+    }
+
+    public function testAnAccentMayBeSaidEmptyToHaveNone(): void
+    {
+        $config = $this->process(['system' => ['site' => ['mail' => ['tokens' => ['accent' => '']]]]]);
+
+        self::assertSame('', $config['system']['site']['mail']['tokens']['accent']);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function badTokens(): array
+    {
+        return [
+            'a colour that is a word' => ['primary', 'red'],
+            'a colour with a style in it' => ['primary', '#fff;background:url(x)'],
+            'a colour with no digits' => ['text', '#12'],
+            'an empty primary colour' => ['primary', ''],
+            'a font with a style in it' => ['font', 'Arial; background:red'],
+            'a radius with no unit' => ['radius', '8'],
+            'a radius that is not a size' => ['radius', 'big'],
+            'a logo that is not an address' => ['logo', 'logo.png'],
+            'a logo with a script' => ['logo', 'javascript:alert(1)'],
+            'a logo with a quote' => ['logo', 'https://example.org/"onerror="x'],
+            'a name that is too long' => ['name', str_repeat('a', 101)],
+        ];
+    }
+
+    #[DataProvider('badTokens')]
+    public function testAnInvalidTokenIsRefusedWhenTheConfigurationIsRead(string $key, string $value): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['system' => ['default' => ['mail' => ['tokens' => [$key => $value]]]]]);
+    }
+
+    public function testAnUnknownTokenIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['system' => ['default' => ['mail' => ['tokens' => ['colour' => '#fff']]]]]);
     }
 }
