@@ -1,0 +1,48 @@
+// The preview of a form in the view of a content in the admin: compact (the form is not as wide as the page), one step at a time when
+// it has several. The switcher is Ibexa's own (.ibexa-tab-switcher), already in the CSS of every admin page.
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-form-preview {
+    // as wide as it needs to be and no wider than a form is: the tab of the fields is much wider than that
+    max-width: calculateRem(640px);
+
+    // a style of the admin that gives one of these a display would show what the page hides
+    [hidden] {
+        display: none !important;
+    }
+
+    .ibexa-tab-switcher {
+        margin-bottom: calculateRem(16px);
+    }
+
+    // a long title of a step is cut, it does not make the switcher wider than the form
+    .ibexa-tab-switcher__tab {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        background: transparent;
+        color: ibexa.$ibexa-color-dark;
+        cursor: pointer;
+    }
+
+    .ibexa-tab-switcher__tab--active {
+        background-color: ibexa.$ibexa-color-white;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: calculateRem(16px);
+        margin-top: calculateRem(24px);
+    }
+
+    &__status {
+        flex: 1 1 auto;
+        text-align: center;
+        color: ibexa.$ibexa-color-dark-400;
+        font-size: ibexa.$ibexa-text-font-size-medium;
+    }
+}

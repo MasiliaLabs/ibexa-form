@@ -15,27 +15,58 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; eve
 
 {% set submit_label = definition.submitLabel is not empty ? definition.submitLabel : ('preview.submit_default'|trans) %}
 
-{{ form_start(form, {attr: {class: 'ibexa-form', novalidate: 'novalidate'}}) }}
-    {% for step in definition.steps %}
-        {% set questions = definition.fieldsOf(step.id) %}
-        <h5 class="mt-4">
-            {{- step.title is not empty ? step.title : (definition.steps|length > 1 ? 'preview.step'|trans({'%number%': loop.index}) : 'preview.questions'|trans) -}}
-        </h5>
-        {% for question in questions %}
-            {% if question.kind == 'paragraph' %}
-                <p>{{ question.label }}</p>
-            {% elseif form.children[question.id] is defined %}
-                {{ form_row(form.children[question.id]) }}
-            {% endif %}
-        {% else %}
-            <p>{{ 'preview.step_empty'|trans }}</p>
-        {% endfor %}
-    {% endfor %}
+{% set several = definition.steps|length > 1 %}
 
-    <div class="mt-4">
-        <button type="button" class="btn ibexa-btn ibexa-btn--primary" disabled><span class="ibexa-btn__label">{{ submit_label }}</span></button>
-    </div>
-{{ form_end(form, {render_rest: false}) }}
+<div class="masilia-form-preview" data-masilia-preview>
+    {# a form of several steps is shown one step at a time, as the visitor goes through it (form-preview/index.ts); the switcher and the
+       buttons are hidden here, the script shows them: without it every step is on the page and nothing is hidden #}
+    {% if several %}
+        <div class="ibexa-tab-switcher" data-masilia-preview-switcher hidden>
+            <div class="ibexa-tab-switcher__list" role="tablist" aria-label="{{ 'preview.switcher'|trans }}">
+                {% for step in definition.steps %}
+                    {% set label = step.title is not empty ? step.title : 'preview.step'|trans({'%number%': loop.index}) %}
+                    <button type="button" role="tab" class="ibexa-tab-switcher__tab{{ loop.first ? ' ibexa-tab-switcher__tab--active' : '' }}"
+                            aria-selected="{{ loop.first ? 'true' : 'false' }}" title="{{ label }}" data-masilia-preview-goto="{{ loop.index0 }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {{ form_start(form, {attr: {class: 'ibexa-form', novalidate: 'novalidate'}}) }}
+        {% for step in definition.steps %}
+            {% set questions = definition.fieldsOf(step.id) %}
+            <section data-masilia-preview-step{{ several ? ' role="tabpanel"' : '' }}>
+                <h5 class="mt-4">
+                    {{- step.title is not empty ? step.title : (several ? 'preview.step'|trans({'%number%': loop.index}) : 'preview.questions'|trans) -}}
+                </h5>
+                {% for question in questions %}
+                    {% if question.kind == 'paragraph' %}
+                        <p>{{ question.label }}</p>
+                    {% elseif form.children[question.id] is defined %}
+                        {{ form_row(form.children[question.id]) }}
+                    {% endif %}
+                {% else %}
+                    <p>{{ 'preview.step_empty'|trans }}</p>
+                {% endfor %}
+            </section>
+        {% endfor %}
+
+        <div class="masilia-form-preview__actions">
+            {% if several %}
+                <button type="button" class="btn ibexa-btn ibexa-btn--secondary" data-masilia-preview-previous hidden>
+                    <span class="ibexa-btn__label">{{ 'preview.previous'|trans }}</span>
+                </button>
+                <span class="masilia-form-preview__status" data-masilia-preview-status hidden
+                      data-template="{{ 'preview.progress'|trans({'%current%': '__current__', '%total%': '__total__'}) }}"></span>
+                <button type="button" class="btn ibexa-btn ibexa-btn--primary" data-masilia-preview-next hidden>
+                    <span class="ibexa-btn__label">{{ 'preview.next'|trans }}</span>
+                </button>
+            {% endif %}
+            <button type="button" class="btn ibexa-btn ibexa-btn--primary" data-masilia-preview-submit disabled>
+                <span class="ibexa-btn__label">{{ submit_label }}</span>
+            </button>
+        </div>
+    {{ form_end(form, {render_rest: false}) }}
 
 {# what follows a submission, as Ibexa lists the details of a thing #}
 {% if definition.confirmation.type == 'location' %}
@@ -79,4 +110,5 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; eve
         item_inline: true,
         items: items,
     } only %}
+</div>
 </div>

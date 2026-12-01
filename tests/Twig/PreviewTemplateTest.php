@@ -64,6 +64,10 @@ final class PreviewTemplateTest extends TestCase
             'preview.confirmation_location' => 'Sent to the page %id%',
             'preview.submit_default' => 'Send',
             'preview.nobody' => 'Nobody',
+            'preview.previous' => 'Previous',
+            'preview.next' => 'Next',
+            'preview.progress' => 'Step %current% of %total%',
+            'preview.switcher' => 'Steps of the form',
         ], 'en', 'masilia_ibexa_form_builder');
         $twig->addExtension(new TranslationExtension($translator));
         $twig->addFunction(new TwigFunction('path', static fn (string $name, array $parameters = []): string => '/'.$name.'/'.implode('/', $parameters)));
@@ -164,6 +168,63 @@ final class PreviewTemplateTest extends TestCase
         $html = $this->render($this->definition(new Confirmation(Confirmation::LOCATION, '', 100)));
 
         self::assertStringContainsString('Sent to the page 100', $html);
+    }
+
+    public function testAFormOfSeveralStepsHasASwitcherThatTheScriptShows(): void
+    {
+        $html = $this->render($this->definition());
+
+        self::assertSame(1, preg_match_all('/data-masilia-preview-switcher hidden/', $html));
+        self::assertSame(2, preg_match_all('/data-masilia-preview-goto="\d"/', $html), 'a button for each step');
+        self::assertMatchesRegularExpression('/class="ibexa-tab-switcher__tab ibexa-tab-switcher__tab--active"\s+aria-selected="true"[^>]*data-masilia-preview-goto="0"/', $html, 'the first step is the active one');
+        self::assertMatchesRegularExpression('/class="ibexa-tab-switcher__tab"\s+aria-selected="false"[^>]*data-masilia-preview-goto="1"/', $html);
+        self::assertSame(2, preg_match_all('/<section data-masilia-preview-step role="tabpanel">/', $html), 'every step is on the page: the script hides the others');
+        self::assertStringContainsString('aria-label="Steps of the form"', $html);
+    }
+
+    public function testTheButtonsFromOneStepToTheNextAreHiddenUntilTheScriptRunsThem(): void
+    {
+        $html = $this->render($this->definition());
+
+        self::assertMatchesRegularExpression('/data-masilia-preview-previous hidden/', $html);
+        self::assertMatchesRegularExpression('/data-masilia-preview-next hidden/', $html);
+        self::assertMatchesRegularExpression('/data-masilia-preview-status hidden\s+data-template="Step __current__ of __total__"/', $html);
+        self::assertMatchesRegularExpression('/<button type="button"[^>]*data-masilia-preview-submit disabled>/', $html, 'the submit button is there and is not hidden: without the script it is the end of the page');
+        self::assertDoesNotMatchRegularExpression('/data-masilia-preview-submit hidden/', $html);
+        self::assertDoesNotMatchRegularExpression('/<button(?![^>]*type="button")/', $html, 'nothing in the preview sends the form');
+    }
+
+    public function testAFormWithOneStepHasNeitherASwitcherNorButtonsToGoFromOneStepToTheNext(): void
+    {
+        $html = $this->render(new FormDefinition([new Step('s1', 'Your details')], [new FormField('f_name', 'text', 's1', 'Name')]));
+
+        self::assertStringNotContainsString('data-masilia-preview-switcher', $html);
+        self::assertStringNotContainsString('data-masilia-preview-goto', $html);
+        self::assertStringNotContainsString('data-masilia-preview-previous', $html);
+        self::assertStringNotContainsString('data-masilia-preview-next', $html);
+        self::assertStringNotContainsString('role="tabpanel"', $html);
+        self::assertStringContainsString('data-masilia-preview-submit', $html);
+        self::assertSame(1, preg_match_all('/<section data-masilia-preview-step>/', $html));
+    }
+
+    public function testTheLabelOfAStepInTheSwitcherIsItsTitleOrItsNumber(): void
+    {
+        $html = $this->render($this->definition());
+
+        self::assertMatchesRegularExpression('/title="About you" data-masilia-preview-goto="0">About you<\/button>/', $html);
+        self::assertMatchesRegularExpression('/title="Step 2" data-masilia-preview-goto="1">Step 2<\/button>/', $html, 'a step with no title is numbered');
+    }
+
+    public function testTheFormAndItsConfigurationAreInOneBlockSoThatTheyShareItsWidth(): void
+    {
+        $html = $this->render($this->definition());
+
+        self::assertStringStartsWith('<div class="masilia-form-preview" data-masilia-preview>', ltrim($html), 'the block is the whole of the preview');
+        self::assertSame(1, preg_match_all('/class="masilia-form-preview"/', $html));
+        self::assertLessThan(strrpos($html, '</div>'), strpos($html, '<dl data-headline="preview.configuration"'));
+        // the block is closed once, at the very end: the configuration is inside it
+        self::assertSame(substr_count($html, '<div'), substr_count($html, '</div>'), 'the divs are balanced');
+        self::assertSame('</div>', substr(rtrim($html), -6));
     }
 
     public function testAFormThatIsOnlyMailedSaysItsSubmissionsAreNotKeptAndHasNoLinkToThem(): void

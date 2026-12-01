@@ -782,6 +782,26 @@
         <target>Send button</target>
         <note>key: preview.submit_label</note>
       </trans-unit>
+      <trans-unit id="preview.previous" resname="preview.previous">
+        <source>Previous</source>
+        <target>Previous</target>
+        <note>key: preview.previous</note>
+      </trans-unit>
+      <trans-unit id="preview.next" resname="preview.next">
+        <source>Next</source>
+        <target>Next</target>
+        <note>key: preview.next</note>
+      </trans-unit>
+      <trans-unit id="preview.progress" resname="preview.progress">
+        <source>Step %current% of %total%</source>
+        <target>Step %current% of %total%</target>
+        <note>key: preview.progress</note>
+      </trans-unit>
+      <trans-unit id="preview.switcher" resname="preview.switcher">
+        <source>Steps of the form</source>
+        <target>Steps of the form</target>
+        <note>key: preview.switcher</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>
