@@ -46,7 +46,7 @@ final class TextareaKind extends AbstractKind
 
     public function describe(): array
     {
-        return $this->description(20, 'document', settings: [
+        return $this->description(20, 'align-text-left', settings: [
             self::setting('minLength', 'integer', null, 0, self::MAX_LENGTH),
             self::setting('maxLength', 'integer', self::DEFAULT_MAX_LENGTH, 1, self::MAX_LENGTH),
             self::setting('rows', 'integer', self::DEFAULT_ROWS, 2, 20),

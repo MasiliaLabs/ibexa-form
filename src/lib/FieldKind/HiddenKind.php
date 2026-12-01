@@ -40,6 +40,6 @@ final class HiddenKind extends AbstractKind
 
     public function describe(): array
     {
-        return $this->description(130, 'visible-off', settings: [self::setting('value', 'string', '')]);
+        return $this->description(130, 'form-input-hidden', settings: [self::setting('value', 'string', '')]);
     }
 }
