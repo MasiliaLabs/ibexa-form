@@ -682,6 +682,96 @@
         <target>%count% réponse(s) n'ont pas pu être supprimées.</target>
         <note>key: flash.not_deleted</note>
       </trans-unit>
+      <trans-unit id="preview.empty" resname="preview.empty">
+        <source>This form has no question yet. Open the content in the edit page to build it.</source>
+        <target>Ce formulaire n'a pas encore de question. Ouvrez le contenu en édition pour le construire.</target>
+        <note>key: preview.empty</note>
+      </trans-unit>
+      <trans-unit id="preview.step" resname="preview.step">
+        <source>Step %number%</source>
+        <target>Étape %number%</target>
+        <note>key: preview.step</note>
+      </trans-unit>
+      <trans-unit id="preview.questions" resname="preview.questions">
+        <source>Questions</source>
+        <target>Questions</target>
+        <note>key: preview.questions</note>
+      </trans-unit>
+      <trans-unit id="preview.step_empty" resname="preview.step_empty">
+        <source>No question in this step.</source>
+        <target>Aucune question dans cette étape.</target>
+        <note>key: preview.step_empty</note>
+      </trans-unit>
+      <trans-unit id="preview.question" resname="preview.question">
+        <source>Question</source>
+        <target>Question</target>
+        <note>key: preview.question</note>
+      </trans-unit>
+      <trans-unit id="preview.type" resname="preview.type">
+        <source>Type</source>
+        <target>Type</target>
+        <note>key: preview.type</note>
+      </trans-unit>
+      <trans-unit id="preview.required" resname="preview.required">
+        <source>Required</source>
+        <target>Obligatoire</target>
+        <note>key: preview.required</note>
+      </trans-unit>
+      <trans-unit id="preview.choices" resname="preview.choices">
+        <source>Choices</source>
+        <target>Choix</target>
+        <note>key: preview.choices</note>
+      </trans-unit>
+      <trans-unit id="preview.yes" resname="preview.yes">
+        <source>Yes</source>
+        <target>Oui</target>
+        <note>key: preview.yes</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation" resname="preview.confirmation">
+        <source>After sending</source>
+        <target>Après l'envoi</target>
+        <note>key: preview.confirmation</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation_location" resname="preview.confirmation_location">
+        <source>The visitor is sent to the page %id%.</source>
+        <target>Le visiteur est envoyé sur la page %id%.</target>
+        <note>key: preview.confirmation_location</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation_default" resname="preview.confirmation_default">
+        <source>A default thank-you message.</source>
+        <target>Un message de remerciement par défaut.</target>
+        <note>key: preview.confirmation_default</note>
+      </trans-unit>
+      <trans-unit id="preview.notifications" resname="preview.notifications">
+        <source>Mail to</source>
+        <target>Mail à</target>
+        <note>key: preview.notifications</note>
+      </trans-unit>
+      <trans-unit id="preview.nobody" resname="preview.nobody">
+        <source>Nobody (no mail is sent).</source>
+        <target>Personne (aucun mail n'est envoyé).</target>
+        <note>key: preview.nobody</note>
+      </trans-unit>
+      <trans-unit id="preview.copy" resname="preview.copy">
+        <source>a copy goes to the visitor</source>
+        <target>une copie part chez le visiteur</target>
+        <note>key: preview.copy</note>
+      </trans-unit>
+      <trans-unit id="preview.storage" resname="preview.storage">
+        <source>Submissions</source>
+        <target>Réponses</target>
+        <note>key: preview.storage</note>
+      </trans-unit>
+      <trans-unit id="preview.stored" resname="preview.stored">
+        <source>Kept, and listed in the tab "Submissions".</source>
+        <target>Conservées, et listées dans l'onglet « Submissions ».</target>
+        <note>key: preview.stored</note>
+      </trans-unit>
+      <trans-unit id="preview.not_stored" resname="preview.not_stored">
+        <source>Not kept: they are only mailed.</source>
+        <target>Non conservées : elles ne sont que envoyées par mail.</target>
+        <note>key: preview.not_stored</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

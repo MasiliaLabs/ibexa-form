@@ -682,6 +682,96 @@
         <target>%count% submission(s) could not be deleted.</target>
         <note>key: flash.not_deleted</note>
       </trans-unit>
+      <trans-unit id="preview.empty" resname="preview.empty">
+        <source>This form has no question yet. Open the content in the edit page to build it.</source>
+        <target>This form has no question yet. Open the content in the edit page to build it.</target>
+        <note>key: preview.empty</note>
+      </trans-unit>
+      <trans-unit id="preview.step" resname="preview.step">
+        <source>Step %number%</source>
+        <target>Step %number%</target>
+        <note>key: preview.step</note>
+      </trans-unit>
+      <trans-unit id="preview.questions" resname="preview.questions">
+        <source>Questions</source>
+        <target>Questions</target>
+        <note>key: preview.questions</note>
+      </trans-unit>
+      <trans-unit id="preview.step_empty" resname="preview.step_empty">
+        <source>No question in this step.</source>
+        <target>No question in this step.</target>
+        <note>key: preview.step_empty</note>
+      </trans-unit>
+      <trans-unit id="preview.question" resname="preview.question">
+        <source>Question</source>
+        <target>Question</target>
+        <note>key: preview.question</note>
+      </trans-unit>
+      <trans-unit id="preview.type" resname="preview.type">
+        <source>Type</source>
+        <target>Type</target>
+        <note>key: preview.type</note>
+      </trans-unit>
+      <trans-unit id="preview.required" resname="preview.required">
+        <source>Required</source>
+        <target>Required</target>
+        <note>key: preview.required</note>
+      </trans-unit>
+      <trans-unit id="preview.choices" resname="preview.choices">
+        <source>Choices</source>
+        <target>Choices</target>
+        <note>key: preview.choices</note>
+      </trans-unit>
+      <trans-unit id="preview.yes" resname="preview.yes">
+        <source>Yes</source>
+        <target>Yes</target>
+        <note>key: preview.yes</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation" resname="preview.confirmation">
+        <source>After sending</source>
+        <target>After sending</target>
+        <note>key: preview.confirmation</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation_location" resname="preview.confirmation_location">
+        <source>The visitor is sent to the page %id%.</source>
+        <target>The visitor is sent to the page %id%.</target>
+        <note>key: preview.confirmation_location</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation_default" resname="preview.confirmation_default">
+        <source>A default thank-you message.</source>
+        <target>A default thank-you message.</target>
+        <note>key: preview.confirmation_default</note>
+      </trans-unit>
+      <trans-unit id="preview.notifications" resname="preview.notifications">
+        <source>Mail to</source>
+        <target>Mail to</target>
+        <note>key: preview.notifications</note>
+      </trans-unit>
+      <trans-unit id="preview.nobody" resname="preview.nobody">
+        <source>Nobody (no mail is sent).</source>
+        <target>Nobody (no mail is sent).</target>
+        <note>key: preview.nobody</note>
+      </trans-unit>
+      <trans-unit id="preview.copy" resname="preview.copy">
+        <source>a copy goes to the visitor</source>
+        <target>a copy goes to the visitor</target>
+        <note>key: preview.copy</note>
+      </trans-unit>
+      <trans-unit id="preview.storage" resname="preview.storage">
+        <source>Submissions</source>
+        <target>Submissions</target>
+        <note>key: preview.storage</note>
+      </trans-unit>
+      <trans-unit id="preview.stored" resname="preview.stored">
+        <source>Kept, and listed in the tab "Submissions".</source>
+        <target>Kept, and listed in the tab "Submissions".</target>
+        <note>key: preview.stored</note>
+      </trans-unit>
+      <trans-unit id="preview.not_stored" resname="preview.not_stored">
+        <source>Not kept: they are only mailed.</source>
+        <target>Not kept: they are only mailed.</target>
+        <note>key: preview.not_stored</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

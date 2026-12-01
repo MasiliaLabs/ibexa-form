@@ -14,6 +14,9 @@ ibexa:
                     masilia_form_confirmation: { multiple: false, containers_only: false, allow_confirmation: true, allow_redirects: false }
         # The builder, in the form of a content (the admin siteaccesses only).
         admin_group:
+            # The view of a content shows the form read only, as it shows its other fields, and does not draw a live form (its priority is above the front office's).
+            field_templates:
+                - { template: '@ibexadesign/masilia_form/preview.html.twig', priority: 30 }
             admin_ui_forms:
                 content_edit:
                     form_templates:

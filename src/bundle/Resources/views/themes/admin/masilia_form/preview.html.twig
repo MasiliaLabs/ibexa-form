@@ -1,0 +1,69 @@
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{#
+The field of the type masilia_form in the view of a content in the admin, as Ibexa shows its own fields there
+(`ui/field_type/preview/content_fields.html.twig`): read only. The form itself is not drawn: it would be a live form that a
+click on "Send" would fill in with a submission of the editor.
+
+Declared for the admin siteaccesses with a higher priority than the template of the front office (prepend.yaml), so that the
+same block, masilia_form_field, is the one of the admin there.
+#}
+{% extends '@IbexaCore/content_fields.html.twig' %}
+
+{% block masilia_form_field %}
+    {% set definition = field.value.definition %}
+    {% set attr = attr|merge({'class': (attr.class|default('') ~ ' ibexa-field-preview ibexa-field-preview--masilia_form')|trim}) %}
+    <div {{ block('field_attributes') }}>
+        {% if definition is null or definition.isEmpty %}
+            <p>{{ 'preview.empty'|trans }}</p>
+        {% else %}
+            {% for step in definition.steps %}
+                {% set questions = definition.fieldsOf(step.id) %}
+                <h5 class="mt-4">
+                    {{ definition.steps|length > 1 ? 'preview.step'|trans({'%number%': loop.index}) ~ (step.title ? ' : ' ~ step.title) : 'preview.questions'|trans }}
+                </h5>
+                {% if questions is empty %}
+                    <p>{{ 'preview.step_empty'|trans }}</p>
+                {% else %}
+                    <table class="table ibexa-table">
+                        <thead>
+                            <tr>
+                                <th>{{ 'preview.question'|trans }}</th>
+                                <th>{{ 'preview.type'|trans }}</th>
+                                <th>{{ 'preview.required'|trans }}</th>
+                                <th>{{ 'preview.choices'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for question in questions %}
+                                <tr>
+                                    <td>{{ question.label }}</td>
+                                    <td>{{ ('kind.' ~ question.kind ~ '.label')|trans }}</td>
+                                    <td>{{ question.required ? 'preview.yes'|trans : '' }}</td>
+                                    <td>{{ question.options|map(option => option.label)|join(', ') }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            {% endfor %}
+
+            <dl class="mt-4">
+                <dt>{{ 'preview.confirmation'|trans }}</dt>
+                <dd>
+                    {% if definition.confirmation.type == 'location' %}
+                        {{ 'preview.confirmation_location'|trans({'%id%': definition.confirmation.locationId}) }}
+                    {% else %}
+                        {{ definition.confirmation.message ?: ('preview.confirmation_default'|trans) }}
+                    {% endif %}
+                </dd>
+                <dt>{{ 'preview.notifications'|trans }}</dt>
+                <dd>
+                    {{ definition.notifications.recipients is empty ? 'preview.nobody'|trans : definition.notifications.recipients|join(', ') }}
+                    {% if definition.notifications.copyToSubmitter %} · {{ 'preview.copy'|trans }}{% endif %}
+                </dd>
+                <dt>{{ 'preview.storage'|trans }}</dt>
+                <dd>{{ definition.store ? 'preview.stored'|trans : 'preview.not_stored'|trans }}</dd>
+            </dl>
+        {% endif %}
+    </div>
+{% endblock %}
