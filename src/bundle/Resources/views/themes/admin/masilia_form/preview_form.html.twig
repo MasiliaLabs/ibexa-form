@@ -1,0 +1,81 @@
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{#
+The form of a field masilia_form in the view of a content in the admin (PreviewController::previewAction), with what follows a
+submission below it.
+
+- form                 the Symfony form view: disabled, no token (nothing can be sent from the admin)
+- definition           what the editor built
+- content              the content that holds the form
+- confirmation_target  the page the visitor is sent to, when the editor may read it, else null
+- submissions_fragment the fragment of the tab "Submissions" in the view of the content
+
+The form is drawn in the form theme of the admin, as the forms of Ibexa are; every step one after the other, no script.
+#}
+{% form_theme form '@ibexadesign/ui/form_fields.html.twig' %}
+
+{% set submit_label = definition.submitLabel is not empty ? definition.submitLabel : ('preview.submit_default'|trans) %}
+
+{{ form_start(form, {attr: {class: 'ibexa-form masilia-form-preview', novalidate: 'novalidate'}}) }}
+    {% for step in definition.steps %}
+        {% set questions = definition.fieldsOf(step.id) %}
+        <h5 class="mt-4">
+            {{- definition.steps|length > 1 ? 'preview.step'|trans({'%number%': loop.index}) ~ (step.title ? ' : ' ~ step.title) : 'preview.questions'|trans -}}
+        </h5>
+        {% for question in questions %}
+            {% if question.kind == 'paragraph' %}
+                <p>{{ question.label }}</p>
+            {% elseif form.children[question.id] is defined %}
+                {{ form_row(form.children[question.id]) }}
+            {% endif %}
+        {% else %}
+            <p>{{ 'preview.step_empty'|trans }}</p>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="mt-4">
+        <button type="button" class="btn ibexa-btn ibexa-btn--primary" disabled><span class="ibexa-btn__label">{{ submit_label }}</span></button>
+    </div>
+{{ form_end(form, {render_rest: false}) }}
+
+{# what follows a submission, as Ibexa lists the details of a thing #}
+{% if definition.confirmation.type == 'location' %}
+    {% if confirmation_target is not null %}
+        {% set page_link %}<a href="{{ path('ibexa.content.view', {contentId: confirmation_target.contentId, locationId: confirmation_target.id}) }}">{{ confirmation_target.contentInfo.name }}</a>{% endset %}
+        {% set after = {content_raw: 'preview.confirmation_page'|trans({'%link%': page_link})} %}
+    {% else %}
+        {% set after = {content: 'preview.confirmation_location'|trans({'%id%': definition.confirmation.locationId})} %}
+    {% endif %}
+{% else %}
+    {% set after = {content: definition.confirmation.message ?: ('preview.confirmation_default'|trans)} %}
+{% endif %}
+
+{% set recipients = definition.notifications.recipients is empty ? ('preview.nobody'|trans) : definition.notifications.recipients|join(', ') %}
+{% set reply_field = definition.notifications.replyToField ? definition.field(definition.notifications.replyToField) : null %}
+
+{% set submissions_link %}<a href="{{ path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) }}#{{ submissions_fragment }}">{{ 'preview.see_submissions'|trans }}</a>{% endset %}
+
+{% set items = [
+    {label: 'preview.confirmation'|trans}|merge(after),
+    {label: 'preview.notifications'|trans, content: recipients ~ (definition.notifications.copyToSubmitter ? ' · ' ~ 'preview.copy'|trans : '')},
+] %}
+{% if definition.notifications.subject is not empty %}
+    {% set items = items|merge([{label: 'preview.subject'|trans, content: definition.notifications.subject}]) %}
+{% endif %}
+{% if reply_field is not null %}
+    {% set items = items|merge([{label: 'preview.reply_to'|trans, content: reply_field.label}]) %}
+{% endif %}
+{% set items = items|merge([
+    definition.store
+        ? {label: 'preview.storage'|trans, content_raw: ('preview.stored'|trans|e) ~ ' ' ~ submissions_link}
+        : {label: 'preview.storage'|trans, content: 'preview.not_stored'|trans},
+]) %}
+
+<div class="mt-4">
+    {% include '@ibexadesign/ui/component/details/details.html.twig' with {
+        headline: 'preview.configuration'|trans,
+        is_small_headline: true,
+        view_mode: 'vertical',
+        item_inline: true,
+        items: items,
+    } only %}
+</div>

@@ -115,4 +115,26 @@ final class FormFactoryTest extends TestCase
         self::assertSame(['eng-GB', 5], $seen);
         self::assertTrue($form->has('extra'));
     }
+
+    public function testTheOptionsReplaceTheDefaultsAndADisabledFormDisablesItsQuestions(): void
+    {
+        $form = $this->forms->factory->create($this->definition(), $this->context(), ['disabled' => true, 'csrf_protection' => false]);
+
+        self::assertTrue($form->isDisabled());
+        foreach ($form->all() as $child) {
+            self::assertTrue($child->isDisabled());
+        }
+        self::assertFalse($form->getConfig()->getOption('csrf_protection'));
+        self::assertArrayNotHasKey('_token', $form->createView()->children, 'a preview needs no token');
+        self::assertFalse($form->getConfig()->getOption('translation_domain'), 'what is not named keeps its default');
+    }
+
+    public function testWithoutOptionsTheFormKeepsItsTokenAndIsNotDisabled(): void
+    {
+        $form = $this->forms->factory->create($this->definition(), $this->context());
+
+        self::assertFalse($form->isDisabled());
+        self::assertTrue($form->getConfig()->getOption('csrf_protection'));
+        self::assertArrayHasKey('_token', $form->createView()->children);
+    }
 }

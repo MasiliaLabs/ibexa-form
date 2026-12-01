@@ -9,73 +9,154 @@ use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
 use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
 use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
 use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
+use Masilia\IbexaFormBuilder\Form\FormContext;
+use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bridge\Twig\Extension\FormExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
+use Symfony\Bridge\Twig\Form\TwigRendererEngine;
+use Symfony\Component\Form\FormRenderer;
 use Symfony\Component\Translation\Loader\ArrayLoader as MessageLoader;
 use Symfony\Component\Translation\Translator;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
+use Twig\Loader\FilesystemLoader;
+use Twig\RuntimeLoader\FactoryRuntimeLoader;
+use Twig\TwigFunction;
 
-/** The view of the field in the admin: read only, drawn for real from a definition (the base template of Ibexa's fields is a stub). */
+/**
+ * The form of the admin view, rendered for real: the real form of the definition (the factory of the application), Symfony's rendering
+ * of forms, the template of the package. What belongs to Ibexa is replaced by what the template needs of it: the form theme of the admin
+ * (it puts `ibexa-input` on the inputs) and the component that lists details.
+ */
 final class PreviewTemplateTest extends TestCase
 {
-    private function render(?FormDefinition $definition): string
+    private function render(FormDefinition $definition, ?object $target = null): string
     {
-        $source = (string) file_get_contents(__DIR__.'/../../src/bundle/Resources/views/themes/admin/masilia_form/preview.html.twig');
-        $twig = new Environment(new ArrayLoader([
-            'preview.html.twig' => $source,
-            '@IbexaCore/content_fields.html.twig' => '{% block field_attributes %}class="{{ attr.class|default("") }}"{% endblock %}',
-        ]), ['autoescape' => 'html']);
+        $forms = new TestForms();
+        $view = $forms->factory
+            ->create($definition, new FormContext(42, 7, 'eng-GB', 3), ['disabled' => true, 'csrf_protection' => false])
+            ->createView();
+
+        $source = (string) file_get_contents(__DIR__.'/../../src/bundle/Resources/views/themes/admin/masilia_form/preview_form.html.twig');
+        $twig = new Environment(new ChainLoader([
+            new ArrayLoader([
+                'preview_form.html.twig' => $source,
+                '@ibexadesign/ui/form_fields.html.twig' => '{% extends "form_div_layout.html.twig" %}'
+                    .'{% block form_widget_simple %}{% set attr = attr|merge({class: (attr.class|default("") ~ " ibexa-input")|trim}) %}{{ parent() }}{% endblock %}',
+                '@ibexadesign/ui/component/details/details.html.twig' => '<dl data-headline="{{ headline }}">{% for item in items %}'
+                    .'<dt>{{ item.label }}</dt><dd>{{ item.content_raw is defined ? item.content_raw|raw : item.content }}</dd>{% endfor %}</dl>',
+            ]),
+            new FilesystemLoader(__DIR__.'/../../vendor/symfony/twig-bridge/Resources/views/Form'),
+        ]), ['autoescape' => 'html', 'strict_variables' => true]);
+
+        $engine = new TwigRendererEngine(['form_div_layout.html.twig'], $twig);
+        $renderer = new FormRenderer($engine);
+        $twig->addRuntimeLoader(new FactoryRuntimeLoader([FormRenderer::class => static fn (): FormRenderer => $renderer]));
+        $twig->addExtension(new FormExtension());
 
         $translator = new Translator('en');
         $translator->addLoader('array', new MessageLoader());
         $translator->addResource('array', [
-            'kind.text.label' => 'Short text', 'kind.select.label' => 'Menu',
-            'preview.questions' => 'Questions', 'preview.step' => 'Step %number%', 'preview.yes' => 'Yes',
-            'preview.empty' => 'No question yet', 'preview.nobody' => 'Nobody', 'preview.stored' => 'Kept',
-            'preview.confirmation_default' => 'Default thanks',
+            'preview.step' => 'Step %number%',
+            'preview.confirmation_page' => 'Sent to %link%',
+            'preview.confirmation_location' => 'Sent to the page %id%',
+            'preview.submit_default' => 'Send',
+            'preview.nobody' => 'Nobody',
         ], 'en', 'masilia_ibexa_form_builder');
         $twig->addExtension(new TranslationExtension($translator));
+        $twig->addFunction(new TwigFunction('path', static fn (string $name, array $parameters = []): string => '/'.$name.'/'.implode('/', $parameters)));
 
-        return $twig->createTemplate('{% extends "preview.html.twig" %}{% block content %}{{ block("masilia_form_field") }}{% endblock %}')
-            ->renderBlock('masilia_form_field', ['field' => (object) ['value' => new Value($definition)], 'attr' => []]);
+        return $twig->render('preview_form.html.twig', [
+            'form' => $view,
+            'definition' => $definition,
+            'content' => (object) ['id' => 42, 'contentInfo' => (object) ['mainLocationId' => 7]],
+            'confirmation_target' => $target,
+            'submissions_fragment' => 'the-fragment',
+        ]);
     }
 
-    public function testAFormWithStepsIsListedStepByStepWithoutBeingDrawn(): void
+    private function definition(?Confirmation $confirmation = null, ?Notifications $notifications = null, bool $store = true, string $submit = ''): FormDefinition
     {
-        $html = $this->render(new FormDefinition(
+        return new FormDefinition(
             [new Step('s1', 'About you'), new Step('s2')],
             [
                 new FormField('f_name', 'text', 's1', 'Full name', required: true),
-                new FormField('f_topic', 'select', 's2', 'Topic', options: [['value' => 'a', 'label' => 'Press'], ['value' => 'b', 'label' => 'Other']]),
+                new FormField('f_mail', 'email', 's1', 'E-mail', help: 'We reply here.'),
+                new FormField('f_intro', 'paragraph', 's2', 'Tell us more.'),
+                new FormField('f_msg', 'textarea', 's2', 'Message'),
             ],
-            notifications: new Notifications(),
-            confirmation: new Confirmation(),
-        ));
+            $submit,
+            $confirmation ?? new Confirmation(Confirmation::MESSAGE, 'Thank you!'),
+            $notifications ?? new Notifications(['staff@example.org'], 'New message', 'f_mail', true),
+            $store,
+        );
+    }
+
+    public function testTheFormIsDrawnStepByStepInTheFormThemeOfTheAdminAndNothingCanBeSent(): void
+    {
+        $html = $this->render($this->definition());
 
         self::assertStringContainsString('Step 1 : About you', $html);
         self::assertStringContainsString('Step 2', $html);
         self::assertStringContainsString('Full name', $html);
-        self::assertStringContainsString('Short text', $html);
-        self::assertStringContainsString('Press, Other', $html);
-        self::assertStringContainsString('Nobody', $html);
-        self::assertStringContainsString('Default thanks', $html);
-        self::assertStringNotContainsString('<form', $html, 'a live form would let the editor send a submission from the admin');
-        self::assertStringNotContainsString('<input', $html);
+        self::assertStringContainsString('We reply here.', $html);
+        self::assertStringContainsString('Tell us more.', $html);
+        self::assertMatchesRegularExpression('/<input[^>]*type="text"[^>]*class="ibexa-input"/', $html, 'the inputs have the class of the admin theme');
+        self::assertSame(0, preg_match('/<input(?![^>]*disabled)[^>]*name="mf_42_7\[f_/', $html), 'every question is disabled');
+        self::assertStringNotContainsString('_token', $html);
+        self::assertStringNotContainsString('_website', $html, 'a preview has no honeypot');
+        self::assertMatchesRegularExpression('/<button[^>]*type="button"[^>]*disabled/', $html);
+        self::assertDoesNotMatchRegularExpression('/type="submit"/', $html);
     }
 
-    public function testAFormWithOneStepJustSaysQuestions(): void
+    public function testAFormWithOneStepJustSaysQuestionsAndTheSubmitLabelIsTheEditors(): void
     {
-        $html = $this->render(new FormDefinition([new Step('s1')], [new FormField('f_name', 'text', 's1', 'Name')]));
+        $html = $this->render(new FormDefinition([new Step('s1')], [new FormField('f_name', 'text', 's1', 'Name')], 'Go!'));
 
-        self::assertStringContainsString('Questions', $html);
+        self::assertStringContainsString('preview.questions', $html);
         self::assertStringNotContainsString('Step 1', $html);
+        self::assertStringContainsString('Go!', $html);
     }
 
-    public function testAnEmptyFormSaysSo(): void
+    public function testTheConfigurationIsBelowTheForm(): void
     {
-        self::assertStringContainsString('No question yet', $this->render(new FormDefinition()));
-        self::assertStringContainsString('No question yet', $this->render(null));
+        $html = $this->render($this->definition());
+
+        self::assertGreaterThan(strpos($html, '</form>'), strpos($html, '<dl data-headline="preview.configuration"'));
+        self::assertStringContainsString('Thank you!', $html);
+        self::assertStringContainsString('staff@example.org', $html);
+        self::assertStringContainsString('preview.copy', $html);
+        self::assertStringContainsString('New message', $html);
+        self::assertStringContainsString('<dd>E-mail</dd>', $html, 'the question the mail answers to is named by its label');
+        self::assertStringContainsString('href="/ibexa.content.view/42/7#the-fragment"', $html, 'a link to the tab of the submissions');
+    }
+
+    public function testThePageOfTheConfirmationIsALinkToIt(): void
+    {
+        $target = (object) ['contentId' => 99, 'id' => 100, 'contentInfo' => (object) ['name' => 'Thanks <page>']];
+
+        $html = $this->render($this->definition(new Confirmation(Confirmation::LOCATION, '', 100)), $target);
+
+        self::assertStringContainsString('Sent to <a href="/ibexa.content.view/99/100">Thanks &lt;page&gt;</a>', $html);
+    }
+
+    public function testAPageTheEditorCannotReadIsNamedByItsId(): void
+    {
+        $html = $this->render($this->definition(new Confirmation(Confirmation::LOCATION, '', 100)));
+
+        self::assertStringContainsString('Sent to the page 100', $html);
+    }
+
+    public function testAFormThatIsOnlyMailedSaysItsSubmissionsAreNotKeptAndHasNoLinkToThem(): void
+    {
+        $html = $this->render($this->definition(notifications: new Notifications(), store: false));
+
+        self::assertStringContainsString('preview.not_stored', $html);
+        self::assertStringNotContainsString('the-fragment', $html);
+        self::assertStringContainsString('Nobody', $html);
+        self::assertStringNotContainsString('preview.reply_to', $html);
+        self::assertStringNotContainsString('preview.subject', $html);
     }
 }

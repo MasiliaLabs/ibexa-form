@@ -16,6 +16,11 @@ services:
         public: true
         tags: [controller.service_arguments]
 
+    # The same in the view of a content in the admin: the form disabled and what follows a submission below it.
+    Masilia\Bundle\IbexaFormBuilder\Controller\PreviewController:
+        public: true
+        tags: [controller.service_arguments]
+
     # The processors of a valid submission, by priority: guard (100), keep (50), tell (20, the notifications), confirm (10).
     Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher:
         parent: Ibexa\ContentForms\Form\ActionDispatcher\AbstractActionDispatcher

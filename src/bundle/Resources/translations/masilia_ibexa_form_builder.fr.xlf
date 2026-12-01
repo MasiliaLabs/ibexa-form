@@ -702,39 +702,14 @@
         <target>Aucune question dans cette étape.</target>
         <note>key: preview.step_empty</note>
       </trans-unit>
-      <trans-unit id="preview.question" resname="preview.question">
-        <source>Question</source>
-        <target>Question</target>
-        <note>key: preview.question</note>
-      </trans-unit>
-      <trans-unit id="preview.type" resname="preview.type">
-        <source>Type</source>
-        <target>Type</target>
-        <note>key: preview.type</note>
-      </trans-unit>
-      <trans-unit id="preview.required" resname="preview.required">
-        <source>Required</source>
-        <target>Obligatoire</target>
-        <note>key: preview.required</note>
-      </trans-unit>
-      <trans-unit id="preview.choices" resname="preview.choices">
-        <source>Choices</source>
-        <target>Choix</target>
-        <note>key: preview.choices</note>
-      </trans-unit>
-      <trans-unit id="preview.yes" resname="preview.yes">
-        <source>Yes</source>
-        <target>Oui</target>
-        <note>key: preview.yes</note>
-      </trans-unit>
       <trans-unit id="preview.confirmation" resname="preview.confirmation">
         <source>After sending</source>
         <target>Après l'envoi</target>
         <note>key: preview.confirmation</note>
       </trans-unit>
       <trans-unit id="preview.confirmation_location" resname="preview.confirmation_location">
-        <source>The visitor is sent to the page %id%.</source>
-        <target>Le visiteur est envoyé sur la page %id%.</target>
+        <source>The visitor is sent to the page %id% (which you may not read or that is gone).</source>
+        <target>Le visiteur est envoyé sur la page %id% (que vous ne pouvez pas lire ou qui n'existe plus).</target>
         <note>key: preview.confirmation_location</note>
       </trans-unit>
       <trans-unit id="preview.confirmation_default" resname="preview.confirmation_default">
@@ -771,6 +746,36 @@
         <source>Not kept: they are only mailed.</source>
         <target>Non conservées : elles ne sont que envoyées par mail.</target>
         <note>key: preview.not_stored</note>
+      </trans-unit>
+      <trans-unit id="preview.configuration" resname="preview.configuration">
+        <source>Configuration</source>
+        <target>Configuration</target>
+        <note>key: preview.configuration</note>
+      </trans-unit>
+      <trans-unit id="preview.submit_default" resname="preview.submit_default">
+        <source>Send</source>
+        <target>Envoyer</target>
+        <note>key: preview.submit_default</note>
+      </trans-unit>
+      <trans-unit id="preview.confirmation_page" resname="preview.confirmation_page">
+        <source>The visitor is sent to the page %link%.</source>
+        <target>Le visiteur est envoyé sur la page %link%.</target>
+        <note>key: preview.confirmation_page</note>
+      </trans-unit>
+      <trans-unit id="preview.subject" resname="preview.subject">
+        <source>Subject of the mail</source>
+        <target>Objet du mail</target>
+        <note>key: preview.subject</note>
+      </trans-unit>
+      <trans-unit id="preview.reply_to" resname="preview.reply_to">
+        <source>Reply to the address in</source>
+        <target>Répondre à l'adresse de</target>
+        <note>key: preview.reply_to</note>
+      </trans-unit>
+      <trans-unit id="preview.see_submissions" resname="preview.see_submissions">
+        <source>See the submissions</source>
+        <target>Voir les réponses</target>
+        <note>key: preview.see_submissions</note>
       </trans-unit>
     </body>
   </file>

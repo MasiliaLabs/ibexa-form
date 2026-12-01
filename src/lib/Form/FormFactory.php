@@ -36,14 +36,18 @@ final readonly class FormFactory
     ) {
     }
 
-    public function create(FormDefinition $definition, FormContext $context): FormInterface
+    /**
+     * @param array<string, mixed> $options Options of the form that replace the defaults: the preview of the admin asks for a form
+     *                                      that is disabled and has no token
+     */
+    public function create(FormDefinition $definition, FormContext $context, array $options = []): FormInterface
     {
-        $builder = $this->forms->createNamedBuilder($context->formName(), FormType::class, null, [
+        $builder = $this->forms->createNamedBuilder($context->formName(), FormType::class, null, array_replace([
             'csrf_protection' => true,
             'csrf_token_id' => self::CSRF_TOKEN_ID,
             // the labels and the help are what the editor typed: shown as they are
             'translation_domain' => false,
-        ]);
+        ], $options));
 
         foreach ($definition->fields as $field) {
             // a kind that is gone (a project removed it) leaves its question out rather than break the page
