@@ -133,6 +133,55 @@ final class FormThemeTest extends TestCase
         self::assertStringContainsString('By e-mail', $html);
     }
 
+    private function renderForm(FormDefinition $definition): string
+    {
+        $view = (new TestForms())->factory->create($definition, new FormContext(42, 7, 'eng-GB', 3))->createView();
+
+        return $this->twig()->render('@ibexadesign/masilia_form/form.html.twig', [
+            'form' => $view,
+            'definition' => $definition,
+            'anchor' => 'masilia-form-42-7',
+            'theme' => '@ibexadesign/masilia_form/form_theme.html.twig',
+            'sent' => false,
+        ]);
+    }
+
+    private function simple(string $title = ''): FormDefinition
+    {
+        return new FormDefinition(
+            [new Step('s1', $title)],
+            [
+                new FormField('f_name', 'text', 's1', 'Name', required: true),
+                new FormField('f_mail', 'email', 's1', 'E-mail'),
+                new FormField('f_msg', 'textarea', 's1', 'Message'),
+            ],
+        );
+    }
+
+    public function testASimpleFormIsOneStepWithItsQuestionsAndItsSubmitButton(): void
+    {
+        $html = $this->renderForm($this->simple());
+
+        self::assertSame(1, substr_count($html, 'data-masilia-step'), 'one step');
+        self::assertSame(3, preg_match_all('/<div class="masilia-form__row/', $html), 'its three questions');
+        self::assertSame(1, substr_count($html, 'masilia-form__submit'), 'one submit button, always there');
+        self::assertStringNotContainsString('<legend', $html, 'a step that has no title has no legend');
+        self::assertStringNotContainsString('masilia-form__previous', $html, 'the script adds the buttons that go from one step to another, and it does not run on one step');
+        self::assertDoesNotMatchRegularExpression('/<(fieldset|button)\b[^>]*\shidden\b/', $html, 'the page hides no step and no button: the whole form is there');
+    }
+
+    public function testTheTitleOfTheOnlyStepIsItsLegend(): void
+    {
+        self::assertStringContainsString('<legend class="masilia-form__step-title">Your details</legend>', $this->renderForm($this->simple('Your details')));
+    }
+
+    public function testTheScriptDoesNothingForOneStep(): void
+    {
+        $script = (string) file_get_contents(__DIR__.'/../../src/bundle/Resources/public/front/masilia-form.js');
+
+        self::assertMatchesRegularExpression('/steps\.length < 2\)\s*\{\s*return;/', $script, 'a form with fewer than two steps is left as it is: no buttons, no progress, nothing hidden');
+    }
+
     /** @return array<string, array{bool}> */
     public static function states(): array
     {
