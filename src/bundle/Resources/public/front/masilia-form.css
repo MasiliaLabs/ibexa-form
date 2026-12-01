@@ -68,7 +68,7 @@
 }
 
 .masilia-form__step-title {
-    margin: 0 0 0.25rem;
+    margin: 0 0 var(--masilia-form-gap);
     padding: 0;
     font-size: 1.25rem;
     font-weight: 600;
@@ -213,6 +213,12 @@
 .masilia-form__row--check > label {
     font-weight: 400;
     cursor: pointer;
+}
+
+/* the label of a single checkbox takes the room left by the box and wraps there: it does not drop under the box when it is long */
+.masilia-form__row--check > label {
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 /* the help and the errors of a single checkbox go under it, on the whole width */

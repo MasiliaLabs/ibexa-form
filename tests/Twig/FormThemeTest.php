@@ -110,6 +110,20 @@ final class FormThemeTest extends TestCase
         self::assertStringNotContainsString('masilia-form__row--check', $html, 'a list of boxes is not a single checkbox');
     }
 
+    public function testTheOptionsOfARequiredRadioAreNotMarkedAsRequiredOneByOne(): void
+    {
+        $definition = new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_channel', 'radio', 's1', 'How should we answer?', required: true, options: [['value' => 'mail', 'label' => 'By e-mail'], ['value' => 'phone', 'label' => 'By phone']])],
+        );
+        $view = (new TestForms())->factory->create($definition, new FormContext(42, 7, 'eng-GB', 3))->createView();
+
+        $html = $this->twig()->createTemplate('{{ form_row(form.f_channel) }}')->render(['form' => $view]);
+
+        self::assertMatchesRegularExpression('/<label[^>]*class="required"[^>]*>How should we answer\?<\/label>/', $html, 'the question is marked');
+        self::assertSame(1, substr_count($html, 'class="required"'), 'the question, not each of its options');
+    }
+
     public function testTheRadioButtonsAreWrappedOneByOneToo(): void
     {
         $html = $this->row('f_channel');

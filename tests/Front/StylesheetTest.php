@@ -11,6 +11,12 @@ final class StylesheetTest extends TestCase
 {
     private const ROOT = __DIR__.'/../../src/bundle/Resources/';
 
+    /** The name as a whole: `.masilia-form__choice` is not found in `.masilia-form__choices`. */
+    private static function whole(string $name): string
+    {
+        return '/(?<![\\w-])'.preg_quote($name, '/').'(?![\\w-])/';
+    }
+
     private function css(): string
     {
         return (string) file_get_contents(self::ROOT.'public/front/masilia-form.css');
@@ -50,7 +56,7 @@ final class StylesheetTest extends TestCase
 
         self::assertNotEmpty($classes);
         foreach ($classes as $class) {
-            self::assertStringContainsString($class, $sources, sprintf('the sheet styles .%s and nothing writes it', $class));
+            self::assertMatchesRegularExpression(self::whole($class), $sources, sprintf('the sheet styles .%s and nothing writes it', $class));
         }
     }
 
@@ -59,12 +65,12 @@ final class StylesheetTest extends TestCase
         $sources = implode("\n", $this->written());
         preg_match_all('/masilia-form(?:__[a-z-]+)+/', $sources, $found);
         $written = array_unique($found[0]);
-        // the honeypot is hidden by an inline style, and `--invalid` / `--check` are modifiers of rows that the sheet reaches by their own rule
+        // the honeypot is hidden by an inline style: the sheet has nothing to say about it
         $leftAlone = ['masilia-form__hp'];
 
         $css = $this->css();
         foreach (array_diff($written, $leftAlone) as $class) {
-            self::assertStringContainsString('.'.$class, $css, sprintf('%s is in the markup and the sheet does not style it', $class));
+            self::assertMatchesRegularExpression(self::whole('.'.$class), $css, sprintf('%s is in the markup and the sheet does not style it', $class));
         }
     }
 
