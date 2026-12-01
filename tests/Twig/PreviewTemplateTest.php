@@ -98,8 +98,9 @@ final class PreviewTemplateTest extends TestCase
     {
         $html = $this->render($this->definition());
 
-        self::assertStringContainsString('Step 1 : About you', $html);
-        self::assertStringContainsString('Step 2', $html);
+        self::assertStringContainsString('About you', $html, 'a step with a title shows the title');
+        self::assertStringContainsString('Step 2', $html, 'a step with none is numbered');
+        self::assertStringNotContainsString('Step 1', $html);
         self::assertStringContainsString('Full name', $html);
         self::assertStringContainsString('We reply here.', $html);
         self::assertStringContainsString('Tell us more.', $html);
@@ -118,6 +119,22 @@ final class PreviewTemplateTest extends TestCase
         self::assertStringContainsString('preview.questions', $html);
         self::assertStringNotContainsString('Step 1', $html);
         self::assertStringContainsString('Go!', $html);
+    }
+
+    public function testTheTitleOfTheOnlyStepIsShown(): void
+    {
+        $html = $this->render(new FormDefinition([new Step('s1', 'Your details')], [new FormField('f_name', 'text', 's1', 'Name')]));
+
+        self::assertStringContainsString('Your details', $html);
+        self::assertStringNotContainsString('preview.questions', $html);
+    }
+
+    public function testTheSubmitLabelIsInTheConfigurationToo(): void
+    {
+        $html = $this->render($this->definition(submit: 'Go now'));
+
+        self::assertStringContainsString('<dt>preview.submit_label</dt><dd>Go now</dd>', $html);
+        self::assertStringContainsString('<dt>preview.submit_label</dt><dd>Send</dd>', $this->render($this->definition()), 'the default label of the button when the editor gave none');
     }
 
     public function testTheConfigurationIsBelowTheForm(): void

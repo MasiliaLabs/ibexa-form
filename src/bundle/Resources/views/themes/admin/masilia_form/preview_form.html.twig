@@ -15,11 +15,11 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; eve
 
 {% set submit_label = definition.submitLabel is not empty ? definition.submitLabel : ('preview.submit_default'|trans) %}
 
-{{ form_start(form, {attr: {class: 'ibexa-form masilia-form-preview', novalidate: 'novalidate'}}) }}
+{{ form_start(form, {attr: {class: 'ibexa-form', novalidate: 'novalidate'}}) }}
     {% for step in definition.steps %}
         {% set questions = definition.fieldsOf(step.id) %}
         <h5 class="mt-4">
-            {{- definition.steps|length > 1 ? 'preview.step'|trans({'%number%': loop.index}) ~ (step.title ? ' : ' ~ step.title) : 'preview.questions'|trans -}}
+            {{- step.title is not empty ? step.title : (definition.steps|length > 1 ? 'preview.step'|trans({'%number%': loop.index}) : 'preview.questions'|trans) -}}
         </h5>
         {% for question in questions %}
             {% if question.kind == 'paragraph' %}
@@ -55,6 +55,7 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; eve
 {% set submissions_link %}<a href="{{ path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) }}#{{ submissions_fragment }}">{{ 'preview.see_submissions'|trans }}</a>{% endset %}
 
 {% set items = [
+    {label: 'preview.submit_label'|trans, content: submit_label},
     {label: 'preview.confirmation'|trans}|merge(after),
     {label: 'preview.notifications'|trans, content: recipients ~ (definition.notifications.copyToSubmitter ? ' · ' ~ 'preview.copy'|trans : '')},
 ] %}

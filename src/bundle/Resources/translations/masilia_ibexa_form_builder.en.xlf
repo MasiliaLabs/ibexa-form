@@ -777,6 +777,11 @@
         <target>See the submissions</target>
         <note>key: preview.see_submissions</note>
       </trans-unit>
+      <trans-unit id="preview.submit_label" resname="preview.submit_label">
+        <source>Send button</source>
+        <target>Send button</target>
+        <note>key: preview.submit_label</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>
