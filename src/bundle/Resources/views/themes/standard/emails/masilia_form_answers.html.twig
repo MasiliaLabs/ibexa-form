@@ -6,12 +6,13 @@ A design that wants another table writes this file in its own folder (`emails/ma
               name, size, type, path)
 - domain      the translation domain of "Yes" and "No" (`mail.yes`, `mail.no`)
 - with_sizes  say the size of a file (the mail to the people the form names does; the copy to the visitor does not)
+- muted, border  the colours of the label and of the rule between two answers (the mails give those of the `brand` of the layout, when it has one)
 #}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
     {% for answer in answers %}
         <tr>
-            <td style="padding:14px 0;border-bottom:1px solid #e3e6ea;">
-                <div style="font-size:12px;line-height:1.4;letter-spacing:0.04em;text-transform:uppercase;color:#6b7280;">{{ answer.label }}</div>
+            <td style="padding:14px 0;border-bottom:1px solid {{ border|default('#e3e6ea') }};">
+                <div style="font-size:12px;line-height:1.4;letter-spacing:0.04em;text-transform:uppercase;color:{{ muted|default('#6b7280') }};">{{ answer.label }}</div>
                 <div style="padding-top:4px;font-size:16px;line-height:1.5;">
                     {%- set value = answer.value -%}
                     {%- if value is null -%}

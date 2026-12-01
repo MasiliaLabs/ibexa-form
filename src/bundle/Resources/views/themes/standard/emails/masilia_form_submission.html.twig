@@ -10,7 +10,8 @@ physical name, `@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_sub
 - subject  the subject of the mail
 - design   the design of the site the form was sent on
 
-Blocks, in `content`: heading, intro, answers, reference.
+Blocks, in `content`: heading, intro, answers, reference. The colours `muted` and `border` are those of the `brand` of the layout when it has
+one (the frame of a site may have none: they are then the defaults).
 #}
 {% extends '@' ~ design ~ '/emails/masilia_form_layout.html.twig' %}
 
@@ -23,11 +24,11 @@ Blocks, in `content`: heading, intro, answers, reference.
     {% endblock %}
     {% block intro %}{% endblock %}
     {% block answers %}
-        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: true} only %}
+        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: true, muted: brand.muted|default('#6b7280'), border: brand.border|default('#e3e6ea')} only %}
     {% endblock %}
     {% block reference %}
         {% if message.submissionId is not null %}
-            <p style="margin:24px 0 0 0;font-size:13px;line-height:1.5;color:#6b7280;">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</p>
+            <p style="margin:24px 0 0 0;font-size:13px;line-height:1.5;color:{{ brand.muted|default('#6b7280') }};">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</p>
         {% endif %}
     {% endblock %}
 {% endblock %}

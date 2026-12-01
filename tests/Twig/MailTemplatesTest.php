@@ -285,6 +285,41 @@ final class MailTemplatesTest extends TestCase
         }
     }
 
+    public function testTheMutedAndBorderColoursOfTheBrandAreThoseOfTheAnswersAndTheReference(): void
+    {
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% set brand = {muted: '#123456', border: '#abcdef'} %}");
+
+        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
+
+        self::assertStringContainsString('color:#123456', $html, 'the labels and the reference');
+        self::assertStringContainsString('border-bottom:1px solid #abcdef', $html, 'the rule between the answers');
+        self::assertStringNotContainsString('#6b7280', $html);
+    }
+
+    public function testWithoutABrandTheColoursOfTheAnswersAreTheDefaults(): void
+    {
+        $this->inDesign('hub', 'masilia_form_layout.html.twig', '<main>{% block content %}{% endblock %}</main>');
+
+        $html = $this->render($this->twig(['hub']), self::SUBMISSION, 'hub');
+
+        self::assertStringContainsString('color:#6b7280', $html);
+        self::assertStringContainsString('border-bottom:1px solid #e3e6ea', $html);
+    }
+
+    public function testADesignThatAddsToTheBandGivesTheBlockAndKeepsTheRest(): void
+    {
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% set brand = {name: 'MATTCCh'} %}
+            {% block brand_header %}{{ parent() }}<tr><td data-rule="gold"></td></tr>{% endblock %}
+            TWIG);
+
+        $html = $this->render($this->twig(['mattcch']), self::SUBMISSION, 'mattcch');
+
+        self::assertStringContainsString('MATTCCh</span>', $html, 'the band of the layout');
+        self::assertLessThan(strpos($html, 'Ada'), strpos($html, 'data-rule="gold"'), 'the rule is above the content');
+    }
+
     // ---- why the handler names the design
 
     /** @return array{ConfigResolverInterface, stdClass} a config resolver whose design can be changed, as a siteaccess is in a worker */

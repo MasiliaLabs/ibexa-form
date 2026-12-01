@@ -13,7 +13,7 @@ masilia_form_submission.html.twig; no title, an intro, and no size of the files.
         <p style="margin:0 0 24px 0;">{{ 'mail.copy.intro'|trans({}, domain) }}</p>
     {% endblock %}
     {% block answers %}
-        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: false} only %}
+        {% include '@' ~ design ~ '/emails/masilia_form_answers.html.twig' with {answers: answers, domain: domain, with_sizes: false, muted: brand.muted|default('#6b7280'), border: brand.border|default('#e3e6ea')} only %}
     {% endblock %}
     {% block reference %}{% endblock %}
 {% endblock %}

@@ -51,7 +51,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         @rmdir($this->directory);
     }
 
-    private function handler(string $design = 'standard'): SubmissionNotificationHandler
+    private function handler(string $design = 'standard', ?string $configured = null): SubmissionNotificationHandler
     {
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->method('send')->willReturnCallback(function (RawMessage $mail): void {
@@ -98,7 +98,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
             }
         };
 
-        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver(['design' => $design]));
+        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver($configured === '' ? [] : ['design' => $configured ?? $design]));
     }
 
     /** @internal for the logger of the test */
@@ -316,5 +316,13 @@ final class SubmissionNotificationHandlerTest extends TestCase
         ($this->handler('mattcch'))($this->message());
 
         self::assertStringStartsWith('DESIGN=mattcch TO STAFF', (string) $this->mails[0]->getHtmlBody());
+    }
+
+    public function testASiteaccessWithoutADesignHasTheDesignStandard(): void
+    {
+        // the templates exist under @standard only: nothing configured is not a namespace that does not exist
+        ($this->handler('standard', ''))($this->message());
+
+        self::assertStringStartsWith('TO STAFF', (string) $this->mails[0]->getHtmlBody());
     }
 }

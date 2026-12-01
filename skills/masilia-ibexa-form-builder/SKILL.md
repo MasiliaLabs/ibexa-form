@@ -28,9 +28,8 @@ The definition of a form is the value of a field `masilia_form` (JSON in `ibexa_
 - The block fails with "No renderer for the field type masilia_form": `masilia/ibexa-blocks` is there and the siteaccess lists its own `fields.ignored_types`: add `masilia_form`.
 - The form does not show: `masilia_ibexa_form_builder.system.<scope>.enabled`, or the form has no question.
 - The form has no style: `assets:install` was not run (`/bundles/masiliaibexaformbuilder/front/masilia-form.css` gives a 404), or the browser keeps the old sheet. A theme changes the look with the custom properties `--masilia-form-accent`, `-accent-contrast`, `-accent-text`, `-text`, `-muted`, `-border`, `-surface`, `-error`, `-focus`, `-radius`, `-gap`, `-font` on `.masilia-form-wrapper` (see the README, Styling), not by rewriting `.masilia-form__*`.
-- Nothing is mailed: no worker (`messenger:consume ibexa.messenger.transport --bus=ibexa.messenger.bus`): the messages wait in `ibexa_messenger_messages`; or the form has no recipient and no copy.
 - A mail has the look of another site: a template of yours uses `@ibexadesign/…` in a worker (the design engine remembers the first one); name the design.
 - A valid submission is refused as "CSRF token is invalid": the request carries no `Sec-Fetch-Site: same-origin`, `Origin` nor `Referer` of the site (a proxy that strips them, a tool that posts).
-- Nothing is mailed: no worker, no table `ibexa_messenger_messages` (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`), or no `from_address`.
+- Nothing is mailed: no worker, no table `ibexa_messenger_messages` (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`), or no `from_address`. The messages of a form with no worker wait in `ibexa_messenger_messages`; a form with no recipient and no copy to the visitor sends none.
 - The builder does not show: `ibexa:encore:compile --config-name ibexa` failed (`@dnd-kit` aliases come from `ibexa.config.setup.js`, then `yarn ibexa-generate-tsconfig`).
 - `limits.max_length` (5000) is a cap on every value: a long text question that allows more gets a 400.
