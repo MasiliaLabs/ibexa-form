@@ -9,7 +9,7 @@ submission below it.
 - confirmation_target  the page the visitor is sent to, when the editor may read it, else null
 - submissions_fragment the fragment of the tab "Submissions" in the view of the content
 
-The form is drawn in the form theme of the admin, as the forms of Ibexa are; every step one after the other, no script.
+The form is drawn in the form theme of the admin, as the forms of Ibexa are; with several steps one at a time (form-preview/index.ts), every step one after the other when the script does not run.
 #}
 {% form_theme form '@ibexadesign/ui/form_fields.html.twig' %}
 
@@ -32,7 +32,7 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; eve
         </div>
     {% endif %}
 
-    {{ form_start(form, {attr: {class: 'ibexa-form', novalidate: 'novalidate'}}) }}
+    {{ form_start(form, {attr: {class: 'ibexa-form ibexa-container', novalidate: 'novalidate'}}) }}
         {% for step in definition.steps %}
             {% set questions = definition.fieldsOf(step.id) %}
             <section data-masilia-preview-step{{ several ? ' role="tabpanel"' : '' }}>

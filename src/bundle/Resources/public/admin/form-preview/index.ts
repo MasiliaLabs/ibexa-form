@@ -36,6 +36,7 @@ function init(root: HTMLElement): void {
     function show(wanted: number): void {
         const state = stepState(wanted, steps.length);
         index = state.index;
+        const focused = document.activeElement;
 
         steps.forEach((step, position) => {
             step.hidden = position !== state.index;
@@ -44,7 +45,6 @@ function init(root: HTMLElement): void {
             const active = position === state.index;
             tab.classList.toggle('ibexa-tab-switcher__tab--active', active);
             tab.setAttribute('aria-selected', active ? 'true' : 'false');
-            tab.tabIndex = active ? 0 : -1;
         });
         if (previous !== null) {
             previous.disabled = state.isFirst;
@@ -57,6 +57,11 @@ function init(root: HTMLElement): void {
         }
         if (status !== null) {
             status.textContent = template.replace('__current__', String(state.current)).replace('__total__', String(state.total));
+        }
+
+        // Next goes away on the last step and Previous is off on the first: the one that was pressed must not take the focus with it
+        if ((focused === previous && state.isFirst) || (focused === next && state.isLast)) {
+            tabs[state.index]?.focus();
         }
     }
 
