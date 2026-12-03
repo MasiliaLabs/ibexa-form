@@ -19,7 +19,7 @@ Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail 
 
 The tokens that go into the style (colours, fonts, radius, the address of the image) are checked when the configuration is read: they are not
 escaped here, on purpose (escaped, a quote in a font name would break the style). Mail clients do not read flex, grid, svg or positions:
-the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient.
+the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient (the image of the band carries its own glow: a client that cannot read a gradient next to an image would lose both).
 #}
 {%- set language = message.languageCode|default('') -%}
 {%- set direction = language starts with 'ara' ? 'rtl' : 'ltr' -%}
@@ -42,7 +42,7 @@ the layout is blocks, inline-blocks and one table, and each background has a pla
         .container { max-width: 600px; margin: 0 auto; padding: 24px 12px; }
         .card { background: {{ mail.surface|raw }}; border-radius: {{ mail.radius|raw }}; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08); }
         .hero { padding: 32px 40px 48px 40px; background-color: {{ mail.primary|raw }}; color: {{ mail.contrast|raw }};
-            {%- if mail.hero != '' %} background-image: url('{{ mail.hero|raw }}'), radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 56%); background-repeat: no-repeat; background-position: right top, 0 0; background-size: 600px 240px, auto;
+            {%- if mail.hero != '' %} background-image: url('{{ mail.hero|raw }}'); background-repeat: no-repeat; background-position: right top; background-size: 600px 240px;
             {%- else %} background-image: radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 56%);
             {%- endif %} }
         .brandrow { margin: 0 0 48px 0; }
@@ -59,7 +59,7 @@ the layout is blocks, inline-blocks and one table, and each background has a pla
         .value { margin-top: 8px; font-size: 18px; word-wrap: break-word; }
         .muted { color: {{ mail.muted|raw }}; }
         .chip { display: inline-block; margin: 0 0 8px 0; margin-{{ side_end }}: 8px; padding: 4px 16px; border-radius: 999px; background: {{ mail.background|raw }}; font-size: 16px; }
-        .file { width: 100%; border: 1px solid {{ mail.background|raw }}; border-radius: 16px; border-collapse: separate; background: {{ mail.background|raw }}; }
+        .file { width: 100%; border: 1px solid {{ mail.background|raw }}; border-radius: 16px; border-collapse: separate; background: {{ mail.surface|raw }}; }
         .file-name { padding: 16px; font-size: 16px; font-weight: 500; }
         .file-size { padding: 16px; font-size: 14px; color: {{ mail.muted|raw }}; text-align: {{ side_end }}; white-space: nowrap; }
         .tick { margin-{{ side_end }}: 8px; font-weight: 700; color: {{ mail.primary|raw }}; }

@@ -277,7 +277,7 @@ final class MailTemplatesTest extends TestCase
 
     // ---- the tokens of a site
 
-    public function testWithoutAnyTokenThereIsNoBandAndNoRule(): void
+    public function testWithoutAnyTokenThereIsNoBrandRowNoRuleAndTheBandHasTheTitle(): void
     {
         $html = $this->render($this->twig());
 
@@ -303,7 +303,7 @@ final class MailTemplatesTest extends TestCase
         self::assertStringNotContainsString('#1f4e79', $html, 'the default colour is replaced');
     }
 
-    public function testANameGivesTheBandAndIsEscaped(): void
+    public function testANameGivesTheBrandRowAndIsEscaped(): void
     {
         $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh <b>']));
 
@@ -337,9 +337,32 @@ final class MailTemplatesTest extends TestCase
         $with = $this->render($this->twig(), extra: $this->tokens(['hero' => $url]));
         $without = $this->render($this->twig());
 
-        self::assertMatchesRegularExpression('/<div class="hero" style="[^"]*background-color: #1f4e79;[^"]*background-image: url\(\'https:\/\/example\.org\/bundles[^"]*hero-rings\.png\'\), radial-gradient/', $with, 'the colour first: a client that reads no image keeps it');
+        self::assertMatchesRegularExpression('/<div class="hero" style="[^"]*background-color: #1f4e79;[^"]*background-image: url\(\'https:\/\/example\.org\/bundles[^"]*hero-rings\.png\'\);/', $with, 'the colour first: a client that reads no image keeps it');
+        self::assertStringNotContainsString('radial-gradient', $with, 'the image carries its glow: a client that cannot read a gradient next to an image would lose both');
         self::assertStringNotContainsString('url(', $without);
         self::assertStringContainsString('radial-gradient', $without, 'the glow is there without an image');
+    }
+
+    public function testADesignThatGivesTheBrandOrTheTitleChangesItForBothMails(): void
+    {
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% block brand %}<div data-brand="own">{{ mail.name }} / own</div>{% endblock %}
+            TWIG);
+        $this->inDesign('fossil', 'masilia_form_submission.html.twig', <<<'TWIG'
+            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
+            {% block title %}<h1>OWN TITLE</h1>{% endblock %}
+            TWIG);
+        $twig = $this->twig(['mattcch', 'fossil']);
+
+        foreach ([self::TEAM, self::RECAP] as $template) {
+            $html = $this->render($twig, $template, 'mattcch', $this->tokens(['name' => 'MATTCCh']));
+
+            self::assertStringContainsString('<div data-brand="own">MATTCCh / own</div>', $html, $template);
+            self::assertStringNotContainsString('class="mark"', $html);
+        }
+        self::assertMatchesRegularExpression('#<h1[^>]*>OWN TITLE</h1>#', $this->render($twig, self::TEAM, 'fossil'));
+        self::assertStringNotContainsString('OWN TITLE', $this->render($twig, self::RECAP, 'fossil'), 'the recap of the package keeps its own title');
     }
 
     public function testTheTitleIsInTheFontOfTheHeadings(): void
