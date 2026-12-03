@@ -17,7 +17,7 @@ use Ibexa\DesignEngine\Templating\TemplateNameResolverInterface;
  *
  * This decorator keeps one copy of the resolver of Ibexa for each design (cloned from the one it decorates, which it never uses:
  * the copy is pristine) and asks the copy of the design of the moment. Nothing else changes: it is the logic of Ibexa, with a memory
- * per design.
+ * per design. It must stay the innermost decorator: the copy is shallow, so a decorator placed inside this one would share its memory.
  *
  * @internal
  */
