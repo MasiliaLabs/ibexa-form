@@ -5,24 +5,28 @@ How it looks is the `mail.tokens` of the config of the site (masilia_ibexa_form_
 part for a site, write a file of this name in the folder of a design (templates/themes/<design>/emails/): extend the one of the package
 by its physical name (@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig) and give the block. Both mails follow.
 
-Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail clients read), header (the band), content (intro, answers,
-after), footer (a line with the name of the site, said by the mail in `footer_text`).
+Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail clients read), header (the band: brand, title), content
+(answers), footer (a line with the name of the site, said by the mail in `footer_text`).
 
 - message  what the worker was told (message.submissionId, message.languageCode…)
 - answers  in the order of the questions: fieldId, kind, label, value (a text, a number, a list, yes/no, nothing, or a file: name, size, type, path)
 - subject  the subject of the mail
-- mail     the tokens: name, logo, primary, contrast, accent, text, muted, background, surface, font, radius
+- mail     the tokens: name, logo, hero, primary, contrast, accent, text, muted, background, surface, font, heading_font, radius
 - with_sizes  (set by the mail) the size of the files is shown
 - domain      (set by the mail) the translation domain of yes and no
 - footer_text (set by the mail) the line of the footer, with the name of the site
+- block title (given by the mail) what the band says: the subject, the intro
 
-The tokens that go into the style (colours, font, radius) are checked when the configuration is read: they are not escaped here, on purpose
-(escaped, a quote in a font name would break the style).
+The tokens that go into the style (colours, fonts, radius, the address of the image) are checked when the configuration is read: they are not
+escaped here, on purpose (escaped, a quote in a font name would break the style). Mail clients do not read flex, grid, svg or positions:
+the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient.
 #}
 {%- set language = message.languageCode|default('') -%}
 {%- set direction = language starts with 'ara' ? 'rtl' : 'ltr' -%}
 {%- set start = direction == 'rtl' ? 'right' : 'left' -%}
+{%- set side_end = direction == 'rtl' ? 'left' : 'right' -%}
 {%- set domain = domain|default('masilia_ibexa_form_builder') -%}
+{%- set has_brand = mail.logo != '' or mail.name != '' -%}
 {%- apply inline_css -%}
 <!doctype html>
 <html lang="{{ {eng: 'en', fre: 'fr', ara: 'ar'}[language|slice(0, 3)]|default('en') }}" dir="{{ direction }}">
@@ -36,19 +40,31 @@ The tokens that go into the style (colours, font, radius) are checked when the c
         body { margin: 0; padding: 0; background: {{ mail.background|raw }}; color: {{ mail.text|raw }}; font-family: {{ mail.font|raw }}; line-height: 1.6; }
         .page { margin: 0; padding: 0; background: {{ mail.background|raw }}; color: {{ mail.text|raw }}; font-family: {{ mail.font|raw }}; line-height: 1.6; }
         .container { max-width: 600px; margin: 0 auto; padding: 24px 12px; }
-        .card { background: {{ mail.surface|raw }}; border-radius: {{ mail.radius|raw }}; overflow: hidden; }
-        .header { background: {{ mail.primary|raw }}; color: {{ mail.contrast|raw }}; padding: 20px 32px; }
-        .brand { font-size: 18px; font-weight: 600; }
-        .logo { display: block; height: 36px; width: auto; border: 0; }
-        .accent { height: 3px; line-height: 3px; font-size: 0; background: {{ mail.accent|raw }}; }
-        .content { padding: 32px; }
-        h1 { margin: 0 0 24px 0; font-size: 22px; line-height: 1.3; }
-        .intro { margin: 0 0 24px 0; }
-        .answer { margin: 0 0 12px 0; padding: 12px 16px; background: {{ mail.background|raw }}; border-{{ start }}: 4px solid {{ mail.primary|raw }}; border-radius: 6px; }
-        .label { margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: {{ mail.primary|raw }}; }
-        .value { font-size: 16px; word-wrap: break-word; }
-        .reference { margin: 24px 0 0 0; font-size: 13px; color: {{ mail.muted|raw }}; }
-        .footer { padding: 16px 32px; font-size: 12px; color: {{ mail.muted|raw }}; border-top: 1px solid {{ mail.background|raw }}; }
+        .card { background: {{ mail.surface|raw }}; border-radius: {{ mail.radius|raw }}; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08); }
+        .hero { padding: 32px 40px 48px 40px; background-color: {{ mail.primary|raw }}; color: {{ mail.contrast|raw }};
+            {%- if mail.hero != '' %} background-image: url('{{ mail.hero|raw }}'), radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 56%); background-repeat: no-repeat; background-position: right top, 0 0; background-size: 600px 240px, auto;
+            {%- else %} background-image: radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 56%);
+            {%- endif %} }
+        .brandrow { margin: 0 0 48px 0; }
+        .mark { display: inline-block; width: 36px; height: 36px; border: 2px solid {{ (mail.accent != '' ? mail.accent : mail.contrast)|raw }}; border-radius: 50%; vertical-align: middle; }
+        .dot { display: block; width: 16px; height: 16px; margin: 10px; border-radius: 50%; background: {{ (mail.accent != '' ? mail.accent : mail.contrast)|raw }}; }
+        .brand { display: inline-block; margin-{{ start }}: 16px; vertical-align: middle; font-size: 16px; font-weight: 600; color: {{ mail.contrast|raw }}; }
+        .logo { display: block; height: 40px; width: auto; border: 0; }
+        .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: {{ mail.contrast|raw }}; font-size: 14px; font-weight: 600; }
+        h1 { margin: 16px 0 0 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 36px; line-height: 1.2; font-weight: 600; color: {{ mail.contrast|raw }}; }
+        .lead { margin: 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 32px; line-height: 1.25; font-weight: 600; color: {{ mail.contrast|raw }}; }
+        .content { padding: 24px 40px 16px 40px; }
+        .answer { padding: 24px 0; border-bottom: 1px solid {{ mail.background|raw }}; }
+        .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{ mail.primary|raw }}; }
+        .value { margin-top: 8px; font-size: 18px; word-wrap: break-word; }
+        .muted { color: {{ mail.muted|raw }}; }
+        .chip { display: inline-block; margin: 0 0 8px 0; margin-{{ side_end }}: 8px; padding: 4px 16px; border-radius: 999px; background: {{ mail.background|raw }}; font-size: 16px; }
+        .file { width: 100%; border: 1px solid {{ mail.background|raw }}; border-radius: 16px; border-collapse: separate; background: {{ mail.background|raw }}; }
+        .file-name { padding: 16px; font-size: 16px; font-weight: 500; }
+        .file-size { padding: 16px; font-size: 14px; color: {{ mail.muted|raw }}; text-align: {{ side_end }}; white-space: nowrap; }
+        .tick { margin-{{ side_end }}: 8px; font-weight: 700; color: {{ mail.primary|raw }}; }
+        .footer { padding: 24px 40px 32px 40px; background: {{ mail.background|raw }}; font-size: 14px; color: {{ mail.muted|raw }}; }
+        .rule { width: 48px; height: 2px; line-height: 2px; font-size: 0; margin-bottom: 16px; background: {{ mail.accent|raw }}; }
         .preheader { display: none; max-height: 0; overflow: hidden; opacity: 0; }
         {% endblock -%}
     </style>
@@ -59,20 +75,23 @@ The tokens that go into the style (colours, font, radius) are checked when the c
         <div class="container">
             <div class="card">
                 {% block header %}
-                    {% if mail.logo != '' or mail.name != '' %}
-                        <div class="header">
-                            {% if mail.logo != '' %}
-                                <img class="logo" src="{{ mail.logo }}" alt="{{ mail.name }}" height="36">
-                            {% else %}
-                                <div class="brand">{{ mail.name }}</div>
+                    <div class="hero">
+                        {% block brand %}
+                            {% if has_brand %}
+                                <div class="brandrow">
+                                    {% if mail.logo != '' %}
+                                        <img class="logo" src="{{ mail.logo }}" alt="{{ mail.name }}" height="40">
+                                    {% else %}
+                                        <span class="mark"><span class="dot"></span></span><span class="brand">{{ mail.name }}</span>
+                                    {% endif %}
+                                </div>
                             {% endif %}
-                        </div>
-                        {% if mail.accent != '' %}<div class="accent">&nbsp;</div>{% endif %}
-                    {% endif %}
+                        {% endblock %}
+                        {% block title %}{% endblock %}
+                    </div>
                 {% endblock %}
                 <div class="content">
                     {% block content %}
-                        {% block intro %}{% endblock %}
                         {% block answers %}
                             {% for answer in answers %}
                                 <div class="answer">
@@ -80,15 +99,20 @@ The tokens that go into the style (colours, font, radius) are checked when the c
                                     <div class="value">
                                         {%- set value = answer.value -%}
                                         {%- if value is null -%}
-                                            &mdash;
+                                            <span class="muted">&mdash;</span>
                                         {%- elseif value is same as(true) -%}
-                                            {{ 'mail.yes'|trans({}, domain) }}
+                                            <span class="tick">&#10003;</span>{{ 'mail.yes'|trans({}, domain) }}
                                         {%- elseif value is same as(false) -%}
                                             {{ 'mail.no'|trans({}, domain) }}
                                         {%- elseif value is iterable and value.name is defined -%}
-                                            {{ value.name }}{% if with_sizes|default(false) %} ({{ (value.size / 1024)|round(1) }} KB){% endif %}
+                                            <table class="file" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                                <tr>
+                                                    <td class="file-name">{{ value.name }}</td>
+                                                    {% if with_sizes|default(false) %}<td class="file-size">{{ (value.size / 1024)|round(1) }} KB</td>{% endif %}
+                                                </tr>
+                                            </table>
                                         {%- elseif value is iterable -%}
-                                            {{ value|join(', ') }}
+                                            {% for item in value %}<span class="chip">{{ item }}</span>{% endfor %}
                                         {%- else -%}
                                             {{ value|nl2br }}
                                         {%- endif -%}
@@ -96,11 +120,15 @@ The tokens that go into the style (colours, font, radius) are checked when the c
                                 </div>
                             {% endfor %}
                         {% endblock %}
-                        {% block after %}{% endblock %}
                     {% endblock %}
                 </div>
                 {% block footer %}
-                    {% if mail.name != '' %}<div class="footer">{{ footer_text|default(mail.name) }}</div>{% endif %}
+                    {% if mail.name != '' %}
+                        <div class="footer">
+                            {% if mail.accent != '' %}<div class="rule">&nbsp;</div>{% endif %}
+                            {{ footer_text|default(mail.name) }}
+                        </div>
+                    {% endif %}
                 {% endblock %}
             </div>
         </div>

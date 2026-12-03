@@ -93,6 +93,7 @@ final readonly class FormBuilderSettings
     public const array MAIL_TOKENS = [
         'name' => '',
         'logo' => '',
+        'hero' => '',
         'primary' => '#1f4e79',
         'contrast' => '#ffffff',
         'accent' => '',
@@ -101,13 +102,14 @@ final readonly class FormBuilderSettings
         'background' => '#f3f4f6',
         'surface' => '#ffffff',
         'font' => "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-        'radius' => '8px',
+        'heading_font' => "Georgia, 'Times New Roman', serif",
+        'radius' => '16px',
     ];
 
     /**
      * How the mails of the site look, key by key (a site says the keys it changes, the rest is the default).
      *
-     * @return array{name: string, logo: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, radius: string}
+     * @return array{name: string, logo: string, hero: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, heading_font: string, radius: string}
      */
     public function mailTokens(): array
     {
@@ -118,7 +120,7 @@ final readonly class FormBuilderSettings
             $tokens[$key] = is_string($value) && ($value !== '' || $default === '') ? $value : $default;
         }
 
-        /** @var array{name: string, logo: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, radius: string} $tokens */
+        /** @var array{name: string, logo: string, hero: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, heading_font: string, radius: string} $tokens */
         return $tokens;
     }
 

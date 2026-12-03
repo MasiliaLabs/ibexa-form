@@ -1,9 +1,9 @@
 {#
-The recap to the visitor who asked for one: an intro and the answers (no title, no size of the files, no reference). Its texts are the
-ones of the front, in the language of the form.
+The recap to the visitor who asked for one: an intro as the title of the band and the answers (no size of the files, no reference). Its
+texts are the ones of the front, in the language of the form.
 #}
 {% extends '@ibexadesign/emails/masilia_form_layout.html.twig' %}
 {% set domain = 'masilia_ibexa_form_builder_front' %}
 {% set footer_text = 'mail.copy.footer'|trans({'%site%': mail.name}, domain) %}
 
-{% block intro %}<p class="intro">{{ 'mail.copy.intro'|trans({}, domain) }}</p>{% endblock %}
+{% block title %}<p class="lead">{{ 'mail.copy.intro'|trans({}, domain) }}</p>{% endblock %}

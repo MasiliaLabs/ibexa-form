@@ -85,7 +85,7 @@ A design that wants to style everything itself overrides `masilia_form/form.html
 
 ## Mails
 
-A submission sends two mails, by the worker of the queue: one to the people the form names (`emails/masilia_form_submission.html.twig`: the subject as a title, the answers with the size of the files, the reference) and, when the form says so, a recap to the visitor (`emails/masilia_form_recap.html.twig`: an intro and the answers, no title, no size, no reference). Both extend one layout, `emails/masilia_form_layout.html.twig` (in `Resources/views/themes/standard/`), which has the blocks `style` (the CSS, in classes, put inline by `inline_css`: what mail clients read), `header` (the band with the name or the logo), `content` (`intro`, `answers`, `after`) and `footer`. The font, the colour and the background are on a `div` of the mail as well as on `body`, and the direction is on it too: Gmail drops `html` and `body`.
+A submission sends two mails, by the worker of the queue: one to the people the form names (`emails/masilia_form_submission.html.twig`: the subject as the title of the band with the reference, the answers with the size of the files) and, when the form says so, a recap to the visitor (`emails/masilia_form_recap.html.twig`: an intro as the title of the band and the answers, no size, no reference). Both extend one layout, `emails/masilia_form_layout.html.twig` (in `Resources/views/themes/standard/`), which has the blocks `style` (the CSS, in classes, put inline by `inline_css`: what mail clients read), `header` (the band, with the blocks `brand`, the logo or the ring and the name, and `title`, which each mail fills), `content` (the block `answers`: a text, a chip for each value of a list, a box for a file, a tick for yes) and `footer`. Mail clients read no flex, grid or svg: the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient. The font, the colour and the background are on a `div` of the mail as well as on `body`, and the direction is on it too: Gmail drops `html` and `body`.
 
 ### Changing how they look
 
@@ -99,20 +99,26 @@ From the common to the rare:
            mattcch_group:
                mail:
                    tokens:
-                       name: MATTCCh              # the band at the top (nothing without a name or a logo)
-                       logo: 'https://example.org/logo.png'   # replaces the name
-                       primary: '#065f46'         # the band, the marks of the answers
+                       name: MATTCCh              # beside the ring of the logo, and in the footer
+                       logo: 'https://example.org/logo.png'   # replaces the ring and the name
+                       hero: 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png'   # the image behind the title
+                       primary: '#065f46'         # the band, the labels
                        contrast: '#ffffff'        # the text on the primary colour
-                       accent: '#d4a843'          # a thin rule under the band (none by default)
+                       accent: '#d4a843'          # the ring of the logo and the rule of the footer (white ring and no rule by default)
                        text: '#1c2430'
                        muted: '#5b6575'           # the reference
                        background: '#f3f4f6'      # behind the mail, and the answers
                        surface: '#ffffff'         # the mail itself
                        font: "'Source Sans 3', Arial, sans-serif"
-                       radius: 8px
+                       heading_font: "'Playfair Display', Georgia, serif"   # the title (Georgia by default)
+                       radius: 16px
    ```
 
-   The values go into a style, so they are checked when the configuration is read: a colour is `#rgb` or `#rrggbb`, the font names fonts, the radius is in `px`, `rem` or `em`, the logo is an `http(s)` address.
+   The values go into a style, so they are checked when the configuration is read: a colour is `#rgb` or `#rrggbb`, the font names fonts, the radius is in `px`, `rem` or `em`, the logo and the hero are `http(s)` addresses.
+
+   **The image behind the title.** The package serves rings (white, transparent: they sit on any primary colour) at `/bundles/masiliaibexaformbuilder/mail/hero-rings.png` after `assets:install`. A mail is read away from the site, so the address must be **absolute, on the host of the site** (`hero:` above; one per site, the rings and any image of yours). Without `hero` the band is its colour with a soft glow. A mail client that does not read the image keeps the colour.
+
+   **The fonts.** A mail client shows a font only when it has it: `heading_font` and `font` should always end with a font that every system has (Georgia, Arial). The package adds no font link.
 2. **A block of the layout, by the design engine.** Write `emails/masilia_form_layout.html.twig` in the folder of a design (`templates/themes/<design>/emails/`), extend the one of the package **by its physical name** and give the block. Both mails follow:
 
    ```twig
@@ -122,7 +128,7 @@ From the common to the rare:
    ```
 
    (The physical name is for extending: a file of a design that extends `@ibexadesign/…` under its own name would extend itself.)
-3. **A whole mail.** Write `emails/masilia_form_submission.html.twig` or `emails/masilia_form_recap.html.twig` in the folder of a design: it replaces the one of the package for the sites of that design. It gets `message`, `answers` (label, kind, value), `subject` and `mail` (the tokens above). To change one part only, extend the package's by its physical name and give the block (`intro`, `answers`, `after`).
+3. **A whole mail.** Write `emails/masilia_form_submission.html.twig` or `emails/masilia_form_recap.html.twig` in the folder of a design: it replaces the one of the package for the sites of that design. It gets `message`, `answers` (label, kind, value), `subject` and `mail` (the tokens above). To change one part only, extend the package's by its physical name and give a block (`title`, `answers`).
 
    The mails say three things to the layout with `{% set %}`: `domain` (the translation domain of yes and no: `masilia_ibexa_form_builder` for the team, `masilia_ibexa_form_builder_front` for the visitor; the layout falls back to the first), `with_sizes` (show the size of the files) and `footer_text` (the line of the footer, shown when the site has a name). A mail of yours that extends the layout should set them; a design that extends a mail of the package should give **blocks**, not these variables, because the `set` of the parent runs after yours.
 

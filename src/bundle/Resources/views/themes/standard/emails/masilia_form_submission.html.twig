@@ -1,16 +1,13 @@
 {#
-The mail to the people the form names: the subject as a title, the answers (with the size of the files), the reference of the submission.
-A design that wants another one writes a file of this name in its folder; one that only restyles gives blocks to the layout.
+The mail to the people the form names: the subject as a title in the band, the answers (with the size of the files), the reference of the
+submission. A design that wants another one writes a file of this name in its folder; one that only restyles gives blocks to the layout.
 #}
 {% extends '@ibexadesign/emails/masilia_form_layout.html.twig' %}
 {% set domain = 'masilia_ibexa_form_builder' %}
 {% set with_sizes = true %}
 {% set footer_text = 'mail.footer'|trans({'%site%': mail.name}, domain) %}
 
-{% block intro %}<h1>{{ subject }}</h1>{% endblock %}
-
-{% block after %}
-    {% if message.submissionId is not null %}
-        <p class="reference">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</p>
-    {% endif %}
+{% block title %}
+    {% if message.submissionId is not null %}<span class="pill">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</span>{% endif %}
+    <h1>{{ subject }}</h1>
 {% endblock %}

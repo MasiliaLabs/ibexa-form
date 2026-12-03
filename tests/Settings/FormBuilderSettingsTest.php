@@ -86,15 +86,20 @@ final class FormBuilderSettingsTest extends TestCase
     {
         self::assertSame(FormBuilderSettings::MAIL_TOKENS, ArrayConfigResolver::settings()->mailTokens());
         self::assertSame('', ArrayConfigResolver::settings()->mailTokens()['name']);
+        self::assertSame('', ArrayConfigResolver::settings()->mailTokens()['hero'], 'no image unless a site gives one');
+        self::assertSame('16px', ArrayConfigResolver::settings()->mailTokens()['radius']);
+        self::assertStringStartsWith('Georgia', ArrayConfigResolver::settings()->mailTokens()['heading_font']);
     }
 
     public function testASiteSaysTheKeysItChangesAndTheRestKeepsItsDefault(): void
     {
-        $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => '#065f46', 'mail.tokens.name' => 'MATTCCh', 'mail.tokens.accent' => '#d4a843'])->mailTokens();
+        $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => '#065f46', 'mail.tokens.name' => 'MATTCCh', 'mail.tokens.accent' => '#d4a843', 'mail.tokens.hero' => 'https://example.org/a.png', 'mail.tokens.heading_font' => 'Playfair Display, serif'])->mailTokens();
 
         self::assertSame('#065f46', $tokens['primary']);
         self::assertSame('MATTCCh', $tokens['name']);
         self::assertSame('#d4a843', $tokens['accent']);
+        self::assertSame('https://example.org/a.png', $tokens['hero']);
+        self::assertSame('Playfair Display, serif', $tokens['heading_font']);
         self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $tokens['text'], 'what is not said is the default');
         self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $tokens['font']);
     }

@@ -186,11 +186,13 @@ final class MailTemplatesTest extends TestCase
         self::assertStringNotContainsString('<script>', $html);
         $text = $this->text($html);
         self::assertStringContainsString('New message', $text);
-        self::assertStringContainsString('Agreed Yes', $text);
+        self::assertMatchesRegularExpression('/Agreed ✓\s?Yes/', $text, 'a tick and yes');
         self::assertStringContainsString('News No', $text);
-        self::assertStringContainsString('Topics climate, energy', $text);
+        self::assertStringContainsString('Topics climateenergy', $text, 'a list is a chip for each value');
+        self::assertSame(2, substr_count($html, 'class="chip"'));
         self::assertStringContainsString('Phone —', $text);
-        self::assertStringContainsString('CV cv <1>.pdf (2 KB)', $text, 'the name of a file and its size');
+        self::assertStringContainsString('CV cv <1>.pdf 2 KB', $text, 'the name of a file and its size, in a box');
+        self::assertStringContainsString('<table class="file"', $html);
         self::assertStringContainsString('Submission 42', $text, 'the reference of the submission');
         self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text, 'no translation key is left as it is');
     }
@@ -223,8 +225,9 @@ final class MailTemplatesTest extends TestCase
         self::assertStringContainsString('Ada', $text);
         self::assertStringContainsString('CV cv <1>.pdf', $text);
         self::assertStringNotContainsString('KB', $text, 'the visitor is not told the size of their own file');
+        self::assertStringNotContainsString('<td class="file-size"', $html);
         self::assertStringNotContainsString('Submission 42', $text);
-        self::assertStringContainsString('Agreed Yes', $text, 'yes and no are said in the texts of the front');
+        self::assertMatchesRegularExpression('/Agreed ✓\s?Yes/', $text, 'yes and no are said in the texts of the front');
         self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text);
     }
 
@@ -243,7 +246,8 @@ final class MailTemplatesTest extends TestCase
         foreach ([self::TEAM, self::RECAP] as $template) {
             $html = $this->render($this->twig(), $template);
 
-            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-left: 4px solid #1f4e79/', $html, $template);
+            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-bottom: 1px solid #f3f4f6/', $html, $template);
+            self::assertMatchesRegularExpression('/<div class="hero" style="[^"]*background-color: #1f4e79/', $html, 'the colour of the band is there before any image');
             self::assertStringStartsWith('<!doctype html>', strtolower(ltrim($html)));
             self::assertStringContainsString('<html lang="en" dir="ltr">', $html);
         }
@@ -267,8 +271,7 @@ final class MailTemplatesTest extends TestCase
             $page = $this->tag($html, 'page');
             self::assertStringContainsString('dir="rtl"', $page, 'Gmail drops the html element');
             self::assertStringContainsString('lang="ar"', $page);
-            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-right: 4px solid #1f4e79/', $html, 'the mark is on the side where the text starts');
-            self::assertStringNotContainsString('border-left: 4px', $html);
+            self::assertMatchesRegularExpression('/<span class="brand" style="[^"]*margin-right: 16px/', $this->render($this->twig(), $template, extra: ['message' => $this->message(language: 'ara-MA')] + $this->tokens(['name' => 'IMAL'])), 'the space of the name is on the side where the text starts');
         }
     }
 
@@ -278,23 +281,24 @@ final class MailTemplatesTest extends TestCase
     {
         $html = $this->render($this->twig());
 
-        self::assertStringNotContainsString('class="header"', $html);
+        self::assertStringNotContainsString('class="brandrow"', $html);
         self::assertStringNotContainsString('<img', $html);
-        self::assertStringNotContainsString('class="accent"', $html);
+        self::assertStringNotContainsString('class="rule"', $html);
+        self::assertStringContainsString('<h1', $html, 'the band still has the title');
     }
 
     public function testTheTokensChangeTheColoursTheFontAndTheRadius(): void
     {
         $html = $this->render($this->twig(), extra: $this->tokens([
             'primary' => '#065f46', 'contrast' => '#fefefe', 'text' => '#111111', 'muted' => '#222222', 'background' => '#f6f7f9', 'surface' => '#fafafa',
-            'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '16px',
+            'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '24px',
         ]));
 
-        self::assertStringContainsString('border-left: 4px solid #065f46', $html);
+        self::assertStringContainsString('background-color: #065f46', $html, 'the band');
         self::assertStringContainsString('color: #065f46', $html, 'the labels');
         self::assertStringContainsString('#fefefe', $html);
         self::assertStringContainsString("font-family: 'Source Sans 3', Arial, sans-serif", $html, 'a quote in a font is not escaped');
-        self::assertStringContainsString('border-radius: 16px', $html);
+        self::assertStringContainsString('border-radius: 24px', $html);
         self::assertStringContainsString('color: #222222', $html, 'the reference');
         self::assertStringNotContainsString('#1f4e79', $html, 'the default colour is replaced');
     }
@@ -303,7 +307,7 @@ final class MailTemplatesTest extends TestCase
     {
         $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh <b>']));
 
-        self::assertStringContainsString('class="header"', $html);
+        self::assertStringContainsString('class="brandrow"', $html);
         self::assertStringContainsString('MATTCCh &lt;b&gt;', $html);
         self::assertStringNotContainsString('MATTCCh <b>', $html);
     }
@@ -313,17 +317,48 @@ final class MailTemplatesTest extends TestCase
         $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png']));
 
         self::assertStringContainsString('<img class="logo" src="https://example.org/logo.png" alt="MATTCCh"', $html);
-        self::assertStringNotContainsString('class="brand"', $html);
+        self::assertStringNotContainsString('class="mark"', $html);
     }
 
-    public function testAnAccentDrawsARuleUnderTheBandAndNothingWithoutIt(): void
+    public function testTheAccentIsTheRingOfTheLogoAndTheRuleOfTheFooter(): void
     {
         $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL', 'accent' => '#D5C28D']));
         $without = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL']));
 
-        self::assertStringContainsString('class="accent"', $with);
-        self::assertStringContainsString('background: #D5C28D', $with);
-        self::assertStringNotContainsString('class="accent"', $without);
+        self::assertMatchesRegularExpression('/<span class="mark" style="[^"]*border: 2px solid #D5C28D/', $with);
+        self::assertStringContainsString('class="rule"', $with);
+        self::assertMatchesRegularExpression('/<span class="mark" style="[^"]*border: 2px solid #ffffff/', $without, 'without an accent the ring is the colour of the text of the band');
+        self::assertStringNotContainsString('class="rule"', $without);
+    }
+
+    public function testTheHeroImageIsBehindTheTitleAndTheColourStaysBehindTheImage(): void
+    {
+        $url = 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png';
+        $with = $this->render($this->twig(), extra: $this->tokens(['hero' => $url]));
+        $without = $this->render($this->twig());
+
+        self::assertMatchesRegularExpression('/<div class="hero" style="[^"]*background-color: #1f4e79;[^"]*background-image: url\(\'https:\/\/example\.org\/bundles[^"]*hero-rings\.png\'\), radial-gradient/', $with, 'the colour first: a client that reads no image keeps it');
+        self::assertStringNotContainsString('url(', $without);
+        self::assertStringContainsString('radial-gradient', $without, 'the glow is there without an image');
+    }
+
+    public function testTheTitleIsInTheFontOfTheHeadings(): void
+    {
+        $tokens = $this->tokens(['heading_font' => "'Playfair Display', Georgia, serif"]);
+
+        self::assertMatchesRegularExpression('/<h1 style="[^"]*font-family: \'Playfair Display\', Georgia, serif/', $this->render($this->twig(), extra: $tokens));
+        self::assertMatchesRegularExpression('/<p class="lead" style="[^"]*font-family: \'Playfair Display\', Georgia, serif/', $this->render($this->twig(), self::RECAP, extra: $tokens));
+        self::assertMatchesRegularExpression('/<h1 style="[^"]*font-family: Georgia, /', $this->render($this->twig()), 'Georgia by default');
+    }
+
+    public function testTheReferenceAndTheTitleAreInTheBandAboveTheAnswers(): void
+    {
+        $html = $this->render($this->twig());
+
+        self::assertLessThan(strpos($html, 'class="content"'), strpos($html, 'Submission 42'), 'in the band');
+        self::assertLessThan(strpos($html, 'class="content"'), strpos($html, '<h1'));
+        self::assertStringContainsString('class="pill"', $html);
+        self::assertStringNotContainsString('class="pill"', $this->render($this->twig(), extra: ['message' => $this->message(submission: null)]));
     }
 
     // ---- what a design does
@@ -360,7 +395,7 @@ final class MailTemplatesTest extends TestCase
         $html = $this->render($this->twig(['mattcch']), self::TEAM, 'mattcch');
 
         self::assertMatchesRegularExpression('/<h1 style="[^"]*text-transform: uppercase/', $html);
-        self::assertStringContainsString('border-left: 4px solid #1f4e79', $html, 'the style of the package is still there');
+        self::assertStringContainsString('border-bottom: 1px solid #f3f4f6', $html, 'the style of the package is still there');
     }
 
     public function testADesignThatWritesAMailOfTheSameNameReplacesItAndTheOtherStaysThePackages(): void

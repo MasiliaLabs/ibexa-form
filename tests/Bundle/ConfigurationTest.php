@@ -61,11 +61,13 @@ final class ConfigurationTest extends TestCase
     public function testASiteSaysHowItsMailsLook(): void
     {
         $config = $this->process(['system' => ['mattcch_group' => ['mail' => ['tokens' => [
-            'name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png', 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
+            'name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png', 'heading_font' => "'Playfair Display', Georgia, serif", 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
         ]]]]]);
 
         self::assertSame('#065f46', $config['system']['mattcch_group']['mail']['tokens']['primary']);
         self::assertSame("'Source Sans 3', Arial, sans-serif", $config['system']['mattcch_group']['mail']['tokens']['font']);
+        self::assertSame("'Playfair Display', Georgia, serif", $config['system']['mattcch_group']['mail']['tokens']['heading_font']);
+        self::assertStringEndsWith('hero-rings.png', $config['system']['mattcch_group']['mail']['tokens']['hero']);
     }
 
     public function testAnAccentMayBeSaidEmptyToHaveNone(): void
@@ -89,6 +91,11 @@ final class ConfigurationTest extends TestCase
             'a logo that is not an address' => ['logo', 'logo.png'],
             'a logo with a script' => ['logo', 'javascript:alert(1)'],
             'a logo with a quote' => ['logo', 'https://example.org/"onerror="x'],
+            'a hero that is not an address' => ['hero', 'rings.png'],
+            'a hero with a bracket that would close the url()' => ['hero', 'https://example.org/a.png);background:red'],
+            'a hero with a quote' => ['hero', "https://example.org/a'.png"],
+            'a hero with a new line at the end' => ['hero', "https://example.org/a.png\n"],
+            'a heading font with a style in it' => ['heading_font', 'Georgia; background:red'],
             'a name that is too long' => ['name', str_repeat('a', 101)],
             'a colour with a new line at the end' => ['primary', "#fff\n"],
             'a logo with a new line at the end' => ['logo', "https://example.org/a.png\n"],
