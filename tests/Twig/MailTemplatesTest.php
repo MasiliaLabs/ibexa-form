@@ -191,8 +191,9 @@ final class MailTemplatesTest extends TestCase
         self::assertStringContainsString('Topics climateenergy', $text, 'a list is a chip for each value');
         self::assertSame(2, substr_count($html, 'class="chip"'));
         self::assertStringContainsString('Phone —', $text);
-        self::assertStringContainsString('CV cv <1>.pdf 2 KB', $text, 'the name of a file and its size, in a box');
-        self::assertStringContainsString('<table class="file"', $html);
+        self::assertStringContainsString('CV cv <1>.pdf 2 KB', $text, 'the name of a file and its size, beside its label');
+        self::assertStringNotContainsString('class="file"', $html, 'no box in a table');
+        self::assertMatchesRegularExpression('#cv &lt;1&gt;\.pdf <span class="muted"[^>]*>2 KB</span>#', $html, 'the size is in grey');
         self::assertStringContainsString('Submission 42', $text, 'the reference of the submission');
         self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text, 'no translation key is left as it is');
     }
@@ -246,7 +247,7 @@ final class MailTemplatesTest extends TestCase
         foreach ([self::TEAM, self::RECAP] as $template) {
             $html = $this->render($this->twig(), $template);
 
-            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-bottom: 1px solid #f3f4f6/', $html, $template);
+            self::assertMatchesRegularExpression('/<td class="label row-label" style="[^"]*border-bottom: 1px solid #f3f4f6/', $html, $template);
             self::assertMatchesRegularExpression('/<div class="hero" style="[^"]*background-color: #1f4e79/', $html, 'the colour of the band is there before any image');
             self::assertStringStartsWith('<!doctype html>', strtolower(ltrim($html)));
             self::assertStringContainsString('<html lang="en" dir="ltr">', $html);
@@ -363,6 +364,87 @@ final class MailTemplatesTest extends TestCase
         }
         self::assertMatchesRegularExpression('#<h1[^>]*>OWN TITLE</h1>#', $this->render($twig, self::TEAM, 'fossil'));
         self::assertStringNotContainsString('OWN TITLE', $this->render($twig, self::RECAP, 'fossil'), 'the recap of the package keeps its own title');
+    }
+
+    // ---- the answers, compact
+
+    /**
+     * @param list<array{fieldId: string, kind: string, label: string, value: mixed}> $answers
+     *
+     * @return list<string> the rows of the table of the answers, as HTML
+     */
+    private function rows(array $answers, string $template = self::TEAM): array
+    {
+        $html = $this->render($this->twig(), $template, extra: ['message' => $this->message($answers)]);
+        self::assertSame(1, preg_match('#<table class="answers".*?</table>#s', $html, $table));
+        preg_match_all('#<tr>.*?</tr>#s', $table[0], $rows);
+
+        return $rows[0];
+    }
+
+    public function testAShortAnswerIsOneRowWithItsLabelAndItsValueSideBySide(): void
+    {
+        $rows = $this->rows([['fieldId' => 'f_name', 'kind' => 'text', 'label' => 'Name', 'value' => 'Ada']]);
+
+        self::assertCount(1, $rows);
+        self::assertMatchesRegularExpression('#<td class="label row-label[^"]*"[^>]*>Name</td>\s*<td class="value row-value[^"]*"[^>]*>Ada</td>#', $rows[0]);
+    }
+
+    public function testALongAnswerKeepsTheWholeWidthUnderItsLabel(): void
+    {
+        $long = [
+            'a textarea, even a short one' => ['textarea', 'Hi'],
+            'a text with a new line' => ['text', "one\ntwo"],
+            'a text of more than 60 characters' => ['text', str_repeat('word ', 13)],
+        ];
+        foreach ($long as $why => [$kind, $value]) {
+            $rows = $this->rows([['fieldId' => 'f', 'kind' => $kind, 'label' => 'Message', 'value' => $value]]);
+
+            self::assertCount(2, $rows, $why);
+            self::assertMatchesRegularExpression('#<td class="label row-wide-label"[^>]*colspan="2"[^>]*>Message</td>#', $rows[0], $why);
+            self::assertMatchesRegularExpression('#<td class="value row-wide-value[^"]*"[^>]*colspan="2"[^>]*>#', $rows[1], $why);
+        }
+        self::assertCount(1, $this->rows([['fieldId' => 'f', 'kind' => 'text', 'label' => 'Topic', 'value' => str_repeat('a', 60)]]), 'sixty characters is still a short answer');
+    }
+
+    public function testOnlyTheLastRowHasNoRule(): void
+    {
+        $rows = $this->rows([
+            ['fieldId' => 'a', 'kind' => 'text', 'label' => 'A', 'value' => '1'],
+            ['fieldId' => 'b', 'kind' => 'text', 'label' => 'B', 'value' => '2'],
+            ['fieldId' => 'c', 'kind' => 'textarea', 'label' => 'C', 'value' => '3'],
+        ]);
+
+        self::assertCount(4, $rows);
+        self::assertStringNotContainsString(' last"', $rows[0].$rows[1].$rows[2]);
+        self::assertStringContainsString('row-wide-value last"', $rows[3]);
+        self::assertStringContainsString('border-bottom: 0', $rows[3]);
+    }
+
+    public function testTheAnswersAreOneTableForPresentationAndItIsTheOnlyOne(): void
+    {
+        $html = $this->render($this->twig());
+
+        self::assertSame(1, substr_count($html, '<table'));
+        self::assertMatchesRegularExpression('#<table class="answers"[^>]*role="presentation"#', $html);
+    }
+
+    public function testTheLayoutIsRestyledForSmallScreensAndStacksTheColumns(): void
+    {
+        $html = $this->render($this->twig());
+
+        self::assertStringContainsString('@media only screen and (max-width: 480px)', $html);
+        self::assertMatchesRegularExpression('/\.row-label, \.row-value \{ display: block !important; width: auto !important;/', $html);
+        self::assertStringContainsString('h1 { font-size: 24px !important; }', $html);
+    }
+
+    public function testInArabicTheLabelHasItsSpaceOnTheSideWhereTheValueIs(): void
+    {
+        $html = $this->render($this->twig(), extra: ['message' => $this->message(language: 'ara-MA')]);
+        $ltr = $this->render($this->twig());
+
+        self::assertMatchesRegularExpression('/<td class="label row-label[^"]*" style="[^"]*padding-left: 16px/', $html);
+        self::assertMatchesRegularExpression('/<td class="label row-label[^"]*" style="[^"]*padding-right: 16px/', $ltr);
     }
 
     public function testTheTitleIsInTheFontOfTheHeadings(): void

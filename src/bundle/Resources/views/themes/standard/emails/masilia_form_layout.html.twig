@@ -19,7 +19,7 @@ Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail 
 
 The tokens that go into the style (colours, fonts, radius, the address of the image) are checked when the configuration is read: they are not
 escaped here, on purpose (escaped, a quote in a font name would break the style). Mail clients do not read flex, grid, svg or positions:
-the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient (the image of the band carries its own glow: a client that cannot read a gradient next to an image would lose both).
+the layout is blocks, inline-blocks and one table (the answers), and each background has a plain colour before the image or the gradient (the image of the band carries its own glow: a client that cannot read a gradient next to an image would lose both).
 #}
 {%- set language = message.languageCode|default('') -%}
 {%- set direction = language starts with 'ara' ? 'rtl' : 'ltr' -%}
@@ -41,31 +41,42 @@ the layout is blocks, inline-blocks and one table, and each background has a pla
         .page { margin: 0; padding: 0; background: {{ mail.background|raw }}; color: {{ mail.text|raw }}; font-family: {{ mail.font|raw }}; line-height: 1.6; }
         .container { max-width: 600px; margin: 0 auto; padding: 24px 12px; }
         .card { background: {{ mail.surface|raw }}; border-radius: {{ mail.radius|raw }}; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08); }
-        .hero { padding: 32px 40px 48px 40px; background-color: {{ mail.primary|raw }}; color: {{ mail.contrast|raw }};
+        .hero { padding: 24px 32px 32px 32px; background-color: {{ mail.primary|raw }}; color: {{ mail.contrast|raw }};
             {%- if mail.hero != '' %} background-image: url('{{ mail.hero|raw }}'); background-repeat: no-repeat; background-position: right top; background-size: 600px 240px;
             {%- else %} background-image: radial-gradient(circle at 92% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 56%);
             {%- endif %} }
-        .brandrow { margin: 0 0 48px 0; }
+        .brandrow { margin: 0 0 16px 0; }
         .mark { display: inline-block; width: 36px; height: 36px; border: 2px solid {{ (mail.accent != '' ? mail.accent : mail.contrast)|raw }}; border-radius: 50%; vertical-align: middle; }
         .dot { display: block; width: 16px; height: 16px; margin: 10px; border-radius: 50%; background: {{ (mail.accent != '' ? mail.accent : mail.contrast)|raw }}; }
         .brand { display: inline-block; margin-{{ start }}: 16px; vertical-align: middle; font-size: 16px; font-weight: 600; color: {{ mail.contrast|raw }}; }
         .logo { display: block; height: 40px; width: auto; border: 0; }
         .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: {{ mail.contrast|raw }}; font-size: 14px; font-weight: 600; }
-        h1 { margin: 16px 0 0 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 36px; line-height: 1.2; font-weight: 600; color: {{ mail.contrast|raw }}; }
-        .lead { margin: 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 32px; line-height: 1.25; font-weight: 600; color: {{ mail.contrast|raw }}; }
-        .content { padding: 24px 40px 16px 40px; }
-        .answer { padding: 24px 0; border-bottom: 1px solid {{ mail.background|raw }}; }
-        .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{ mail.primary|raw }}; }
-        .value { margin-top: 8px; font-size: 18px; word-wrap: break-word; }
+        h1 { margin: 16px 0 0 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 28px; line-height: 1.25; font-weight: 600; color: {{ mail.contrast|raw }}; }
+        .lead { margin: 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 24px; line-height: 1.3; font-weight: 600; color: {{ mail.contrast|raw }}; }
+        .content { padding: 16px 32px 8px 32px; }
+        .answers { width: 100%; border-collapse: collapse; }
+        .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: {{ mail.primary|raw }}; text-align: {{ start }}; vertical-align: top; border-bottom: 1px solid {{ mail.background|raw }}; }
+        .row-label { width: 30%; padding: 10px 0 8px 0; padding-{{ side_end }}: 16px; }
+        .row-value { padding: 8px 0; }
+        .row-wide-label { padding: 10px 0 0 0; border-bottom: 0; }
+        .row-wide-value { padding: 0 0 8px 0; }
+        .value { font-size: 16px; text-align: {{ start }}; vertical-align: top; word-wrap: break-word; border-bottom: 1px solid {{ mail.background|raw }}; }
+        .last { border-bottom: 0; }
         .muted { color: {{ mail.muted|raw }}; }
-        .chip { display: inline-block; margin: 0 0 8px 0; margin-{{ side_end }}: 8px; padding: 4px 16px; border-radius: 999px; background: {{ mail.background|raw }}; font-size: 16px; }
-        .file { width: 100%; border: 1px solid {{ mail.background|raw }}; border-radius: 16px; border-collapse: separate; background: {{ mail.surface|raw }}; }
-        .file-name { padding: 16px; font-size: 16px; font-weight: 500; }
-        .file-size { padding: 16px; font-size: 14px; color: {{ mail.muted|raw }}; text-align: {{ side_end }}; white-space: nowrap; }
+        .chip { display: inline-block; margin: 0 0 4px 0; margin-{{ side_end }}: 8px; padding: 2px 12px; border-radius: 999px; background: {{ mail.background|raw }}; font-size: 16px; }
         .tick { margin-{{ side_end }}: 8px; font-weight: 700; color: {{ mail.primary|raw }}; }
-        .footer { padding: 24px 40px 32px 40px; background: {{ mail.background|raw }}; font-size: 14px; color: {{ mail.muted|raw }}; }
-        .rule { width: 48px; height: 2px; line-height: 2px; font-size: 0; margin-bottom: 16px; background: {{ mail.accent|raw }}; }
+        .footer { padding: 16px 32px 24px 32px; background: {{ mail.background|raw }}; font-size: 14px; color: {{ mail.muted|raw }}; }
+        .rule { width: 48px; height: 2px; line-height: 2px; font-size: 0; margin-bottom: 8px; background: {{ mail.accent|raw }}; }
         .preheader { display: none; max-height: 0; overflow: hidden; opacity: 0; }
+        @media only screen and (max-width: 480px) {
+            .hero { padding: 24px 24px 24px 24px !important; }
+            h1 { font-size: 24px !important; }
+            .lead { font-size: 20px !important; }
+            .content { padding: 8px 24px 8px 24px !important; }
+            .footer { padding: 16px 24px 24px 24px !important; }
+            .row-label, .row-value { display: block !important; width: auto !important; padding-{{ side_end }}: 0 !important; }
+            .row-label { padding-bottom: 0 !important; border-bottom: 0 !important; }
+        }
         {% endblock -%}
     </style>
 </head>
@@ -93,11 +104,14 @@ the layout is blocks, inline-blocks and one table, and each background has a pla
                 <div class="content">
                     {% block content %}
                         {% block answers %}
-                            {% for answer in answers %}
-                                <div class="answer">
-                                    <div class="label">{{ answer.label }}</div>
-                                    <div class="value">
-                                        {%- set value = answer.value -%}
+                            <table class="answers" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                {% for answer in answers %}
+                                    {%- set value = answer.value -%}
+                                    {%- set text = (value is iterable or value is same as(true) or value is same as(false)) ? '' : ((value ?? '') ~ '') -%}
+                                    {#- a long text keeps the whole width, under its label; the rest is one line: label, value -#}
+                                    {%- set wide = answer.kind == 'textarea' or text|length > 60 or "\n" in text -%}
+                                    {%- set last = loop.last ? ' last' : '' -%}
+                                    {%- set rendered -%}
                                         {%- if value is null -%}
                                             <span class="muted">&mdash;</span>
                                         {%- elseif value is same as(true) -%}
@@ -105,20 +119,24 @@ the layout is blocks, inline-blocks and one table, and each background has a pla
                                         {%- elseif value is same as(false) -%}
                                             {{ 'mail.no'|trans({}, domain) }}
                                         {%- elseif value is iterable and value.name is defined -%}
-                                            <table class="file" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                    <td class="file-name">{{ value.name }}</td>
-                                                    {% if with_sizes|default(false) %}<td class="file-size">{{ (value.size / 1024)|round(1) }} KB</td>{% endif %}
-                                                </tr>
-                                            </table>
+                                            {{ value.name }}{% if with_sizes|default(false) %} <span class="muted">{{ (value.size / 1024)|round(1) }} KB</span>{% endif %}
                                         {%- elseif value is iterable -%}
                                             {% for item in value %}<span class="chip">{{ item }}</span>{% endfor %}
                                         {%- else -%}
                                             {{ value|nl2br }}
                                         {%- endif -%}
-                                    </div>
-                                </div>
-                            {% endfor %}
+                                    {%- endset -%}
+                                    {% if wide %}
+                                        <tr><td class="label row-wide-label" colspan="2">{{ answer.label }}</td></tr>
+                                        <tr><td class="value row-wide-value{{ last }}" colspan="2">{{ rendered }}</td></tr>
+                                    {% else %}
+                                        <tr>
+                                            <td class="label row-label{{ last }}">{{ answer.label }}</td>
+                                            <td class="value row-value{{ last }}">{{ rendered }}</td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </table>
                         {% endblock %}
                     {% endblock %}
                 </div>
