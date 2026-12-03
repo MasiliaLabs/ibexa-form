@@ -42,6 +42,11 @@
         <target>No</target>
         <note>key: mail.no</note>
       </trans-unit>
+      <trans-unit id="mail.copy.footer" resname="mail.copy.footer">
+        <source>You receive this mail because you sent a form on %site%</source>
+        <target>You receive this mail because you sent a form on %site%</target>
+        <note>key: mail.copy.footer</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

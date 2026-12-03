@@ -51,7 +51,8 @@ final class SubmissionNotificationHandlerTest extends TestCase
         @rmdir($this->directory);
     }
 
-    private function handler(string $design = 'standard', ?string $configured = null): SubmissionNotificationHandler
+    /** @param array<string, string> $tokens the `mail.tokens` of the site */
+    private function handler(array $tokens = []): SubmissionNotificationHandler
     {
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->method('send')->willReturnCallback(function (RawMessage $mail): void {
@@ -63,7 +64,8 @@ final class SubmissionNotificationHandlerTest extends TestCase
         });
 
         $twig = new Environment(new ArrayLoader([
-            '@'.$design.'/'.SubmissionNotificationHandler::TEMPLATE => ($design === 'standard' ? '' : 'NAME={{ mail.name }} ').'{{ copy ? "COPY" : "TO STAFF" }} {{ subject }}{% if not copy %}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}{% endif %}',
+            '@ibexadesign/'.SubmissionNotificationHandler::TEMPLATE => 'NAME={{ mail.name }} TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}',
+            '@ibexadesign/'.SubmissionNotificationHandler::RECAP_TEMPLATE => 'NAME={{ mail.name }} RECAP {{ subject }}',
         ]));
 
         $translator = $this->createMock(TranslatorInterface::class);
@@ -97,7 +99,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
             }
         };
 
-        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, new ArrayConfigResolver($configured === '' ? [] : ['design' => $configured ?? $design]), ArrayConfigResolver::settings($design === 'standard' ? [] : ['mail.tokens.name' => 'Site of '.$design]));
+        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, ArrayConfigResolver::settings(array_combine(array_map(static fn (string $key): string => 'mail.tokens.'.$key, array_keys($tokens)), $tokens)));
     }
 
     /** @internal for the logger of the test */
@@ -151,7 +153,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         self::assertSame('forms@example.org', $mail->getFrom()[0]->getAddress());
         self::assertSame('ada@example.org', $mail->getReplyTo()[0]->getAddress());
         self::assertSame('New message', $mail->getSubject());
-        self::assertSame('TO STAFF New message: Name=Ada;', $mail->getHtmlBody());
+        self::assertSame('NAME= TO STAFF New message: Name=Ada;', $mail->getHtmlBody());
         self::assertSame('Name: Ada', $mail->getTextBody());
     }
 
@@ -168,7 +170,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
         self::assertCount(2, $this->mails);
         self::assertSame('ada@example.org', $this->mails[1]->getTo()[0]->getAddress());
-        self::assertSame('COPY New message', $this->mails[1]->getHtmlBody());
+        self::assertSame('NAME= RECAP New message', $this->mails[1]->getHtmlBody());
         self::assertSame([], $this->mails[1]->getAttachments());
     }
 
@@ -309,26 +311,11 @@ final class SubmissionNotificationHandlerTest extends TestCase
         self::assertSame(['42/a.pdf'], $message->files());
     }
 
-    public function testTheMailIsRenderedInTheNamespaceOfTheDesignOfTheSiteaccessWithTheTokensOfTheSite(): void
+    public function testTheMailsAreRenderedThroughTheDesignEngineWithTheTokensOfTheSite(): void
     {
-        // the template exists under @mattcch only: the handler does not use @ibexadesign (which a worker remembers from its first message)
-        ($this->handler('mattcch'))($this->message());
+        ($this->handler(['name' => 'MATTCCh']))($this->message(copy: true));
 
-        self::assertStringStartsWith('NAME=Site of mattcch TO STAFF', (string) $this->mails[0]->getHtmlBody());
-    }
-
-    public function testTheCopyIsTheSameTemplateAskedForACopy(): void
-    {
-        ($this->handler('mattcch'))($this->message(copy: true));
-
-        self::assertStringStartsWith('NAME=Site of mattcch COPY', (string) $this->mails[1]->getHtmlBody());
-    }
-
-    public function testASiteaccessWithoutADesignHasTheDesignStandard(): void
-    {
-        // the templates exist under @standard only: nothing configured is not a namespace that does not exist
-        ($this->handler('standard', ''))($this->message());
-
-        self::assertStringStartsWith('TO STAFF', (string) $this->mails[0]->getHtmlBody());
+        self::assertStringStartsWith('NAME=MATTCCh TO STAFF', (string) $this->mails[0]->getHtmlBody());
+        self::assertStringStartsWith('NAME=MATTCCh RECAP', (string) $this->mails[1]->getHtmlBody());
     }
 }

@@ -892,6 +892,11 @@
         <target>Drag a kind of question into the form, or click it to add it at the end.</target>
         <note>key: builder.palette.hint_simple</note>
       </trans-unit>
+      <trans-unit id="mail.footer" resname="mail.footer">
+        <source>Sent from a form of %site%</source>
+        <target>Sent from a form of %site%</target>
+        <note>key: mail.footer</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

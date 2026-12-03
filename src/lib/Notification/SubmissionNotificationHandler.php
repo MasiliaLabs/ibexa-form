@@ -6,7 +6,6 @@ namespace Masilia\IbexaFormBuilder\Notification;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
-use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use League\Flysystem\FilesystemOperator;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
 use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
@@ -31,11 +30,12 @@ use Twig\Environment;
 final readonly class SubmissionNotificationHandler
 {
     /**
-     * The mails, by the name they have in the folder of a design. They are rendered in the namespace of the design of the siteaccess that
-     * the form was sent on (`@mattcch/emails/…`), not in `@ibexadesign`: the design engine remembers what `@ibexadesign/x` stands for
-     * for as long as a process lives, and a worker handles the messages of every site. The template does not need to know the design.
+     * The mails, by the name they have in the folder of a design: found through the design engine (`@ibexadesign`), as the design of
+     * the siteaccess that the form was sent on (the worker restores it from the stamp that Ibexa puts on the message) says. A design
+     * overrides one by writing this path in its folder.
      */
-    public const string TEMPLATE = 'emails/masilia_form_mail.html.twig';
+    public const string TEMPLATE = 'emails/masilia_form_submission.html.twig';
+    public const string RECAP_TEMPLATE = 'emails/masilia_form_recap.html.twig';
     public const string DOMAIN = 'masilia_ibexa_form_builder';
 
     public function __construct(
@@ -45,7 +45,6 @@ final readonly class SubmissionNotificationHandler
         private Repository $repository,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
-        private ConfigResolverInterface $config,
         private FormBuilderSettings $settings,
     ) {
     }
@@ -70,7 +69,7 @@ final readonly class SubmissionNotificationHandler
         $subject = $message->subject !== '' ? $message->subject : $this->translator->trans('mail.subject', [], self::DOMAIN);
 
         if ($message->recipients !== []) {
-            $email = $this->email($message, $subject, false)->to(...$message->recipients);
+            $email = $this->email($message, $subject, self::TEMPLATE)->to(...$message->recipients);
             if ($message->replyTo !== null) {
                 $email->replyTo($message->replyTo);
             }
@@ -79,19 +78,18 @@ final readonly class SubmissionNotificationHandler
         }
 
         if ($message->copyToSubmitter && $message->replyTo !== null) {
-            $this->mailer->send($this->email($message, $subject, true)->to($message->replyTo));
+            $this->mailer->send($this->email($message, $subject, self::RECAP_TEMPLATE)->to($message->replyTo));
         }
     }
 
-    private function email(SubmissionNotificationMessage $message, string $subject, bool $copy): Email
+    private function email(SubmissionNotificationMessage $message, string $subject, string $template): Email
     {
         $email = (new Email())
             ->subject($subject)
-            ->html($this->twig->render('@'.$this->design().'/'.self::TEMPLATE, [
+            ->html($this->twig->render('@ibexadesign/'.$template, [
                 'message' => $message,
                 'answers' => $message->answers,
                 'subject' => $subject,
-                'copy' => $copy,
                 'mail' => $this->settings->mailTokens(),
             ]))
             ->text($this->plain($message));
@@ -100,14 +98,6 @@ final readonly class SubmissionNotificationHandler
         }
 
         return $email;
-    }
-
-    /** The design of the siteaccess that the worker has restored for this message. */
-    private function design(): string
-    {
-        $design = $this->config->hasParameter('design') ? $this->config->getParameter('design') : null;
-
-        return is_string($design) && $design !== '' ? $design : 'standard';
     }
 
     /** The files up to the limit of the site go with the mail; a larger one is only named, and stays in the admin. */

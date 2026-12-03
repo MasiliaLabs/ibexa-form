@@ -1,0 +1,5 @@
+services:
+    # What `@ibexadesign` stands for, remembered by design: a worker handles the messages of every site (see the class).
+    Masilia\IbexaFormBuilder\Templating\DesignScopedTemplateNameResolver:
+        decorates: Ibexa\DesignEngine\Templating\ThemeTemplateNameResolver
+        arguments: ['@.inner']

@@ -85,7 +85,7 @@ A design that wants to style everything itself overrides `masilia_form/form.html
 
 ## Mails
 
-A submission sends two mails, by the worker of the queue: one to the people the form names and, when the form says so, a copy to the visitor. Both are the **one template** `emails/masilia_form_mail.html.twig` (in `Resources/views/themes/standard/`), written flat from top to bottom: a style in classes (put inline by `inline_css`, what mail clients read), a band with the name or the logo of the site, a box per answer, the reference. The copy has an intro instead of the title, no size of the files and no reference.
+A submission sends two mails, by the worker of the queue: one to the people the form names (`emails/masilia_form_submission.html.twig`: the subject as a title, the answers with the size of the files, the reference) and, when the form says so, a recap to the visitor (`emails/masilia_form_recap.html.twig`: an intro and the answers, no title, no size, no reference). Both extend one layout, `emails/masilia_form_layout.html.twig` (in `Resources/views/themes/standard/`), which has the blocks `style` (the CSS, in classes, put inline by `inline_css`: what mail clients read), `header` (the band with the name or the logo), `content` (`intro`, `answers`, `after`) and `footer`. The font, the colour and the background are on a `div` of the mail as well as on `body`, and the direction is on it too: Gmail drops `html` and `body`.
 
 ### Changing how they look
 
@@ -113,11 +113,18 @@ From the common to the rare:
    ```
 
    The values go into a style, so they are checked when the configuration is read: a colour is `#rgb` or `#rrggbb`, the font names fonts, the radius is in `px`, `rem` or `em`, the logo is an `http(s)` address.
-2. **Another template, by the design engine.** Write `emails/masilia_form_mail.html.twig` in the folder of a design (`templates/themes/<design>/emails/`): it replaces the one of the package for the sites of that design, with no `extends`. It gets `message`, `answers` (label, kind, value), `subject`, `copy` (true for the copy to the visitor) and `mail` (the tokens above).
+2. **A block of the layout, by the design engine.** Write `emails/masilia_form_layout.html.twig` in the folder of a design (`templates/themes/<design>/emails/`), extend the one of the package **by its physical name** and give the block. Both mails follow:
 
-There are no blocks and no partial override on purpose: to change more than the tokens, copy the template and change it.
+   ```twig
+   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+   {% block footer %}<div class="footer">The Alliance, Rabat</div>{% endblock %}
+   {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
+   ```
 
-**The handler names the design, not `@ibexadesign`.** The design engine of Ibexa remembers what `@ibexadesign/x` stands for, for as long as a process lives, and a worker handles the messages of every site: the mail of the second site would have the design of the first. The handler therefore renders `@<design>/emails/masilia_form_mail.html.twig`, with the design of the siteaccess the form was sent on (your template does not have to know it). A template of yours that is rendered in a worker should do the same; restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
+   (The physical name is for extending: a file of a design that extends `@ibexadesign/…` under its own name would extend itself.)
+3. **A whole mail.** Write `emails/masilia_form_submission.html.twig` or `emails/masilia_form_recap.html.twig` in the folder of a design: it replaces the one of the package for the sites of that design. It gets `message`, `answers` (label, kind, value), `subject` and `mail` (the tokens above). To change one part only, extend the package's by its physical name and give the block (`intro`, `answers`, `after`).
+
+**`@ibexadesign` in a worker.** The siteaccess of the request is kept: Ibexa stamps each message with it and the worker restores it, so the config resolver (the tokens) answers for the right site. What was not right is the resolver of the design engine, which remembers what `@ibexadesign/x` stands for by the name alone, for as long as a process lives: the second site of a worker got the design of the first. The package decorates it (`DesignScopedTemplateNameResolver`) with a memory per design, so `@ibexadesign/…` works in a worker, and in the other packages that render mails there. The one thing still remembered by name is a Twig `extends` whose parent is an expression (`{% extends layout_name %}`): write a constant parent. Restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
 
 ## Kinds of question
 

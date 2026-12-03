@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Masilia\IbexaFormBuilder\Tests\Twig;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\DesignEngine\Templating\TemplatePathRegistry;
 use Ibexa\DesignEngine\Templating\ThemeTemplateNameResolver;
+use Ibexa\DesignEngine\Templating\Twig\TwigThemeLoader;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaFormBuilder\Templating\DesignScopedTemplateNameResolver;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
@@ -18,21 +21,27 @@ use Twig\Extra\CssInliner\CssInlinerExtension;
 use Twig\Loader\FilesystemLoader;
 
 /**
- * The mail of the forms, rendered for real (the team's and the visitor's copy), with the texts of the package, the tokens of a site and the
- * folders of the designs as Ibexa chains them (the folder of the design of the site first, the package after).
+ * The two mails of a form (to the people the form names, recap to the visitor) and their layout, rendered for real: with the texts of
+ * the package, the tokens of a site and the design engine of Ibexa (the folder of the design of the site first, the package after),
+ * through `@ibexadesign` as the handler does, the design of the siteaccess changing between two mails as it does in a worker.
  */
 final class MailTemplatesTest extends TestCase
 {
     private const PACKAGE = __DIR__.'/../../src/bundle/Resources/views';
     private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
-    private const MAIL = 'emails/masilia_form_mail.html.twig';
+    private const TEAM = '@ibexadesign/emails/masilia_form_submission.html.twig';
+    private const RECAP = '@ibexadesign/emails/masilia_form_recap.html.twig';
+    private const LAYOUT = '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig';
 
     private string $root;
+    private stdClass $siteaccess;
 
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir().'/masilia_form_mails_'.bin2hex(random_bytes(4));
         mkdir($this->root, 0o777, true);
+        $this->siteaccess = new stdClass();
+        $this->siteaccess->design = 'standard';
     }
 
     protected function tearDown(): void
@@ -61,17 +70,22 @@ final class MailTemplatesTest extends TestCase
     /** @param list<string> $designs the designs that have a folder of their own, each one first in its own chain */
     private function twig(array $designs = []): Environment
     {
-        $loader = new FilesystemLoader();
-        $loader->addPath(self::PACKAGE, 'MasiliaIbexaFormBuilder');
+        $files = new FilesystemLoader();
+        $files->addPath(self::PACKAGE, 'MasiliaIbexaFormBuilder');
         // the chain of a design: its folder, then the package (the design `standard` of the package)
         foreach (['standard', ...$designs] as $design) {
             if (is_dir($this->root.'/'.$design)) {
-                $loader->addPath($this->root.'/'.$design, $design);
+                $files->addPath($this->root.'/'.$design, $design);
             }
-            $loader->addPath(self::PACKAGE.'/themes/standard', $design);
+            $files->addPath(self::PACKAGE.'/themes/standard', $design);
         }
 
-        $twig = new Environment($loader, ['autoescape' => 'html', 'strict_variables' => true]);
+        $siteaccess = $this->siteaccess;
+        $config = $this->createMock(ConfigResolverInterface::class);
+        $config->method('getParameter')->willReturnCallback(static fn (string $name): mixed => $name === 'design' ? $siteaccess->design : null);
+        $resolver = new DesignScopedTemplateNameResolver(new ThemeTemplateNameResolver($config));
+
+        $twig = new Environment(new TwigThemeLoader($resolver, new TemplatePathRegistry($this->root), $files), ['autoescape' => 'html', 'strict_variables' => true]);
         $translator = new Translator('en');
         $translator->addLoader('xlf', new XliffFileLoader());
         foreach (['masilia_ibexa_form_builder', 'masilia_ibexa_form_builder_front'] as $domain) {
@@ -117,22 +131,30 @@ final class MailTemplatesTest extends TestCase
         ];
     }
 
-    /** @param array<string, mixed> $extra */
-    private function render(Environment $twig, string $design = 'standard', array $extra = []): string
+    /**
+     * As the handler does: through `@ibexadesign`, with the design that the siteaccess of the message has.
+     *
+     * @param array<string, mixed> $extra
+     */
+    private function render(Environment $twig, string $template = self::TEAM, string $design = 'standard', array $extra = []): string
     {
+        $this->siteaccess->design = $design;
         $message = $extra['message'] ?? $this->message();
         unset($extra['message']);
 
-        return $twig->render('@'.$design.'/'.self::MAIL, $extra + [
+        return $twig->render($template, $extra + [
             'message' => $message,
             'answers' => $message->answers,
             'subject' => 'New message',
-            'copy' => false,
             'mail' => FormBuilderSettings::MAIL_TOKENS,
         ]);
     }
 
-    /** @param array<string, string> $tokens what a site says; the rest is the default */
+    /**
+     * @param array<string, string> $tokens what a site says; the rest is the default
+     *
+     * @return array{mail: array<string, string>}
+     */
     private function tokens(array $tokens): array
     {
         return ['mail' => $tokens + FormBuilderSettings::MAIL_TOKENS];
@@ -140,10 +162,18 @@ final class MailTemplatesTest extends TestCase
 
     private function text(string $html): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($html))));
+        return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) preg_replace('#<(style|title)\b.*?</\1>#s', '', $html)))));
     }
 
-    // ---- the mail
+    /** The opening tag of the element with this class. */
+    private function tag(string $html, string $class): string
+    {
+        self::assertSame(1, preg_match('/<div class="'.$class.'"[^>]*>/', $html, $m), 'a div of class '.$class);
+
+        return $m[0];
+    }
+
+    // ---- the mail to the people the form names
 
     public function testTheMailToTheTeamHasItsSubjectEveryAnswerWithItsSizeAndItsReference(): void
     {
@@ -165,20 +195,6 @@ final class MailTemplatesTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text, 'no translation key is left as it is');
     }
 
-    public function testTheCopyToTheVisitorHasItsIntroAndTheAnswersWithoutSizesTitleOrReference(): void
-    {
-        $html = $this->render($this->twig(), extra: ['copy' => true]);
-        $text = $this->text($html);
-
-        self::assertStringNotContainsString('<h1', $html);
-        self::assertStringContainsString('Ada', $text);
-        self::assertStringContainsString('CV cv <1>.pdf', $text);
-        self::assertStringNotContainsString('KB', $text, 'the visitor is not told the size of their own file');
-        self::assertStringNotContainsString('Submission 42', $text);
-        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text);
-        self::assertStringContainsString('Agreed Yes', $text, 'yes and no are said in the texts of the front');
-    }
-
     public function testTheSubmissionWithoutAReferenceHasNone(): void
     {
         $html = $this->render($this->twig(), extra: ['message' => $this->message(submission: null)]);
@@ -186,20 +202,74 @@ final class MailTemplatesTest extends TestCase
         self::assertStringNotContainsString('Submission', $this->text($html));
     }
 
-    public function testTheStyleIsPutInlineForTheMailClients(): void
+    public function testTheTeamFooterNamesTheSiteWhenItHasAName(): void
     {
-        $html = $this->render($this->twig());
+        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']));
+        $without = $this->render($this->twig());
 
-        self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-left: 4px solid #1f4e79/', $html);
-        self::assertStringContainsString('<html lang="en" dir="ltr">', $html);
-        self::assertStringStartsWith('<!doctype html>', strtolower(ltrim($html)));
+        self::assertStringContainsString('Sent from a form of MATTCCh', $this->text($with));
+        self::assertStringNotContainsString('class="footer"', $without);
     }
 
-    public function testAFormInArabicIsWrittenFromRightToLeft(): void
-    {
-        $html = $this->render($this->twig(), extra: ['message' => $this->message(language: 'ara-MA')]);
+    // ---- the recap to the visitor
 
-        self::assertStringContainsString('<html lang="ar" dir="rtl">', $html);
+    public function testTheRecapHasItsIntroAndTheAnswersWithoutSizesTitleOrReference(): void
+    {
+        $html = $this->render($this->twig(), self::RECAP);
+        $text = $this->text($html);
+
+        self::assertStringNotContainsString('<h1', $html);
+        self::assertStringContainsString('Here is a copy of what you sent us.', $text);
+        self::assertStringContainsString('Ada', $text);
+        self::assertStringContainsString('CV cv <1>.pdf', $text);
+        self::assertStringNotContainsString('KB', $text, 'the visitor is not told the size of their own file');
+        self::assertStringNotContainsString('Submission 42', $text);
+        self::assertStringContainsString('Agreed Yes', $text, 'yes and no are said in the texts of the front');
+        self::assertDoesNotMatchRegularExpression('/\bmail\.[a-z.]+\b/', $text);
+    }
+
+    public function testTheRecapFooterSaysWhyTheVisitorReceivesIt(): void
+    {
+        $html = $this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'MATTCCh']));
+
+        self::assertStringContainsString('You receive this mail because you sent a form on MATTCCh', $this->text($html));
+        self::assertStringNotContainsString('Sent from a form of', $this->text($html));
+    }
+
+    // ---- the layout
+
+    public function testTheStyleIsPutInlineForTheMailClients(): void
+    {
+        foreach ([self::TEAM, self::RECAP] as $template) {
+            $html = $this->render($this->twig(), $template);
+
+            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-left: 4px solid #1f4e79/', $html, $template);
+            self::assertStringStartsWith('<!doctype html>', strtolower(ltrim($html)));
+            self::assertStringContainsString('<html lang="en" dir="ltr">', $html);
+        }
+    }
+
+    public function testTheFontTheColourAndTheBackgroundAreOnAnElementThatSurvivesGmail(): void
+    {
+        $page = $this->tag($this->render($this->twig(), extra: $this->tokens(['font' => "'Source Sans 3', Arial", 'text' => '#111111', 'background' => '#f6f7f9'])), 'page');
+
+        self::assertStringContainsString("font-family: 'Source Sans 3', Arial", $page, 'Gmail drops the body');
+        self::assertStringContainsString('color: #111111', $page);
+        self::assertStringContainsString('background: #f6f7f9', $page);
+    }
+
+    public function testAFormInArabicIsWrittenFromRightToLeftOnTheHtmlAndTheContainer(): void
+    {
+        foreach ([self::TEAM, self::RECAP] as $template) {
+            $html = $this->render($this->twig(), $template, extra: ['message' => $this->message(language: 'ara-MA')]);
+
+            self::assertStringContainsString('<html lang="ar" dir="rtl">', $html, $template);
+            $page = $this->tag($html, 'page');
+            self::assertStringContainsString('dir="rtl"', $page, 'Gmail drops the html element');
+            self::assertStringContainsString('lang="ar"', $page);
+            self::assertMatchesRegularExpression('/<div class="answer" style="[^"]*border-right: 4px solid #1f4e79/', $html, 'the mark is on the side where the text starts');
+            self::assertStringNotContainsString('border-left: 4px', $html);
+        }
     }
 
     // ---- the tokens of a site
@@ -258,60 +328,69 @@ final class MailTemplatesTest extends TestCase
 
     // ---- what a design does
 
-    public function testAFileOfTheSameNameInTheFolderOfADesignReplacesTheMailForBothMails(): void
+    public function testADesignThatGivesABlockToTheLayoutChangesBothMails(): void
     {
-        $this->inDesign('hub', 'masilia_form_mail.html.twig', '<main class="hub-frame">{{ copy ? "COPY" : "TEAM" }} {% for a in answers %}{{ a.label }};{% endfor %} {{ mail.primary }}</main>');
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% block footer %}<div data-footer="alliance">The Alliance</div>{% endblock %}
+            {% block header %}{{ parent() }}<div data-rule="gold"></div>{% endblock %}
+            TWIG);
+        $twig = $this->twig(['mattcch']);
 
+        foreach ([self::TEAM, self::RECAP] as $template) {
+            $html = $this->render($twig, $template, 'mattcch', $this->tokens(['name' => 'MATTCCh']));
+
+            self::assertStringContainsString('<div data-footer="alliance">The Alliance</div>', $html, $template);
+            self::assertStringContainsString('class="brand"', $html, 'the band of the layout, kept by parent()');
+            self::assertLessThan(strpos($html, 'Ada'), strpos($html, 'data-rule="gold"'), 'the rule is above the content');
+            self::assertStringContainsString('Ada', $html, 'the answers are those of the package');
+        }
+        // the mails still say what only they say
+        self::assertStringContainsString('Submission 42', $this->text($this->render($twig, self::TEAM, 'mattcch')));
+        self::assertStringContainsString('Here is a copy', $this->text($this->render($twig, self::RECAP, 'mattcch')));
+    }
+
+    public function testADesignThatAddsToTheStyleKeepsTheRest(): void
+    {
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
+            TWIG);
+
+        $html = $this->render($this->twig(['mattcch']), self::TEAM, 'mattcch');
+
+        self::assertMatchesRegularExpression('/<h1 style="[^"]*text-transform: uppercase/', $html);
+        self::assertStringContainsString('border-left: 4px solid #1f4e79', $html, 'the style of the package is still there');
+    }
+
+    public function testADesignThatWritesAMailOfTheSameNameReplacesItAndTheOtherStaysThePackages(): void
+    {
+        $this->inDesign('hub', 'masilia_form_submission.html.twig', '<main class="hub-frame">TEAM {% for a in answers %}{{ a.label }};{% endfor %} {{ mail.primary }}</main>');
         $twig = $this->twig(['hub']);
 
-        self::assertSame('<main class="hub-frame">TEAM Name;Message;Agreed;News;Topics;Phone;CV; #1f4e79</main>', $this->render($twig, 'hub'));
-        self::assertStringContainsString('COPY', $this->render($twig, 'hub', ['copy' => true]));
-        self::assertStringNotContainsString('hub-frame', $this->render($twig, 'standard'), 'the other designs keep the mail of the package');
+        self::assertSame('<main class="hub-frame">TEAM Name;Message;Agreed;News;Topics;Phone;CV; #1f4e79</main>', $this->render($twig, self::TEAM, 'hub'));
+        self::assertStringContainsString('Here is a copy', $this->render($twig, self::RECAP, 'hub'), 'the recap of the package');
+        self::assertStringNotContainsString('hub-frame', $this->render($twig, self::TEAM, 'standard'), 'the other designs keep the mail of the package');
     }
 
-    public function testTwoDesignsInTheSameProcessEachHaveTheirOwnMailAndTheirOwnTokens(): void
+    public function testTheMessagesOfSeveralSitesInTheSameProcessEachHaveTheirOwnDesign(): void
     {
-        $this->inDesign('fossil', 'masilia_form_mail.html.twig', 'FOSSIL {{ mail.name }}');
-        $twig = $this->twig(['fossil']);
+        $this->inDesign('fossil', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>FOSSIL FOOTER</div>{% endblock %}");
+        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>MATTCCH FOOTER</div>{% endblock %}");
+        $twig = $this->twig(['fossil', 'mattcch']);
 
-        // as a worker does: the messages of the sites, one after another, in the same Twig
-        foreach (['fossil', 'standard', 'fossil', 'standard'] as $design) {
-            $html = $this->render($twig, $design, $this->tokens(['name' => 'Site '.$design]));
+        // as a worker does: the messages of the sites, one after another, in the same Twig, always through @ibexadesign
+        foreach ([['fossil', 'FOSSIL FOOTER'], ['mattcch', 'MATTCCH FOOTER'], ['standard', ''], ['fossil', 'FOSSIL FOOTER'], ['mattcch', 'MATTCCH FOOTER']] as [$design, $footer]) {
+            foreach ([self::TEAM, self::RECAP] as $template) {
+                $html = $this->render($twig, $template, $design);
 
-            if ($design === 'fossil') {
-                self::assertSame('FOSSIL Site fossil', $html);
-            } else {
-                self::assertStringContainsString('Site standard', $html);
-                self::assertStringNotContainsString('FOSSIL', $html);
+                if ($footer === '') {
+                    self::assertStringNotContainsString('FOOTER', $html, $design);
+                } else {
+                    self::assertStringContainsString($footer, $html, $design.' '.$template);
+                    self::assertSame(1, preg_match_all('/FOOTER/', $html), 'only the footer of the design of the message');
+                }
             }
         }
-    }
-
-    // ---- why the handler names the design
-
-    /** @return array{ConfigResolverInterface, stdClass} a config resolver whose design can be changed, as a siteaccess is in a worker */
-    private function siteaccess(): array
-    {
-        $state = new stdClass();
-        $state->design = 'mattcch';
-        $config = $this->createMock(ConfigResolverInterface::class);
-        $config->method('getParameter')->willReturnCallback(static fn (string $name): mixed => $name === 'design' ? $state->design : null);
-
-        return [$config, $state];
-    }
-
-    public function testTheDesignEngineOfIbexaRemembersWhatAtIbexadesignStandsForSoTheHandlerNamesTheDesign(): void
-    {
-        [$config, $state] = $this->siteaccess();
-        $resolver = new ThemeTemplateNameResolver($config);
-
-        self::assertSame('@mattcch/emails/x.twig', $resolver->resolveTemplateName('@ibexadesign/emails/x.twig'));
-        $state->design = 'fossil_exit'; // the next message of the worker is of another site
-        self::assertSame(
-            '@mattcch/emails/x.twig',
-            $resolver->resolveTemplateName('@ibexadesign/emails/x.twig'),
-            'the name is remembered: the mail of the second site would have the design of the first',
-        );
-        self::assertSame('@fossil_exit/emails/x.twig', $resolver->resolveTemplateName('@fossil_exit/emails/x.twig'), 'a name of a design is its own: nothing to remember');
     }
 }
