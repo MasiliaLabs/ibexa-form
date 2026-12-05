@@ -1,4 +1,5 @@
 import { createTranslator } from '@masilia-admin-kit/i18n';
+import type { Translate } from '@masilia-admin-kit/i18n';
 
 /** The English text of every key of the page of the mails: used when the admin has no translation (the same keys are in the translation files). */
 export const DEFAULTS: Readonly<Record<string, string>> = {
@@ -114,5 +115,11 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
 
 export const DOMAIN = 'masilia_ibexa_form_builder';
 
-/** The translator of the page. */
-export const t = createTranslator(DEFAULTS, DOMAIN);
+const translate = createTranslator(DEFAULTS, DOMAIN);
+
+/**
+ * The translator of the page. The texts of the page are `mails.<key>` in the domain (the domain is shared with the builder), the code asks
+ * for `<key>`. A key that is not one of the page's (the texts of the kit's own components: `ids.…`) is asked as it is, so the kit can tell
+ * that it has no translation.
+ */
+export const t: Translate = (key, parameters) => translate(`mails.${key}` in DEFAULTS ? `mails.${key}` : key, parameters);
