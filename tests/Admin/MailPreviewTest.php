@@ -32,6 +32,16 @@ final class MailPreviewTest extends TestCase
         self::assertStringContainsString('212 KB', $html, 'the team is told the size of the file');
     }
 
+    public function testThePreviewCanBeClickedPartByPart(): void
+    {
+        $html = $this->preview()->html($this->site(), ['tokens' => ['name' => 'Draft name']], MailPreview::TEAM, 'eng-GB');
+
+        foreach (['page', 'card', 'band', 'brand', 'tagline', 'title', 'content', 'footer', 'copyright'] as $slot) {
+            self::assertStringContainsString('data-slot="'.$slot.'"', $html, $slot);
+        }
+        self::assertStringContainsString('Add a tagline', $html, 'an empty part is a place to click');
+    }
+
     public function testTheRecapIsDrawnInTheLanguageAskedWithItsOwnTexts(): void
     {
         $settings = ['tokens' => ['name' => 'MATTCCh'], 'texts' => ['fr' => ['copyright' => '© texte'], 'en' => ['copyright' => '© text']]];

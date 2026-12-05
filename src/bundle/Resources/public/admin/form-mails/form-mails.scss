@@ -20,25 +20,6 @@
     margin: 0 0 calculateRem(8px);
 }
 
-// The settings on the left, the mail on the right, which stays in view while the settings are scrolled; one under the other on a narrow screen.
-.masilia-form-mails__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: calculateRem(24px);
-    align-items: start;
-
-    @media (max-width: 1100px) {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-.masilia-form-mails__tab {
-    display: flex;
-    flex-direction: column;
-    gap: calculateRem(16px);
-    padding: calculateRem(16px) 0;
-}
-
 .masilia-form-mails__image {
     display: flex;
     flex-direction: column;
@@ -60,15 +41,10 @@
 }
 
 .masilia-form-mails__preview {
-    position: sticky;
-    top: calculateRem(16px);
     display: flex;
     flex-direction: column;
     gap: calculateRem(8px);
 
-    @media (max-width: 1100px) {
-        position: static;
-    }
 }
 
 .masilia-form-mails__toolbar {
@@ -82,33 +58,97 @@
     position: relative;
     display: flex;
     justify-content: center;
-    padding: calculateRem(16px);
+    padding: calculateRem(24px) calculateRem(16px);
     border: calculateRem(1px) solid ibexa.$ibexa-color-light;
     border-radius: calculateRem(8px);
     background: ibexa.$ibexa-color-light-100;
 }
 
-.masilia-form-mails__frame {
-    display: block;
-    height: calculateRem(760px);
-    border: 0;
-    background: ibexa.$ibexa-color-white;
+// The row of buttons that open the editors: the way of the keyboard to what a click on the mail does.
+.masilia-form-mails__edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calculateRem(8px);
+    margin-bottom: calculateRem(8px);
+}
+
+.masilia-form-mails__edit-label {
+    margin-right: calculateRem(8px);
+    color: ibexa.$ibexa-color-dark-400;
+    font-weight: 600;
+}
+
+// The mail: the frame, and over it the layer that takes the clicks and the outlines of the parts.
+.masilia-form-mails__framebox {
+    position: relative;
+    width: 100%;
 
     &--desktop {
-        width: 100%;
         max-width: calculateRem(660px);
     }
 
     &--mobile {
-        width: calculateRem(375px);
-        max-width: 100%;
+        max-width: calculateRem(375px);
+    }
+}
+
+.masilia-form-mails__frame {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: ibexa.$ibexa-color-white;
+}
+
+.masilia-form-mails__layer {
+    position: absolute;
+    inset: 0;
+    cursor: default;
+
+    &--over {
+        cursor: pointer;
+    }
+}
+
+.masilia-form-mails__outline {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
+    border: calculateRem(2px) dashed #1a56db;
+    background: rgb(26 86 219 / 8%);
+
+    &--active {
+        border-style: solid;
+        background: rgb(26 86 219 / 5%);
+    }
+}
+
+.masilia-form-mails__outline-name {
+    position: absolute;
+    left: calculateRem(-2px);
+    top: calculateRem(-22px);
+    padding: 0 calculateRem(6px);
+    border-radius: calculateRem(3px) calculateRem(3px) 0 0;
+    color: ibexa.$ibexa-color-white;
+    background: #1a56db;
+    font-size: calculateRem(11px);
+    line-height: calculateRem(20px);
+    white-space: nowrap;
+}
+
+// The editor of a part: the Popover of the kit, put beside the part (left and top come from the page).
+.masilia-form-mails__editor {
+    width: calculateRem(360px);
+
+    &.is-above {
+        transform: translateY(-100%);
     }
 }
 
 .masilia-form-mails__loading {
     position: absolute;
-    top: calculateRem(24px);
-    right: calculateRem(24px);
+    top: calculateRem(8px);
+    right: calculateRem(8px);
     margin: 0;
 }
 

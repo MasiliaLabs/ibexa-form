@@ -5,18 +5,20 @@ import { Alert } from '@masilia-admin-kit/Alert';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { ContextButton, ContextSlot } from '@masilia-admin-kit/ContextMenu';
 import type { FieldProblem } from '@masilia-admin-kit/http';
-import { Tag } from '@masilia-admin-kit/ids';
+import { Button, Tag } from '@masilia-admin-kit/ids';
 import { LinkButton } from '@masilia-admin-kit/LinkButton';
 import { notify } from '@masilia-admin-kit/notify';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { TableHeader } from '@masilia-admin-kit/Table';
-import { Tabs } from '@masilia-admin-kit/Tabs';
 import { apiBase, createApi } from './api';
 import type { Api } from './api';
 import { fromDocument, isDirty, toBody } from './doc';
-import { ColoursTab, IdentityTab, TextsTab, TypographyTab } from './FormTabs';
 import { MailPreview } from './MailPreview';
+import type { Device, Measure } from './MailFrame';
 import { t } from './messages';
+import { EDITOR_WIDTH, placeEditor, SLOTS, slotLabelKey } from './slots';
+import type { MailKind, SlotKey } from './slots';
+import { SlotEditor } from './SlotEditor';
 import type { ImageInfo, Settings, SiteDocument } from './types';
 
 interface FormMailsAppProps {
@@ -42,9 +44,21 @@ function imagesOf(doc: SiteDocument): Record<number, ImageInfo> {
     return images;
 }
 
+/** Where the editor of a part opens: beside the part, or at the top of the frame when the mail has no such part (a design wrote its own). */
+function placeFor(slot: SlotKey, measure: Measure | null): { left: number; top: number; above: boolean } {
+    if (measure === null) {
+        return { left: 0, top: 0, above: false };
+    }
+    const rect = measure.rects.get(slot);
+
+    return rect === undefined
+        ? { left: Math.max(0, Math.min(measure.frame.offsetLeft, measure.containerWidth - EDITOR_WIDTH - 8)), top: measure.frame.offsetTop + 8, above: false }
+        : placeEditor(rect, measure.frame, { width: measure.containerWidth });
+}
+
 /**
- * The editor of the mails of one site: the tabs that set how they look and what they say, and, beside them, the mail as it will be sent,
- * drawn from what is on the page (saved or not). Saving makes it the mail of the next submission.
+ * The editor of the mails of one site: the mail as it will be sent, drawn from what is on the page (saved or not), where each part is clicked
+ * to be edited (or chosen by a button, for the keyboard). Saving makes it the mail of the next submission.
  */
 export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppProps): React.ReactElement {
     const api: Api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), apiBase(sitesUrl)), [sitesUrl]);
@@ -53,7 +67,12 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
     const [settings, setSettings] = useState<Settings | null>(null);
     const [images, setImages] = useState<Record<number, ImageInfo>>({});
     const [problems, setProblems] = useState<FieldProblem[]>([]);
-    const [tab, setTab] = useState('identity');
+    const [mail, setMail] = useState<MailKind>('team');
+    const [device, setDevice] = useState<Device>('desktop');
+    /** The part of the mail whose editor is open */
+    const [editing, setEditing] = useState<SlotKey | null>(null);
+    /** Where the parts are in the frame, after the last drawing of the mail */
+    const [measure, setMeasure] = useState<Measure | null>(null);
     const [language, setLanguage] = useState('');
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState<string | null>(null);
@@ -125,7 +144,6 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
         setProblems([]);
         setSettings(next);
     };
-    const tabProps = { doc, settings, problems, disabled: busy, onChange: change };
     const onImage = (image: ImageInfo): void => setImages((current) => ({ ...current, [image.contentId]: image }));
 
     return (
@@ -158,24 +176,48 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
                         <ul>{problems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
                     </Alert>
                 ) : null}
-                <div className="masilia-form-mails__grid">
-                    <div className="masilia-form-mails__form">
-                        <Tabs
-                            key={revision}
-                            label={t('tab.label')}
-                            active={tab}
-                            onChange={setTab}
-                            keepMounted
-                            tabs={[
-                                { id: 'identity', label: t('tab.identity'), content: <IdentityTab {...tabProps} api={api} udw={udw} images={images} onImage={onImage} /> },
-                                { id: 'colours', label: t('tab.colours'), content: <ColoursTab {...tabProps} /> },
-                                { id: 'typography', label: t('tab.typography'), content: <TypographyTab {...tabProps} /> },
-                                { id: 'texts', label: t('tab.texts'), content: <TextsTab {...tabProps} language={language} onLanguage={setLanguage} /> },
-                            ]}
-                        />
-                    </div>
-                    <MailPreview api={api} site={siteId} settings={settings} languages={doc.languages} language={language} onLanguage={setLanguage} />
+                <div className="masilia-form-mails__edit" role="group" aria-label={t('edit.row')}>
+                    <span className="masilia-form-mails__edit-label">{t('edit.row')}</span>
+                    {SLOTS.map((slot) => (
+                        <Button key={slot} type={editing === slot ? 'primary' : 'tertiary'} size="small" onClick={() => setEditing(editing === slot ? null : slot)}>{t(slotLabelKey(slot))}</Button>
+                    ))}
                 </div>
+                <MailPreview
+                    api={api}
+                    site={siteId}
+                    settings={settings}
+                    languages={doc.languages}
+                    language={language}
+                    onLanguage={setLanguage}
+                    mail={mail}
+                    onMail={setMail}
+                    device={device}
+                    onDevice={setDevice}
+                    active={editing}
+                    onSlot={setEditing}
+                    onBlank={() => setEditing(null)}
+                    onMeasure={setMeasure}
+                >
+                    {editing !== null ? (
+                        <SlotEditor
+                            key={`${editing}-${revision}`}
+                            slot={editing}
+                            mail={mail}
+                            doc={doc}
+                            settings={settings}
+                            problems={problems}
+                            disabled={busy}
+                            language={language}
+                            api={api}
+                            udw={udw}
+                            images={images}
+                            onImage={onImage}
+                            placement={placeFor(editing, measure)}
+                            onChange={change}
+                            onClose={() => setEditing(null)}
+                        />
+                    ) : null}
+                </MailPreview>
                 {resetting ? (
                     <ConfirmDialog
                         title={t('reset.title')}

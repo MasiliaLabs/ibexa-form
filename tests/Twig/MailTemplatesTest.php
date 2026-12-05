@@ -447,6 +447,57 @@ final class MailTemplatesTest extends TestCase
         self::assertMatchesRegularExpression('/<td class="label row-label[^"]*" style="[^"]*padding-right: 16px/', $ltr);
     }
 
+    // ---- the preview of the admin: the parts that can be clicked
+
+    /** @return list<string> the names of the data-slot of the html, in order of appearance */
+    private function slots(string $html): array
+    {
+        preg_match_all('/data-slot="([a-z_]+)"/', $html, $found);
+
+        return $found[1];
+    }
+
+    public function testTheRealMailsHaveNeitherPartsToClickNorPlaces(): void
+    {
+        foreach ([self::TEAM, self::RECAP] as $template) {
+            foreach ([[], $this->tokens(['name' => 'MATTCCh', 'accent' => '#D5C28D']) + ['texts' => ['tagline' => 'T', 'copyright' => 'C']]] as $extra) {
+                $html = $this->render($this->twig(), $template, extra: $extra);
+
+                self::assertStringNotContainsString('data-slot', $html, $template);
+                self::assertStringNotContainsString('placeholder', $html, 'not even in the style');
+            }
+        }
+    }
+
+    public function testThePreviewHasAPartForEachThingThatCanBeEdited(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026'], 'preview' => true]);
+
+        self::assertSame(['page', 'card', 'band', 'brand', 'tagline', 'title', 'content', 'footer', 'copyright'], $this->slots($html));
+    }
+
+    public function testInThePreviewWhatIsEmptyIsAPlaceToClick(): void
+    {
+        $html = $this->render($this->twig(), self::RECAP, extra: ['preview' => true]);
+        $text = $this->text($html);
+
+        self::assertSame(['page', 'card', 'band', 'brand', 'tagline', 'title', 'content', 'footer', 'copyright'], $this->slots($html));
+        self::assertStringContainsString('Name of the site', $text, 'no name, no logo: a place for them');
+        self::assertStringContainsString('Add a tagline', $text);
+        self::assertStringContainsString('Add a footer', $text);
+        self::assertStringContainsString('Add a copyright', $text);
+        self::assertMatchesRegularExpression('/<div class="tagline placeholder"[^>]*data-slot="tagline"/', $html);
+        self::assertStringContainsString('.placeholder {', $html, 'the style of the places is in the style of the preview');
+    }
+
+    public function testInThePreviewWhatTheSiteWroteIsNotAPlace(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh', 'logo' => 'https://example.org/l.png']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026', 'team_footer' => 'Sent from here'], 'preview' => true]);
+
+        self::assertStringNotContainsString('placeholder', preg_replace('#<style.*?</style>#s', '', $html) ?? '');
+        self::assertStringContainsString('Sent from here', $html);
+    }
+
     // ---- the texts of the site
 
     public function testTheTaglineIsUnderTheNameInTheBand(): void

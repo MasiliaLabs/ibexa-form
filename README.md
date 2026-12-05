@@ -89,13 +89,25 @@ A submission sends two mails, by the worker of the queue: one to the people the 
 
 ### The admin page "Form mails"
 
-**Admin > Form mails** sets, for each site of the registry of sites (`masilia/ibexa-sites`), how its mails look and what they say, with the mail drawn beside the settings:
+**Admin > Form mails** sets, for each site of the registry of sites (`masilia/ibexa-sites`), how its mails look and what they say. **The mail is drawn in the middle of the page and is edited by clicking it**: the part under the pointer is outlined and named, a click opens its editor beside it (the settings go into the mail as they are changed), and `Done`, `Esc` or a click elsewhere closes it. A row of buttons (**Edit: Band, Logo and name, …**) opens the same editors from the keyboard, and when a design replaced the mail by its own (which has no parts to click). What each part edits:
+
+| Part | Editor |
+|---|---|
+| Band | its colour, the colour of its text, the image behind the title |
+| Logo and name | the name, the logo, the accent (the ring of the logo and the rule of the footer) |
+| Tagline | the text |
+| Title | the text of the title of the recap, and the font of the titles (the title of the mail to the team is the subject of the form: the builder sets it) |
+| Answers | the colour of the text and of the small text, the font |
+| Footer, Copyright | the texts (the footer of the mail being shown) |
+| Card, Background | the colour of the card and its corners; the colour behind |
+
+What is not there yet (a tagline, a copyright, a name) is drawn as a place to click, in the preview only. In more detail:
 
 - **Identity**: the name, the logo and the image behind the title (none, the rings of the package, or an image of the content). An image is picked with the native picker of Ibexa (`image_asset`: it opens in the Media, browses and searches the whole tree, shows the image when it is selected, and offers only what the person may read); the site keeps the **content**, and the address is made when a mail is sent (the variation in `mail.logo_variation`, `mail.hero_variation`, on the host of the site).
 - **Colours** and **type**: the colours of the tokens below (with a warning, never a refusal, when a text is hard to read on its colour), the fonts (each ends with fonts every system has) and the corners.
 - **Texts**, for each language of the site: a tagline (in the band), a copyright line (in the footer), the footers of the two mails and the title of the recap. What is empty is the translation of the package; a text written in one language only is used for the others.
 
-Saving is enough to put it live: the next mail of the site has it. **What the admin sets comes before the config (`mail.tokens`), which comes before the defaults of the package**; "Back to the defaults" deletes what was set for the site. The preview is the real template, in the design of the site, with a made-up submission (`POST /api/masilia/form-mails/sites/{site}/preview`, the same code as the worker). It needs the function `masilia_form/manage_mails` in a role. The structure of the mails (the blocks of the layout) is not in the admin: it stays in Twig, below.
+Saving is enough to put it live: the next mail of the site has it. **What the admin sets comes before the config (`mail.tokens`), which comes before the defaults of the package**; "Back to the defaults" deletes what was set for the site. The preview is the real template, in the design of the site, with a made-up submission (`POST /api/masilia/form-mails/sites/{site}/preview`, the same code as the worker), with the parts marked `data-slot` and the empty ones drawn as places to click: **only in the preview, the mails that are sent have neither**. The page shows it in a frame that can be read by the page and runs nothing of the mail (`sandbox="allow-same-origin"`, without scripts); the clicks are taken by a layer over the frame. It needs the function `masilia_form/manage_mails` in a role. The structure of the mails (the blocks of the layout) is not in the admin: it stays in Twig, below.
 
 **Deploying**: run the migration (`ibexa:doctrine:migrations:migrate`, it creates `masilia_form_mail_settings`) before the new version sends mails; without the table the mails are sent with the config alone and the error is logged. The page needs the assets (`yarn encore`/`ibexa:encore:compile`, `assets:install`, `bazinga:js-translation:dump public/assets --merge-domains`).
 

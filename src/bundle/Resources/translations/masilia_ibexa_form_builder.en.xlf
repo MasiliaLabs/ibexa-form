@@ -972,31 +972,6 @@
         <target>Set the mails of %name%</target>
         <note>key: mails.list.edit</note>
       </trans-unit>
-      <trans-unit id="mails.tab.label" resname="mails.tab.label">
-        <source>Parts of the mails</source>
-        <target>Parts of the mails</target>
-        <note>key: mails.tab.label</note>
-      </trans-unit>
-      <trans-unit id="mails.tab.identity" resname="mails.tab.identity">
-        <source>Identity</source>
-        <target>Identity</target>
-        <note>key: mails.tab.identity</note>
-      </trans-unit>
-      <trans-unit id="mails.tab.colours" resname="mails.tab.colours">
-        <source>Colours</source>
-        <target>Colours</target>
-        <note>key: mails.tab.colours</note>
-      </trans-unit>
-      <trans-unit id="mails.tab.typography" resname="mails.tab.typography">
-        <source>Type</source>
-        <target>Type</target>
-        <note>key: mails.tab.typography</note>
-      </trans-unit>
-      <trans-unit id="mails.tab.texts" resname="mails.tab.texts">
-        <source>Texts</source>
-        <target>Texts</target>
-        <note>key: mails.tab.texts</note>
-      </trans-unit>
       <trans-unit id="mails.identity.name" resname="mails.identity.name">
         <source>Name of the site</source>
         <target>Name of the site</target>
@@ -1262,11 +1237,6 @@
         <target>Very round</target>
         <note>key: mails.radius.full</note>
       </trans-unit>
-      <trans-unit id="mails.texts.language" resname="mails.texts.language">
-        <source>Language</source>
-        <target>Language</target>
-        <note>key: mails.texts.language</note>
-      </trans-unit>
       <trans-unit id="mails.texts.hint" resname="mails.texts.hint">
         <source>Written for each language of the site. A text written in one language is used for the other languages of the site until they have their own; what is written in none is the text of the package.</source>
         <target>Written for each language of the site. A text written in one language is used for the other languages of the site until they have their own; what is written in none is the text of the package.</target>
@@ -1441,6 +1411,106 @@
         <source>Form mails</source>
         <target>Form mails</target>
         <note>key: mails.menu</note>
+      </trans-unit>
+      <trans-unit id="mail.preview.brand" resname="mail.preview.brand">
+        <source>Name of the site</source>
+        <target>Name of the site</target>
+        <note>key: mail.preview.brand</note>
+      </trans-unit>
+      <trans-unit id="mail.preview.tagline" resname="mail.preview.tagline">
+        <source>Add a tagline</source>
+        <target>Add a tagline</target>
+        <note>key: mail.preview.tagline</note>
+      </trans-unit>
+      <trans-unit id="mail.preview.footer" resname="mail.preview.footer">
+        <source>Add a footer</source>
+        <target>Add a footer</target>
+        <note>key: mail.preview.footer</note>
+      </trans-unit>
+      <trans-unit id="mail.preview.copyright" resname="mail.preview.copyright">
+        <source>Add a copyright</source>
+        <target>Add a copyright</target>
+        <note>key: mail.preview.copyright</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.band" resname="mails.slot.band">
+        <source>Band</source>
+        <target>Band</target>
+        <note>key: mails.slot.band</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.brand" resname="mails.slot.brand">
+        <source>Logo and name</source>
+        <target>Logo and name</target>
+        <note>key: mails.slot.brand</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.tagline" resname="mails.slot.tagline">
+        <source>Tagline</source>
+        <target>Tagline</target>
+        <note>key: mails.slot.tagline</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.title" resname="mails.slot.title">
+        <source>Title</source>
+        <target>Title</target>
+        <note>key: mails.slot.title</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.content" resname="mails.slot.content">
+        <source>Answers</source>
+        <target>Answers</target>
+        <note>key: mails.slot.content</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.footer" resname="mails.slot.footer">
+        <source>Footer</source>
+        <target>Footer</target>
+        <note>key: mails.slot.footer</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.copyright" resname="mails.slot.copyright">
+        <source>Copyright</source>
+        <target>Copyright</target>
+        <note>key: mails.slot.copyright</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.card" resname="mails.slot.card">
+        <source>Card</source>
+        <target>Card</target>
+        <note>key: mails.slot.card</note>
+      </trans-unit>
+      <trans-unit id="mails.slot.page" resname="mails.slot.page">
+        <source>Background</source>
+        <target>Background</target>
+        <note>key: mails.slot.page</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.row" resname="mails.edit.row">
+        <source>Edit</source>
+        <target>Edit</target>
+        <note>key: mails.edit.row</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.hint" resname="mails.edit.hint">
+        <source>Click a part of the mail to edit it, or use the buttons.</source>
+        <target>Click a part of the mail to edit it, or use the buttons.</target>
+        <note>key: mails.edit.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.done" resname="mails.edit.done">
+        <source>Done</source>
+        <target>Done</target>
+        <note>key: mails.edit.done</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.close" resname="mails.edit.close">
+        <source>Close</source>
+        <target>Close</target>
+        <note>key: mails.edit.close</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.language" resname="mails.edit.language">
+        <source>In %language%</source>
+        <target>In %language%</target>
+        <note>key: mails.edit.language</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.title_subject" resname="mails.edit.title_subject">
+        <source>The title of this mail is the subject of the form: it is set in the form builder.</source>
+        <target>The title of this mail is the subject of the form: it is set in the form builder.</target>
+        <note>key: mails.edit.title_subject</note>
+      </trans-unit>
+      <trans-unit id="mails.edit.labels_note" resname="mails.edit.labels_note">
+        <source>The labels of the answers take the colour of the band.</source>
+        <target>The labels of the answers take the colour of the band.</target>
+        <note>key: mails.edit.labels_note</note>
       </trans-unit>
     </body>
   </file>

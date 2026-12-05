@@ -55,6 +55,8 @@ final readonly class MailPreview
                 'subject' => self::SUBJECT,
                 'mail' => $view->tokens,
                 'texts' => $view->texts,
+                // the mail is drawn to be edited: its parts can be clicked (the real mails are not)
+                'preview' => true,
             ]);
         }));
     }

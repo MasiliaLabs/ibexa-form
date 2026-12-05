@@ -16,6 +16,8 @@ Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail 
 - domain      (set by the mail) the translation domain of yes and no
 - footer_text (set by the mail) the line of the footer, with the name of the site
 - block title (given by the mail) what the band says: the subject, the intro
+- preview     (given by the admin page only) the mail is drawn to be edited: its parts carry data-slot, and what is empty is drawn as a place to
+              click (the real mails have neither)
 - texts       what the site wrote in the admin, in the language of the mail, by key (tagline, copyright, team_footer, recap_intro,
               recap_footer): only the ones that were written. `texts.tagline|default('')` is the way to read one
 
@@ -29,7 +31,8 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
 {%- set side_end = direction == 'rtl' ? 'left' : 'right' -%}
 {%- set domain = domain|default('masilia_ibexa_form_builder') -%}
 {%- set texts = texts|default({}) -%}
-{%- set has_brand = mail.logo != '' or mail.name != '' or texts.tagline|default('') != '' -%}
+{%- set preview = preview|default(false) -%}
+{%- set has_brand = mail.logo != '' or mail.name != '' or texts.tagline|default('') != '' or preview -%}
 {%- set footer_line = footer_text|default(mail.name) -%}
 {%- apply inline_css -%}
 <!doctype html>
@@ -72,6 +75,9 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
         .tick { margin-{{ side_end }}: 8px; font-weight: 700; color: {{ mail.primary|raw }}; }
         .footer { padding: 16px 32px 24px 32px; background: {{ mail.background|raw }}; font-size: 14px; color: {{ mail.muted|raw }}; }
         .copyright { margin-top: 8px; }
+        {%- if preview %}
+        .placeholder { font-style: italic; opacity: 0.7; }
+        {%- endif %}
         .rule { width: 48px; height: 2px; line-height: 2px; font-size: 0; margin-bottom: 8px; background: {{ mail.accent|raw }}; }
         .preheader { display: none; max-height: 0; overflow: hidden; opacity: 0; }
         @media only screen and (max-width: 480px) {
@@ -88,27 +94,35 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
 </head>
 <body>
     <div class="preheader">{{ subject }}</div>
-    <div class="page" dir="{{ direction }}" lang="{{ {eng: 'en', fre: 'fr', ara: 'ar'}[language|slice(0, 3)]|default('en') }}">
+    <div class="page" dir="{{ direction }}" lang="{{ {eng: 'en', fre: 'fr', ara: 'ar'}[language|slice(0, 3)]|default('en') }}"{% if preview %} data-slot="page"{% endif %}>
         <div class="container">
-            <div class="card">
+            <div class="card"{% if preview %} data-slot="card"{% endif %}>
                 {% block header %}
-                    <div class="hero">
+                    <div class="hero"{% if preview %} data-slot="band"{% endif %}>
                         {% block brand %}
                             {% if has_brand %}
-                                <div class="brandrow">
+                                <div class="brandrow"{% if preview %} data-slot="brand"{% endif %}>
                                     {% if mail.logo != '' %}
                                         <img class="logo" src="{{ mail.logo }}" alt="{{ mail.name }}" height="40">
                                     {% elseif mail.name != '' %}
                                         <span class="mark"><span class="dot"></span></span><span class="brand">{{ mail.name }}</span>
+                                    {% elseif preview %}
+                                        <span class="mark"><span class="dot"></span></span><span class="brand placeholder">{{ 'mail.preview.brand'|trans({}, 'masilia_ibexa_form_builder') }}</span>
                                     {% endif %}
-                                    {% if texts.tagline|default('') != '' %}<div class="tagline">{{ texts.tagline }}</div>{% endif %}
+                                    {% if texts.tagline|default('') != '' %}
+                                        <div class="tagline"{% if preview %} data-slot="tagline"{% endif %}>{{ texts.tagline }}</div>
+                                    {% elseif preview %}
+                                        <div class="tagline placeholder" data-slot="tagline">{{ 'mail.preview.tagline'|trans({}, 'masilia_ibexa_form_builder') }}</div>
+                                    {% endif %}
                                 </div>
                             {% endif %}
                         {% endblock %}
+                        {% if preview %}<div data-slot="title">{% endif %}
                         {% block title %}{% endblock %}
+                        {% if preview %}</div>{% endif %}
                     </div>
                 {% endblock %}
-                <div class="content">
+                <div class="content"{% if preview %} data-slot="content"{% endif %}>
                     {% block content %}
                         {% block answers %}
                             <table class="answers" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -148,11 +162,19 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
                     {% endblock %}
                 </div>
                 {% block footer %}
-                    {% if footer_line != '' or texts.copyright|default('') != '' %}
-                        <div class="footer">
+                    {% if footer_line != '' or texts.copyright|default('') != '' or preview %}
+                        <div class="footer"{% if preview %} data-slot="footer"{% endif %}>
                             {% if mail.accent != '' %}<div class="rule">&nbsp;</div>{% endif %}
-                            {% if footer_line != '' %}{{ footer_line }}{% endif %}
-                            {% if texts.copyright|default('') != '' %}<div class="copyright">{{ texts.copyright }}</div>{% endif %}
+                            {% if footer_line != '' %}
+                                {{ footer_line }}
+                            {% elseif preview %}
+                                <span class="placeholder">{{ 'mail.preview.footer'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                            {% endif %}
+                            {% if texts.copyright|default('') != '' %}
+                                <div class="copyright"{% if preview %} data-slot="copyright"{% endif %}>{{ texts.copyright }}</div>
+                            {% elseif preview %}
+                                <div class="copyright placeholder" data-slot="copyright">{{ 'mail.preview.copyright'|trans({}, 'masilia_ibexa_form_builder') }}</div>
+                            {% endif %}
                         </div>
                     {% endif %}
                 {% endblock %}
