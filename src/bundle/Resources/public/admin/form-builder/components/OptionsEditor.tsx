@@ -4,9 +4,9 @@ import { buttonClassName } from '@masilia-admin-kit/buttons';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { InlineInput } from '@masilia-admin-kit/Field';
 
-import { useBuilder } from '../context';
+import { useBuilder } from '../hooks/useBuilder';
 import { slug } from '../lib/ids';
-import type { Choice } from '../lib/model';
+import type { Choice } from '../types/definition';
 
 interface OptionsEditorProps {
     options: Choice[];

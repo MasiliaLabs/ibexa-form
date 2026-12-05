@@ -83,3 +83,6 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'problem.copy_needs_reply': "A copy to the visitor needs the question that holds their address.",
     'problem.location_missing': "The confirmation leads to a page: choose it.",
 };
+
+/** The domain of the translations of the builder (the admin translates its texts by it) */
+export const DOMAIN = 'masilia_ibexa_form_builder';

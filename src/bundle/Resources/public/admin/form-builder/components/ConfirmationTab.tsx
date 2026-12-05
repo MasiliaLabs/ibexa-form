@@ -5,8 +5,8 @@ import { RadioGroupField } from '@masilia-admin-kit/RadioGroup';
 import { UdwPicker } from '@masilia-admin-kit/UdwPicker';
 import type { PickedView } from '@masilia-admin-kit/UdwPicker';
 
-import { useBuilder } from '../context';
-import type { Confirmation, Definition } from '../lib/model';
+import { useBuilder } from '../hooks/useBuilder';
+import type { Confirmation, Definition } from '../types/definition';
 import { setConfirmation } from '../lib/ops';
 
 interface ConfirmationTabProps {

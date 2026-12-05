@@ -5,10 +5,10 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { InlineInput } from '@masilia-admin-kit/Field';
 
-import { useBuilder } from '../context';
+import { useBuilder } from '../hooks/useBuilder';
 import { fieldDragId, stepDropId } from '../lib/drop';
-import type { Field, Step } from '../lib/model';
-import type { Problem } from '../lib/problems';
+import type { Field, Step } from '../types/definition';
+import type { Problem } from '../types/problems';
 import { FieldCard } from './FieldCard';
 
 interface StepPanelProps {

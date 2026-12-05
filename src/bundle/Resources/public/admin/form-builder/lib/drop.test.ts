@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { fieldDragId, kindDragId, parseDragId, resolveDrop, stepDropId } from './drop';
-import type { Definition } from './model';
+import type { Definition } from '../types/definition';
 import { emptyDefinition } from './model';
 
 function field(id: string, step: string) {

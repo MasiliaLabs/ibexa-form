@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { createTranslator } from '@masilia-admin-kit/i18n';
 import { Tabs } from '@masilia-admin-kit/Tabs';
@@ -6,16 +6,13 @@ import { Tabs } from '@masilia-admin-kit/Tabs';
 import { ConfirmationTab } from './components/ConfirmationTab';
 import { NotificationsTab } from './components/NotificationsTab';
 import { QuestionsTab } from './components/QuestionsTab';
-import { BuilderContext } from './context';
-import { DEFAULTS } from './i18n/messages';
-import type { KindInfo } from './lib/catalog';
+import { BuilderContext } from './hooks/useBuilder';
+import { useDefinition } from './hooks/useDefinition';
+import { DEFAULTS, DOMAIN } from './i18n/messages';
 import { initialMode } from './lib/mode';
-import type { Mode } from './lib/mode';
 import { findProblems } from './lib/problems';
-import { parseDefinition, serializeDefinition } from './lib/model';
-import type { Definition } from './lib/model';
-
-export const DOMAIN = 'masilia_ibexa_form_builder';
+import type { KindInfo } from './types/catalog';
+import type { Mode } from './types/mode';
 
 interface FormBuilderProps {
     /** What the input holds: the JSON of the definition, or nothing */
@@ -30,26 +27,11 @@ interface FormBuilderProps {
 /** The builder of a form: its questions and steps, what follows a submission, and who is told. It writes the definition as it is built. */
 export function FormBuilder({ initial, catalog, udw, onChange }: FormBuilderProps): React.ReactElement {
     const t = useMemo(() => createTranslator(DEFAULTS, DOMAIN), []);
-    const current = useRef<Definition>(parseDefinition(initial));
-    const [definition, setDefinition] = useState<Definition>(current.current);
+    const { definition, apply } = useDefinition(initial, onChange);
     const [tab, setTab] = useState('questions');
-    const [selectedStep, setSelectedStep] = useState<string>(current.current.steps[0].id);
-    const [chosenMode, setMode] = useState<Mode>(initialMode(current.current));
+    const [selectedStep, setSelectedStep] = useState<string>(definition.steps[0].id);
+    const [chosenMode, setMode] = useState<Mode>(initialMode(definition));
     const [openField, setOpenField] = useState<string | null>(null);
-
-    /** A change to the definition: it is kept, shown, and written to the input. Nothing is written until the editor changes something. */
-    const apply = useCallback(
-        (change: (definition: Definition) => Definition): void => {
-            const next = change(current.current);
-            if (next === current.current) {
-                return;
-            }
-            current.current = next;
-            setDefinition(next);
-            onChange(serializeDefinition(next));
-        },
-        [onChange],
-    );
 
     const problems = useMemo(() => findProblems(definition, catalog), [definition, catalog]);
     // A simple form has a single step: a definition that has more (it was not built here) is shown as what it is, never with its steps hidden.

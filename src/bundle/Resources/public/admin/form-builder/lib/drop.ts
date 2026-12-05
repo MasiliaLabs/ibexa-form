@@ -1,4 +1,4 @@
-import type { Definition } from './model';
+import type { Definition } from '../types/definition';
 import { fieldsOf, findField } from './ops';
 
 /** What is dragged and what it is dropped on are named by an id the drag and drop library carries. */

@@ -1,15 +1,7 @@
-import type { Definition } from './model';
+import type { KindInfo } from '../types/catalog';
+import type { Definition } from '../types/definition';
+import type { Problem } from '../types/problems';
 import { kindOf } from './catalog';
-import type { KindInfo } from './catalog';
-
-/** What is wrong with a definition, as the PHP side would say it when the content is published: the editor learns it as they build. */
-export interface Problem {
-    /** The translation key of what is wrong */
-    key: string;
-    params: Record<string, string | number>;
-    /** The question it is about, or `questions`, `confirmation`, `notifications` */
-    target: string;
-}
 
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

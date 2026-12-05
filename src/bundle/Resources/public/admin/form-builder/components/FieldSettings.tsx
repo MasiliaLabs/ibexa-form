@@ -1,12 +1,12 @@
 import React from 'react';
 
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
 import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
 import { ToggleField } from '@masilia-admin-kit/Toggle';
 
-import { settingLabel, useBuilder } from '../context';
-import type { KindInfo, SettingInfo } from '../lib/catalog';
-import type { Choice, Field } from '../lib/model';
+import { useBuilder } from '../hooks/useBuilder';
+import { settingLabel } from '../lib/labels';
+import type { KindInfo, SettingInfo } from '../types/catalog';
+import type { Choice, Field } from '../types/definition';
 import { OptionsEditor } from './OptionsEditor';
 
 /** The kinds that show an example in their field. */
@@ -90,23 +90,6 @@ function SettingControl({ kind, setting, value, onChange }: SettingControlProps)
             value={typeof value === 'string' ? value : ''}
             placeholder={setting.type === 'date' ? 'YYYY-MM-DD' : undefined}
             onChange={(text) => onChange(text === '' ? undefined : text)}
-        />
-    );
-}
-
-/** The choice of the question that holds the visitor's address (the e-mail questions). */
-export function ReplyToDropdown({ fields, value, onChange }: { fields: Field[]; value: string | null; onChange: (id: string | null) => void }): React.ReactElement {
-    const { t } = useBuilder();
-    const options = fields.filter((field) => field.kind === 'email').map((field) => ({ value: field.id, label: field.label !== '' ? field.label : t('builder.field.untitled') }));
-
-    return (
-        <DropdownField
-            label={t('builder.notifications.reply_to')}
-            hint={t('builder.notifications.reply_hint')}
-            value={value ?? ''}
-            options={options}
-            emptyLabel={t('builder.notifications.reply_none')}
-            onChange={(id) => onChange(id === '' ? null : id)}
         />
     );
 }

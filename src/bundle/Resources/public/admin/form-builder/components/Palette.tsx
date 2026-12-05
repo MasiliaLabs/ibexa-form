@@ -4,8 +4,9 @@ import { CSS } from '@dnd-kit/utilities';
 
 import { IconSvg } from '@masilia-admin-kit/IconSvg';
 
-import { kindLabel, useBuilder } from '../context';
-import type { KindInfo } from '../lib/catalog';
+import { useBuilder } from '../hooks/useBuilder';
+import { kindLabel } from '../lib/labels';
+import type { KindInfo } from '../types/catalog';
 import { kindDragId } from '../lib/drop';
 
 /** A kind of question: drag it into a step, or click it to add it. */

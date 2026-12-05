@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
 import { ToggleField } from '@masilia-admin-kit/Toggle';
 
-import { useBuilder } from '../context';
-import type { Definition } from '../lib/model';
+import { useBuilder } from '../hooks/useBuilder';
+import type { Definition } from '../types/definition';
 import { parseRecipients, setNotifications, setStore } from '../lib/ops';
-import { ReplyToDropdown } from './FieldSettings';
+import { ReplyToDropdown } from './ReplyToDropdown';
 
 interface NotificationsTabProps {
     definition: Definition;

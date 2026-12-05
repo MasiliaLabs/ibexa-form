@@ -1,10 +1,5 @@
-import type { Definition } from './model';
-
-/**
- * The two ways to build a form. Nothing of it is stored: a simple form is a definition with a single step, one that goes through
- * several steps has several, and the editor chooses which of the two is shown.
- */
-export type Mode = 'simple' | 'multi';
+import type { Definition } from '../types/definition';
+import type { Mode } from '../types/mode';
 
 /**
  * The mode a definition is opened in: several steps, or a single step that has a title (the visitor reads it: the editor must see it),

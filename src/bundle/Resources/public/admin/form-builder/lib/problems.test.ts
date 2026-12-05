@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { KindInfo } from './catalog';
-import type { Definition, Field } from './model';
+import type { KindInfo } from '../types/catalog';
+import type { Definition, Field } from '../types/definition';
 import { emptyDefinition } from './model';
 import { findProblems, isAddress } from './problems';
 

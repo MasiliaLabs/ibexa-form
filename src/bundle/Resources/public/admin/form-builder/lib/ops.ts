@@ -1,6 +1,6 @@
-import type { Choice, Confirmation, Definition, Field, Notifications, Settings, Step } from './model';
+import type { Choice, Confirmation, Definition, Field, Notifications, Settings, Step } from '../types/definition';
 import { uniqueId } from './ids';
-import type { KindInfo } from './catalog';
+import type { KindInfo } from '../types/catalog';
 
 /**
  * What is done to a definition. Every function gives a new definition and leaves the one it was given as it was; the questions stay

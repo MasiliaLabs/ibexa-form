@@ -5,9 +5,10 @@ import { CSS } from '@dnd-kit/utilities';
 import { IconButton } from '@masilia-admin-kit/IconButton';
 import { IconSvg } from '@masilia-admin-kit/IconSvg';
 
-import { kindLabel, useBuilder } from '../context';
+import { useBuilder } from '../hooks/useBuilder';
+import { kindLabel } from '../lib/labels';
 import { fieldDragId } from '../lib/drop';
-import type { Field } from '../lib/model';
+import type { Field } from '../types/definition';
 import { kindOf } from '../lib/catalog';
 import { FieldSettings } from './FieldSettings';
 

@@ -8,14 +8,15 @@ import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { TextField } from '@masilia-admin-kit/Field';
 import { SegmentedField } from '@masilia-admin-kit/Segmented';
 
-import { kindLabel, useBuilder } from '../context';
+import { useBuilder } from '../hooks/useBuilder';
+import { kindLabel } from '../lib/labels';
 import { kindOf } from '../lib/catalog';
-import type { KindInfo } from '../lib/catalog';
+import type { KindInfo } from '../types/catalog';
 import { parseDragId, resolveDrop } from '../lib/drop';
-import type { Mode } from '../lib/mode';
-import type { Definition } from '../lib/model';
+import type { Mode } from '../types/mode';
+import type { Definition } from '../types/definition';
 import { addField, addStep, duplicateField, fieldsOf, mergeLoses, mergeSteps, moveField, moveFieldBy, moveStep, removeField, removeStep, renameStep, setSetting, setSubmitLabel, updateField } from '../lib/ops';
-import type { Problem } from '../lib/problems';
+import type { Problem } from '../types/problems';
 import { Palette } from './Palette';
 import { StepPanel } from './StepPanel';
 
