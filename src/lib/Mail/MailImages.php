@@ -109,12 +109,24 @@ final readonly class MailImages
      */
     public static function absolute(string $uri, string $origin): string
     {
+        $path = $uri;
+        $query = '';
         if (preg_match('#^https?://#i', $uri) === 1) {
             $file = parse_url($uri);
-
-            return is_array($file) ? $origin.($file['path'] ?? '/').(isset($file['query']) ? '?'.$file['query'] : '') : $uri;
+            if (!is_array($file)) {
+                return $uri;
+            }
+            $path = $file['path'] ?? '/';
+            $query = isset($file['query']) ? '?'.$file['query'] : '';
+        } elseif (str_contains($uri, '?')) {
+            [$path, $rest] = explode('?', $uri, 2);
+            $query = '?'.$rest;
         }
 
-        return $origin.'/'.ltrim($uri, '/');
+        // A file name that came from an old site may hold a quote or a bracket: each segment is written as an address is, so the address
+        // can be put in a style or an attribute whatever the name was.
+        $segments = array_map(static fn (string $segment): string => rawurlencode(rawurldecode($segment)), explode('/', ltrim($path, '/')));
+
+        return $origin.'/'.implode('/', $segments).$query;
     }
 }

@@ -897,6 +897,551 @@
         <target>Sent from a form of %site%</target>
         <note>key: mail.footer</note>
       </trans-unit>
+      <trans-unit id="mails.ui.title" resname="mails.ui.title">
+        <source>Form mails</source>
+        <target>Form mails</target>
+        <note>key: mails.ui.title</note>
+      </trans-unit>
+      <trans-unit id="mails.ui.intro" resname="mails.ui.intro">
+        <source>How the mails of the forms look and what they say, for each site. What is not set here comes from the config and from the package.</source>
+        <target>How the mails of the forms look and what they say, for each site. What is not set here comes from the config and from the package.</target>
+        <note>key: mails.ui.intro</note>
+      </trans-unit>
+      <trans-unit id="mails.ui.loading" resname="mails.ui.loading">
+        <source>Loading…</source>
+        <target>Loading…</target>
+        <note>key: mails.ui.loading</note>
+      </trans-unit>
+      <trans-unit id="mails.ui.failed" resname="mails.ui.failed">
+        <source>The request failed.</source>
+        <target>The request failed.</target>
+        <note>key: mails.ui.failed</note>
+      </trans-unit>
+      <trans-unit id="mails.ui.load_failed" resname="mails.ui.load_failed">
+        <source>The mails could not be loaded.</source>
+        <target>The mails could not be loaded.</target>
+        <note>key: mails.ui.load_failed</note>
+      </trans-unit>
+      <trans-unit id="mails.ui.back" resname="mails.ui.back">
+        <source>The sites</source>
+        <target>The sites</target>
+        <note>key: mails.ui.back</note>
+      </trans-unit>
+      <trans-unit id="mails.list.title" resname="mails.list.title">
+        <source>Sites</source>
+        <target>Sites</target>
+        <note>key: mails.list.title</note>
+      </trans-unit>
+      <trans-unit id="mails.list.empty" resname="mails.list.empty">
+        <source>There is no site.</source>
+        <target>There is no site.</target>
+        <note>key: mails.list.empty</note>
+      </trans-unit>
+      <trans-unit id="mails.list.column.site" resname="mails.list.column.site">
+        <source>Site</source>
+        <target>Site</target>
+        <note>key: mails.list.column.site</note>
+      </trans-unit>
+      <trans-unit id="mails.list.column.design" resname="mails.list.column.design">
+        <source>Design</source>
+        <target>Design</target>
+        <note>key: mails.list.column.design</note>
+      </trans-unit>
+      <trans-unit id="mails.list.column.state" resname="mails.list.column.state">
+        <source>Mails</source>
+        <target>Mails</target>
+        <note>key: mails.list.column.state</note>
+      </trans-unit>
+      <trans-unit id="mails.list.column.actions" resname="mails.list.column.actions">
+        <source>Actions</source>
+        <target>Actions</target>
+        <note>key: mails.list.column.actions</note>
+      </trans-unit>
+      <trans-unit id="mails.list.state.custom" resname="mails.list.state.custom">
+        <source>Set in the admin</source>
+        <target>Set in the admin</target>
+        <note>key: mails.list.state.custom</note>
+      </trans-unit>
+      <trans-unit id="mails.list.state.default" resname="mails.list.state.default">
+        <source>Config and defaults</source>
+        <target>Config and defaults</target>
+        <note>key: mails.list.state.default</note>
+      </trans-unit>
+      <trans-unit id="mails.list.edit" resname="mails.list.edit">
+        <source>Set the mails of %name%</source>
+        <target>Set the mails of %name%</target>
+        <note>key: mails.list.edit</note>
+      </trans-unit>
+      <trans-unit id="mails.tab.label" resname="mails.tab.label">
+        <source>Parts of the mails</source>
+        <target>Parts of the mails</target>
+        <note>key: mails.tab.label</note>
+      </trans-unit>
+      <trans-unit id="mails.tab.identity" resname="mails.tab.identity">
+        <source>Identity</source>
+        <target>Identity</target>
+        <note>key: mails.tab.identity</note>
+      </trans-unit>
+      <trans-unit id="mails.tab.colours" resname="mails.tab.colours">
+        <source>Colours</source>
+        <target>Colours</target>
+        <note>key: mails.tab.colours</note>
+      </trans-unit>
+      <trans-unit id="mails.tab.typography" resname="mails.tab.typography">
+        <source>Type</source>
+        <target>Type</target>
+        <note>key: mails.tab.typography</note>
+      </trans-unit>
+      <trans-unit id="mails.tab.texts" resname="mails.tab.texts">
+        <source>Texts</source>
+        <target>Texts</target>
+        <note>key: mails.tab.texts</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.name" resname="mails.identity.name">
+        <source>Name of the site</source>
+        <target>Name of the site</target>
+        <note>key: mails.identity.name</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.name.hint" resname="mails.identity.name.hint">
+        <source>Beside the ring of the logo, and in the footer. Empty: the name of the config.</source>
+        <target>Beside the ring of the logo, and in the footer. Empty: the name of the config.</target>
+        <note>key: mails.identity.name.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.logo" resname="mails.identity.logo">
+        <source>Logo</source>
+        <target>Logo</target>
+        <note>key: mails.identity.logo</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.logo.hint" resname="mails.identity.logo.hint">
+        <source>An image of the content. It takes the place of the ring and of the name in the band.</source>
+        <target>An image of the content. It takes the place of the ring and of the name in the band.</target>
+        <note>key: mails.identity.logo.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.hero" resname="mails.identity.hero">
+        <source>Image behind the title</source>
+        <target>Image behind the title</target>
+        <note>key: mails.identity.hero</note>
+      </trans-unit>
+      <trans-unit id="mails.identity.hero.hint" resname="mails.identity.hero.hint">
+        <source>The colour of the band is behind it. A light image makes the title hard to read.</source>
+        <target>The colour of the band is behind it. A light image makes the title hard to read.</target>
+        <note>key: mails.identity.hero.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.hero.default" resname="mails.hero.default">
+        <source>As the config</source>
+        <target>As the config</target>
+        <note>key: mails.hero.default</note>
+      </trans-unit>
+      <trans-unit id="mails.hero.none" resname="mails.hero.none">
+        <source>None</source>
+        <target>None</target>
+        <note>key: mails.hero.none</note>
+      </trans-unit>
+      <trans-unit id="mails.hero.rings" resname="mails.hero.rings">
+        <source>Rings</source>
+        <target>Rings</target>
+        <note>key: mails.hero.rings</note>
+      </trans-unit>
+      <trans-unit id="mails.hero.content" resname="mails.hero.content">
+        <source>An image</source>
+        <target>An image</target>
+        <note>key: mails.hero.content</note>
+      </trans-unit>
+      <trans-unit id="mails.hero.image" resname="mails.hero.image">
+        <source>Image of the band</source>
+        <target>Image of the band</target>
+        <note>key: mails.hero.image</note>
+      </trans-unit>
+      <trans-unit id="mails.image.choose" resname="mails.image.choose">
+        <source>Choose an image</source>
+        <target>Choose an image</target>
+        <note>key: mails.image.choose</note>
+      </trans-unit>
+      <trans-unit id="mails.image.change" resname="mails.image.change">
+        <source>Change</source>
+        <target>Change</target>
+        <note>key: mails.image.change</note>
+      </trans-unit>
+      <trans-unit id="mails.image.clear" resname="mails.image.clear">
+        <source>Remove</source>
+        <target>Remove</target>
+        <note>key: mails.image.clear</note>
+      </trans-unit>
+      <trans-unit id="mails.image.empty" resname="mails.image.empty">
+        <source>No image chosen</source>
+        <target>No image chosen</target>
+        <note>key: mails.image.empty</note>
+      </trans-unit>
+      <trans-unit id="mails.image.unavailable" resname="mails.image.unavailable">
+        <source>The image picker cannot be opened on this page.</source>
+        <target>The image picker cannot be opened on this page.</target>
+        <note>key: mails.image.unavailable</note>
+      </trans-unit>
+      <trans-unit id="mails.image.gone" resname="mails.image.gone">
+        <source>This image cannot be shown here: it may be gone, or you may not read it.</source>
+        <target>This image cannot be shown here: it may be gone, or you may not read it.</target>
+        <note>key: mails.image.gone</note>
+      </trans-unit>
+      <trans-unit id="mails.image.udw" resname="mails.image.udw">
+        <source>Choose an image</source>
+        <target>Choose an image</target>
+        <note>key: mails.image.udw</note>
+      </trans-unit>
+      <trans-unit id="mails.image.thumb" resname="mails.image.thumb">
+        <source>Preview of %name%</source>
+        <target>Preview of %name%</target>
+        <note>key: mails.image.thumb</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.primary" resname="mails.colour.primary">
+        <source>Band and labels</source>
+        <target>Band and labels</target>
+        <note>key: mails.colour.primary</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.primary.hint" resname="mails.colour.primary.hint">
+        <source>The colour of the band, of the labels of the answers and of the tick.</source>
+        <target>The colour of the band, of the labels of the answers and of the tick.</target>
+        <note>key: mails.colour.primary.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.contrast" resname="mails.colour.contrast">
+        <source>Text on the band</source>
+        <target>Text on the band</target>
+        <note>key: mails.colour.contrast</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.accent" resname="mails.colour.accent">
+        <source>Accent</source>
+        <target>Accent</target>
+        <note>key: mails.colour.accent</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.accent.hint" resname="mails.colour.accent.hint">
+        <source>The ring of the logo and the rule of the footer. Empty: a white ring and no rule.</source>
+        <target>The ring of the logo and the rule of the footer. Empty: a white ring and no rule.</target>
+        <note>key: mails.colour.accent.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.text" resname="mails.colour.text">
+        <source>Text</source>
+        <target>Text</target>
+        <note>key: mails.colour.text</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.muted" resname="mails.colour.muted">
+        <source>Small text</source>
+        <target>Small text</target>
+        <note>key: mails.colour.muted</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.background" resname="mails.colour.background">
+        <source>Background</source>
+        <target>Background</target>
+        <note>key: mails.colour.background</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.surface" resname="mails.colour.surface">
+        <source>The mail</source>
+        <target>The mail</target>
+        <note>key: mails.colour.surface</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.surface.hint" resname="mails.colour.surface.hint">
+        <source>The colour of the card that holds the answers.</source>
+        <target>The colour of the card that holds the answers.</target>
+        <note>key: mails.colour.surface.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.colour.default" resname="mails.colour.default">
+        <source>By default: %value%</source>
+        <target>By default: %value%</target>
+        <note>key: mails.colour.default</note>
+      </trans-unit>
+      <trans-unit id="mails.color.pick" resname="mails.color.pick">
+        <source>Pick a colour</source>
+        <target>Pick a colour</target>
+        <note>key: mails.color.pick</note>
+      </trans-unit>
+      <trans-unit id="mails.color.invalid" resname="mails.color.invalid">
+        <source>A colour is written #rgb or #rrggbb.</source>
+        <target>A colour is written #rgb or #rrggbb.</target>
+        <note>key: mails.color.invalid</note>
+      </trans-unit>
+      <trans-unit id="mails.color.reset" resname="mails.color.reset">
+        <source>Back to the default</source>
+        <target>Back to the default</target>
+        <note>key: mails.color.reset</note>
+      </trans-unit>
+      <trans-unit id="mails.color.swatches" resname="mails.color.swatches">
+        <source>Colours to start from</source>
+        <target>Colours to start from</target>
+        <note>key: mails.color.swatches</note>
+      </trans-unit>
+      <trans-unit id="mails.warn.band" resname="mails.warn.band">
+        <source>The text of the band is hard to read on its colour (contrast %ratio%:1; 4.5:1 is advised).</source>
+        <target>The text of the band is hard to read on its colour (contrast %ratio%:1; 4.5:1 is advised).</target>
+        <note>key: mails.warn.band</note>
+      </trans-unit>
+      <trans-unit id="mails.warn.label" resname="mails.warn.label">
+        <source>The labels are hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</source>
+        <target>The labels are hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</target>
+        <note>key: mails.warn.label</note>
+      </trans-unit>
+      <trans-unit id="mails.warn.text" resname="mails.warn.text">
+        <source>The text is hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</source>
+        <target>The text is hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</target>
+        <note>key: mails.warn.text</note>
+      </trans-unit>
+      <trans-unit id="mails.warn.muted" resname="mails.warn.muted">
+        <source>The small text is hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</source>
+        <target>The small text is hard to read on the mail (contrast %ratio%:1; 4.5:1 is advised).</target>
+        <note>key: mails.warn.muted</note>
+      </trans-unit>
+      <trans-unit id="mails.type.font" resname="mails.type.font">
+        <source>Font of the mail</source>
+        <target>Font of the mail</target>
+        <note>key: mails.type.font</note>
+      </trans-unit>
+      <trans-unit id="mails.type.heading_font" resname="mails.type.heading_font">
+        <source>Font of the title</source>
+        <target>Font of the title</target>
+        <note>key: mails.type.heading_font</note>
+      </trans-unit>
+      <trans-unit id="mails.type.font.hint" resname="mails.type.font.hint">
+        <source>A mail client shows a font only if it has it: each choice ends with fonts that every system has.</source>
+        <target>A mail client shows a font only if it has it: each choice ends with fonts that every system has.</target>
+        <note>key: mails.type.font.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.type.custom" resname="mails.type.custom">
+        <source>Other…</source>
+        <target>Other…</target>
+        <note>key: mails.type.custom</note>
+      </trans-unit>
+      <trans-unit id="mails.type.custom_field" resname="mails.type.custom_field">
+        <source>Fonts, as in CSS</source>
+        <target>Fonts, as in CSS</target>
+        <note>key: mails.type.custom_field</note>
+      </trans-unit>
+      <trans-unit id="mails.font.system" resname="mails.font.system">
+        <source>System</source>
+        <target>System</target>
+        <note>key: mails.font.system</note>
+      </trans-unit>
+      <trans-unit id="mails.font.inter" resname="mails.font.inter">
+        <source>Inter</source>
+        <target>Inter</target>
+        <note>key: mails.font.inter</note>
+      </trans-unit>
+      <trans-unit id="mails.font.source" resname="mails.font.source">
+        <source>Source Sans 3</source>
+        <target>Source Sans 3</target>
+        <note>key: mails.font.source</note>
+      </trans-unit>
+      <trans-unit id="mails.font.georgia" resname="mails.font.georgia">
+        <source>Georgia (serif)</source>
+        <target>Georgia (serif)</target>
+        <note>key: mails.font.georgia</note>
+      </trans-unit>
+      <trans-unit id="mails.font.playfair" resname="mails.font.playfair">
+        <source>Playfair Display</source>
+        <target>Playfair Display</target>
+        <note>key: mails.font.playfair</note>
+      </trans-unit>
+      <trans-unit id="mails.type.radius" resname="mails.type.radius">
+        <source>Corners</source>
+        <target>Corners</target>
+        <note>key: mails.type.radius</note>
+      </trans-unit>
+      <trans-unit id="mails.radius.square" resname="mails.radius.square">
+        <source>Square</source>
+        <target>Square</target>
+        <note>key: mails.radius.square</note>
+      </trans-unit>
+      <trans-unit id="mails.radius.slight" resname="mails.radius.slight">
+        <source>Slight</source>
+        <target>Slight</target>
+        <note>key: mails.radius.slight</note>
+      </trans-unit>
+      <trans-unit id="mails.radius.round" resname="mails.radius.round">
+        <source>Round</source>
+        <target>Round</target>
+        <note>key: mails.radius.round</note>
+      </trans-unit>
+      <trans-unit id="mails.radius.full" resname="mails.radius.full">
+        <source>Very round</source>
+        <target>Very round</target>
+        <note>key: mails.radius.full</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.language" resname="mails.texts.language">
+        <source>Language</source>
+        <target>Language</target>
+        <note>key: mails.texts.language</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.hint" resname="mails.texts.hint">
+        <source>Written for each language of the site. What is left empty is the text of the package.</source>
+        <target>Written for each language of the site. What is left empty is the text of the package.</target>
+        <note>key: mails.texts.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.tagline" resname="mails.texts.tagline">
+        <source>Tagline</source>
+        <target>Tagline</target>
+        <note>key: mails.texts.tagline</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.tagline.hint" resname="mails.texts.tagline.hint">
+        <source>Under the name, in the band.</source>
+        <target>Under the name, in the band.</target>
+        <note>key: mails.texts.tagline.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.copyright" resname="mails.texts.copyright">
+        <source>Copyright</source>
+        <target>Copyright</target>
+        <note>key: mails.texts.copyright</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.copyright.hint" resname="mails.texts.copyright.hint">
+        <source>A line of the footer.</source>
+        <target>A line of the footer.</target>
+        <note>key: mails.texts.copyright.hint</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.team_footer" resname="mails.texts.team_footer">
+        <source>Footer of the mail to the team</source>
+        <target>Footer of the mail to the team</target>
+        <note>key: mails.texts.team_footer</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.recap_intro" resname="mails.texts.recap_intro">
+        <source>Title of the recap</source>
+        <target>Title of the recap</target>
+        <note>key: mails.texts.recap_intro</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.recap_footer" resname="mails.texts.recap_footer">
+        <source>Footer of the recap</source>
+        <target>Footer of the recap</target>
+        <note>key: mails.texts.recap_footer</note>
+      </trans-unit>
+      <trans-unit id="mails.texts.default" resname="mails.texts.default">
+        <source>By default: %text%</source>
+        <target>By default: %text%</target>
+        <note>key: mails.texts.default</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.title" resname="mails.preview.title">
+        <source>Preview</source>
+        <target>Preview</target>
+        <note>key: mails.preview.title</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.mail" resname="mails.preview.mail">
+        <source>Mail</source>
+        <target>Mail</target>
+        <note>key: mails.preview.mail</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.team" resname="mails.preview.team">
+        <source>To the team</source>
+        <target>To the team</target>
+        <note>key: mails.preview.team</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.recap" resname="mails.preview.recap">
+        <source>Recap to the visitor</source>
+        <target>Recap to the visitor</target>
+        <note>key: mails.preview.recap</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.language" resname="mails.preview.language">
+        <source>Language of the mail</source>
+        <target>Language of the mail</target>
+        <note>key: mails.preview.language</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.device" resname="mails.preview.device">
+        <source>Width</source>
+        <target>Width</target>
+        <note>key: mails.preview.device</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.desktop" resname="mails.preview.desktop">
+        <source>Desktop</source>
+        <target>Desktop</target>
+        <note>key: mails.preview.desktop</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.mobile" resname="mails.preview.mobile">
+        <source>Mobile</source>
+        <target>Mobile</target>
+        <note>key: mails.preview.mobile</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.failed" resname="mails.preview.failed">
+        <source>The preview could not be drawn.</source>
+        <target>The preview could not be drawn.</target>
+        <note>key: mails.preview.failed</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.frame" resname="mails.preview.frame">
+        <source>Preview of the mail</source>
+        <target>Preview of the mail</target>
+        <note>key: mails.preview.frame</note>
+      </trans-unit>
+      <trans-unit id="mails.preview.note" resname="mails.preview.note">
+        <source>Drawn with the real templates and a made-up submission: what the visitors get once it is saved.</source>
+        <target>Drawn with the real templates and a made-up submission: what the visitors get once it is saved.</target>
+        <note>key: mails.preview.note</note>
+      </trans-unit>
+      <trans-unit id="mails.action.save" resname="mails.action.save">
+        <source>Save</source>
+        <target>Save</target>
+        <note>key: mails.action.save</note>
+      </trans-unit>
+      <trans-unit id="mails.action.saving" resname="mails.action.saving">
+        <source>Saving…</source>
+        <target>Saving…</target>
+        <note>key: mails.action.saving</note>
+      </trans-unit>
+      <trans-unit id="mails.action.reset" resname="mails.action.reset">
+        <source>Back to the defaults</source>
+        <target>Back to the defaults</target>
+        <note>key: mails.action.reset</note>
+      </trans-unit>
+      <trans-unit id="mails.action.cancel" resname="mails.action.cancel">
+        <source>Cancel</source>
+        <target>Cancel</target>
+        <note>key: mails.action.cancel</note>
+      </trans-unit>
+      <trans-unit id="mails.action.unsaved" resname="mails.action.unsaved">
+        <source>Unsaved changes</source>
+        <target>Unsaved changes</target>
+        <note>key: mails.action.unsaved</note>
+      </trans-unit>
+      <trans-unit id="mails.reset.title" resname="mails.reset.title">
+        <source>Back to the defaults?</source>
+        <target>Back to the defaults?</target>
+        <note>key: mails.reset.title</note>
+      </trans-unit>
+      <trans-unit id="mails.reset.body" resname="mails.reset.body">
+        <source>What was set here for %name% is deleted: its mails are those of the config and of the package again.</source>
+        <target>What was set here for %name% is deleted: its mails are those of the config and of the package again.</target>
+        <note>key: mails.reset.body</note>
+      </trans-unit>
+      <trans-unit id="mails.flash.saved" resname="mails.flash.saved">
+        <source>The mails of %name% are saved.</source>
+        <target>The mails of %name% are saved.</target>
+        <note>key: mails.flash.saved</note>
+      </trans-unit>
+      <trans-unit id="mails.flash.reset" resname="mails.flash.reset">
+        <source>The mails of %name% are back to the defaults.</source>
+        <target>The mails of %name% are back to the defaults.</target>
+        <note>key: mails.flash.reset</note>
+      </trans-unit>
+      <trans-unit id="mails.leave.warning" resname="mails.leave.warning">
+        <source>You have unsaved changes.</source>
+        <target>You have unsaved changes.</target>
+        <note>key: mails.leave.warning</note>
+      </trans-unit>
+      <trans-unit id="mails.problems.title" resname="mails.problems.title">
+        <source>To fix before saving</source>
+        <target>To fix before saving</target>
+        <note>key: mails.problems.title</note>
+      </trans-unit>
+      <trans-unit id="mails.ids.dropdown.placeholder" resname="mails.ids.dropdown.placeholder">
+        <source>Select an item</source>
+        <target>Select an item</target>
+        <note>key: mails.ids.dropdown.placeholder</note>
+      </trans-unit>
+      <trans-unit id="mails.ids.dropdown.search.placeholder" resname="mails.ids.dropdown.search.placeholder">
+        <source>Search…</source>
+        <target>Search…</target>
+        <note>key: mails.ids.dropdown.search.placeholder</note>
+      </trans-unit>
+      <trans-unit id="mails.ids.clear_btn.label" resname="mails.ids.clear_btn.label">
+        <source>Clear</source>
+        <target>Clear</target>
+        <note>key: mails.ids.clear_btn.label</note>
+      </trans-unit>
+      <trans-unit id="mails.menu" resname="mails.menu">
+        <source>Form mails</source>
+        <target>Form mails</target>
+        <note>key: mails.menu</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

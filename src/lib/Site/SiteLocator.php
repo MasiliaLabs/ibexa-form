@@ -46,9 +46,12 @@ final readonly class SiteLocator
         return null;
     }
 
+    /** A site that has a siteaccess to speak for it; a site that has none (not served yet) is not one of the mails */
     public function find(string $identifier): ?Site
     {
-        return $this->sites->find($identifier);
+        $site = $this->sites->find($identifier);
+
+        return $site !== null && $site->siteaccesses !== [] ? $site : null;
     }
 
     /** @return list<Site> */

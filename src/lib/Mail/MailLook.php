@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaFormBuilder\Mail;
 
+use Doctrine\DBAL\Exception as DbalException;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
 use Masilia\IbexaFormBuilder\Settings\MailSettings;
@@ -40,7 +41,7 @@ final readonly class MailLook
     public function view(Site $site, string $languageCode, ?string $siteaccess = null, ?MailSettings $draft = null): MailView
     {
         $siteaccess ??= SiteScope::front($site);
-        $set = $draft ?? $this->store->find($site->identifier);
+        $set = $draft ?? $this->stored($site);
 
         $tokens = $this->settings->mailTokens($siteaccess);
         if ($set === null) {
@@ -63,6 +64,34 @@ final readonly class MailLook
         return new MailView($tokens, $this->texts->pick($set->texts, $languageCode, $site));
     }
 
+    /** An address made from a content goes into the style of the mail like any other value: it passes the same rules, or it is not used. */
+    private function checked(Site $site, string $key, ?string $address): ?string
+    {
+        if ($address === null) {
+            return null;
+        }
+        $problem = MailTokenRules::problem($key, $address);
+        if ($problem !== null) {
+            $this->logger->warning('The address of the image "{key}" of the mails of the site {site} is not used: {problem}', ['key' => $key, 'site' => $site->identifier, 'problem' => $problem]);
+
+            return null;
+        }
+
+        return $address;
+    }
+
+    /** What the admin set; the config alone when the table cannot be read (an update that came before its migration must not stop the mails) */
+    private function stored(Site $site): ?MailSettings
+    {
+        try {
+            return $this->store->find($site->identifier);
+        } catch (DbalException $e) {
+            $this->logger->error('The settings of the mails of the site {site} cannot be read (is the migration of masilia_form_mail_settings done?): {message}', ['site' => $site->identifier, 'message' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
     /**
      * @param array<string, string> $tokens
      *
@@ -71,7 +100,7 @@ final readonly class MailLook
     private function withImages(Site $site, MailSettings $set, array $tokens, ?string $siteaccess): array
     {
         if ($set->logo !== null) {
-            $logo = $this->images->url($site, $set->logo, $this->settings->logoVariation($siteaccess));
+            $logo = $this->checked($site, 'logo', $this->images->url($site, $set->logo, $this->settings->logoVariation($siteaccess)));
             if ($logo !== null) {
                 $tokens['logo'] = $logo;
             }
@@ -85,7 +114,7 @@ final readonly class MailLook
                 $tokens['hero'] = $this->images->rings($site) ?? $tokens['hero'];
                 break;
             case MailSettings::HERO_CONTENT:
-                $hero = $set->hero === null ? null : $this->images->url($site, $set->hero, $this->settings->heroVariation($siteaccess));
+                $hero = $set->hero === null ? null : $this->checked($site, 'hero', $this->images->url($site, $set->hero, $this->settings->heroVariation($siteaccess)));
                 $tokens['hero'] = $hero ?? $tokens['hero'];
                 break;
         }

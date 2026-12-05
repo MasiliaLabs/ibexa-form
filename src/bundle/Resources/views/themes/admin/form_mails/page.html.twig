@@ -1,0 +1,21 @@
+{# The page of the mails of the forms: the list of the sites, and the editor of the mails of one site. The skeleton is the admin kit's. #}
+{% extends '@ibexadesign/masilia_kit/page.html.twig' %}
+
+{% trans_default_domain 'masilia_ibexa_form_builder' %}
+
+{% set kit_title = site is not null ? site.name : 'mails.ui.title'|trans %}
+{% set kit_breadcrumbs = view == 'edit'
+    ? [{ url: path('masilia.form_mails.page'), value: 'mails.ui.title'|trans }, { value: site.name }]
+    : [{ value: 'mails.ui.title'|trans }] %}
+{% set kit_entry = 'masilia-form-mails-react' %}
+{% set kit_body_class = 'masilia-form-mails-view' %}
+{# The list sits in the container of the admin pages (the width, the margins and the card of every list of the admin); the editor of a
+   site has its own tabs and its preview, and no container. #}
+{% set kit_container = view == 'list' %}
+{# The actions of the editor, in the context menu of the admin: the app draws a button in each (ContextSlot, by these names). #}
+{% set kit_actions = view == 'edit' ? ['reset', 'save'] : [] %}
+{% set kit_root = {
+    id: 'masilia-form-mails-root',
+    data: { view: view, api: path('masilia.form_mails.api.sites'), 'list-url': path('masilia.form_mails.page') }
+        |merge(site is not null ? { site: site.identifier, udw: ibexa_udw_config('image_asset', {}) } : {}),
+} %}

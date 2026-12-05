@@ -87,7 +87,19 @@ A design that wants to style everything itself overrides `masilia_form/form.html
 
 A submission sends two mails, by the worker of the queue: one to the people the form names (`emails/masilia_form_submission.html.twig`: the subject as the title of the band with the reference, the answers with the size of the files) and, when the form says so, a recap to the visitor (`emails/masilia_form_recap.html.twig`: an intro as the title of the band and the answers, no size, no reference). Both extend one layout, `emails/masilia_form_layout.html.twig` (in `Resources/views/themes/standard/`), which has the blocks `style` (the CSS, in classes, put inline by `inline_css`: what mail clients read), `header` (the band, with the blocks `brand`, the logo or the ring and the name, and `title`, which each mail fills), `content` (the block `answers`: one table, one row per answer, the label on the left and the value on the right; a long text, a `textarea` or more than 60 characters, has the whole width under its label; a list is chips, a file is its name and, for the team, its size in grey, yes is a tick) and `footer`. On a small screen (480 px and less, in the clients that read `@media`) the margins shrink and the two columns stack. Mail clients read no flex, grid or svg: the layout is blocks, inline-blocks and one table, and each background has a plain colour before the image or the gradient. The font, the colour and the background are on a `div` of the mail as well as on `body`, and the direction is on it too: Gmail drops `html` and `body`.
 
-### Changing how they look
+### The admin page "Form mails"
+
+**Admin > Form mails** sets, for each site of the registry of sites (`masilia/ibexa-sites`), how its mails look and what they say, with the mail drawn beside the settings:
+
+- **Identity**: the name, the logo and the image behind the title (none, the rings of the package, or an image of the content). An image is picked with the native picker of Ibexa (`image_asset`: it opens in the Media, browses and searches the whole tree, shows the image when it is selected, and offers only what the person may read); the site keeps the **content**, and the address is made when a mail is sent (the variation in `mail.logo_variation`, `mail.hero_variation`, on the host of the site).
+- **Colours** and **type**: the colours of the tokens below (with a warning, never a refusal, when a text is hard to read on its colour), the fonts (each ends with fonts every system has) and the corners.
+- **Texts**, for each language of the site: a tagline (in the band), a copyright line (in the footer), the footers of the two mails and the title of the recap. What is empty is the translation of the package; a text written in one language only is used for the others.
+
+Saving is enough to put it live: the next mail of the site has it. **What the admin sets comes before the config (`mail.tokens`), which comes before the defaults of the package**; "Back to the defaults" deletes what was set for the site. The preview is the real template, in the design of the site, with a made-up submission (`POST /api/masilia/form-mails/sites/{site}/preview`, the same code as the worker). It needs the function `masilia_form/manage_mails` in a role. The structure of the mails (the blocks of the layout) is not in the admin: it stays in Twig, below.
+
+**Deploying**: run the migration (`ibexa:doctrine:migrations:migrate`, it creates `masilia_form_mail_settings`) before the new version sends mails; without the table the mails are sent with the config alone and the error is logged. The page needs the assets (`yarn encore`/`ibexa:encore:compile`, `assets:install`, `bazinga:js-translation:dump public/assets --merge-domains`).
+
+### Changing how they look in files
 
 From the common to the rare:
 

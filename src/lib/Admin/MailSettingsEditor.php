@@ -141,7 +141,11 @@ final readonly class MailSettingsEditor
             if ($value === '' || $value === null) {
                 continue;
             }
-            $problem = is_string($key) ? MailTokenRules::problem($key, $value) : 'Not a setting.';
+            $problem = match (true) {
+                !is_string($key) => 'Not a setting.',
+                $key === 'logo' || $key === 'hero' => 'Pick an image of the content: an address is the config\'s.',
+                default => MailTokenRules::problem($key, $value),
+            };
             if ($problem !== null) {
                 $problems[] = ['path' => 'tokens.'.$key, 'message' => $problem];
                 continue;

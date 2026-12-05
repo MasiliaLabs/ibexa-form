@@ -9,6 +9,7 @@ use Masilia\IbexaFormBuilder\Settings\MailSettings;
 use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailAdmin;
 use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,6 +33,7 @@ final class FormMailsApiControllerTest extends TestCase
             $this->mailEditor($this->store),
             $this->mailPreview($this->store),
             $this->mailImageInfo(),
+            new NullLogger(),
         );
         $container = new Container();
         $container->set('security.token_storage', new TokenStorage());

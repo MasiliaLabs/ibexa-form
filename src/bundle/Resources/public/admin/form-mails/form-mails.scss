@@ -1,0 +1,132 @@
+// The page of the mails of the forms. The components are the kit's (@masilia-admin-kit/kit); here is the layout of the page itself.
+@use '@masilia-admin-kit/kit';
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
+@use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
+
+.masilia-form-mails {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    padding: calculateRem(8px) 0 calculateRem(32px);
+    color: ibexa.$ibexa-color-dark;
+    font-size: ibexa.$ibexa-text-font-size;
+
+    code {
+        color: inherit;
+    }
+}
+
+.masilia-form-mails__back {
+    margin: 0 0 calculateRem(8px);
+}
+
+// The settings on the left, the mail on the right, which stays in view while the settings are scrolled; one under the other on a narrow screen.
+.masilia-form-mails__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: calculateRem(24px);
+    align-items: start;
+
+    @media (max-width: 1100px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.masilia-form-mails__tab {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(16px);
+    padding: calculateRem(16px) 0;
+}
+
+.masilia-form-mails__image {
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(8px);
+}
+
+.masilia-form-mails__thumb {
+    max-width: calculateRem(160px);
+    max-height: calculateRem(100px);
+    border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    border-radius: calculateRem(4px);
+    object-fit: contain;
+    background: ibexa.$ibexa-color-white;
+}
+
+.masilia-form-mails__gone {
+    margin: 0;
+    color: ibexa.$ibexa-color-danger;
+}
+
+.masilia-form-mails__preview {
+    position: sticky;
+    top: calculateRem(16px);
+    display: flex;
+    flex-direction: column;
+    gap: calculateRem(8px);
+
+    @media (max-width: 1100px) {
+        position: static;
+    }
+}
+
+.masilia-form-mails__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calculateRem(8px) calculateRem(16px);
+}
+
+.masilia-form-mails__stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: calculateRem(16px);
+    border: calculateRem(1px) solid ibexa.$ibexa-color-light;
+    border-radius: calculateRem(8px);
+    background: ibexa.$ibexa-color-light-100;
+}
+
+.masilia-form-mails__frame {
+    display: block;
+    height: calculateRem(760px);
+    border: 0;
+    background: ibexa.$ibexa-color-white;
+
+    &--desktop {
+        width: 100%;
+        max-width: calculateRem(660px);
+    }
+
+    &--mobile {
+        width: calculateRem(375px);
+        max-width: 100%;
+    }
+}
+
+.masilia-form-mails__loading {
+    position: absolute;
+    top: calculateRem(24px);
+    right: calculateRem(24px);
+    margin: 0;
+}
+
+.masilia-form-mails__error {
+    position: absolute;
+    top: calculateRem(24px);
+    left: calculateRem(24px);
+    right: calculateRem(24px);
+    z-index: 1;
+    margin: 0;
+    padding: calculateRem(8px) calculateRem(16px);
+    border-radius: calculateRem(4px);
+    color: ibexa.$ibexa-color-danger;
+    background: ibexa.$ibexa-color-white;
+}
+
+.masilia-form-mails__note {
+    margin: 0;
+    color: ibexa.$ibexa-color-dark-400;
+    font-size: ibexa.$ibexa-text-font-size-small;
+}

@@ -26,4 +26,8 @@ services:
         public: true
         tags: [controller.service_arguments]
     Masilia\Bundle\IbexaFormBuilder\EventListener\CsrfTokenSubscriber: ~
+    Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsController:
+        public: true
+        tags: [controller.service_arguments]
+    Masilia\Bundle\IbexaFormBuilder\EventListener\MainMenuBuilderListener: ~
 

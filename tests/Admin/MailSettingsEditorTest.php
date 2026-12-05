@@ -107,6 +107,11 @@ final class MailSettingsEditorTest extends TestCase
         self::assertSame('rings', $this->editor()->parse($this->site(), ['hero' => ['source' => 'rings']])->heroSource);
     }
 
+    public function testTheLogoAndTheHeroAreImagesOfTheContentNeverAddresses(): void
+    {
+        $this->assertProblems(['tokens' => ['logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/hero.png', 'primary' => '#111111']], ['tokens.logo', 'tokens.hero']);
+    }
+
     public function testTheTextsAreTrimmedAndTheEmptyOnesLeftOut(): void
     {
         $settings = $this->editor()->parse($this->site(), ['texts' => ['en' => ['copyright' => '  © 2026  ', 'tagline' => ''], 'fr' => []]]);

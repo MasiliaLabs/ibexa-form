@@ -14,6 +14,7 @@ use Masilia\IbexaFormBuilder\Admin\MailImageProblem;
 use Masilia\IbexaFormBuilder\Admin\MailPreview;
 use Masilia\IbexaFormBuilder\Admin\MailSettingsEditor;
 use Masilia\IbexaFormBuilder\Site\SiteLocator;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,6 +38,7 @@ final class FormMailsApiController extends Controller
         private readonly MailSettingsEditor $editor,
         private readonly MailPreview $preview,
         private readonly MailImageInfo $images,
+        private readonly LoggerInterface $logger,
     ) {
     }
 
@@ -119,7 +121,9 @@ final class FormMailsApiController extends Controller
         } catch (InvalidMailSettings $e) {
             return $this->error('invalid_settings', $e->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY, $e->problems);
         } catch (Throwable $e) {
-            return $this->error('preview_failed', $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            $this->logger->error('The preview of the mails of the site {site} failed: {message}', ['site' => $site, 'message' => $e->getMessage(), 'exception' => $e]);
+
+            return $this->error('preview_failed', 'The preview could not be drawn: see the logs.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 

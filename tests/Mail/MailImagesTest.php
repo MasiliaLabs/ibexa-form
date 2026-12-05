@@ -49,6 +49,14 @@ final class MailImagesTest extends TestCase
         self::assertSame('https://x.org/a.png', MailImages::absolute('a.png', 'https://x.org'));
     }
 
+    public function testAFileNameFromAnOldSiteIsWrittenAsAnAddressIsSoItCanGoInAStyle(): void
+    {
+        $address = MailImages::absolute("/var/site/storage/images/4/it's (old) logo.png", 'https://mattcch.ddev.site');
+
+        self::assertSame('https://mattcch.ddev.site/var/site/storage/images/4/it%27s%20%28old%29%20logo.png', $address);
+        self::assertSame('https://mattcch.ddev.site/var/a%20b.png?v=2', MailImages::absolute('/var/a%20b.png?v=2', 'https://mattcch.ddev.site'), 'what was encoded is not encoded twice, and the query is kept');
+    }
+
     public function testTheRingsAreServedByTheBundleOnTheHostOfTheSite(): void
     {
         self::assertSame('https://mattcch.ddev.site/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $this->mailImages()->rings($this->site()));

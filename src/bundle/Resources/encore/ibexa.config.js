@@ -9,4 +9,12 @@ module.exports = (Encore) => {
     Encore.addEntry('ibexa-admin-ui-masilia-form-submissions-css', [
         path.resolve(__dirname, '../public/admin/submissions/submissions.scss'),
     ]);
+
+    // The page "Form mails": how the mails of the forms look and what they say, for each site, with the preview of the mail.
+    Encore.addEntry('ibexa-admin-ui-masilia-form-mails-react-js', [
+        path.resolve(__dirname, '../public/admin/form-mails/index.tsx'),
+    ]);
+    Encore.addEntry('ibexa-admin-ui-masilia-form-mails-react-css', [
+        path.resolve(__dirname, '../public/admin/form-mails/form-mails.scss'),
+    ]);
 };

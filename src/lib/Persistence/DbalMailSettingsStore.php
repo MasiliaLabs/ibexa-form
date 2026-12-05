@@ -60,7 +60,7 @@ final readonly class DbalMailSettingsStore implements MailSettingsStore
 
         // update, then insert when nothing was updated: the same on every platform, without a transaction for a single row
         $updated = $this->connection->update(self::TABLE, $columns, ['site_identifier' => $settings->site]);
-        if ($updated === 0 && $this->connection->fetchOne('SELECT COUNT(*) FROM '.self::TABLE.' WHERE site_identifier = ?', [$settings->site]) === 0) {
+        if ($updated === 0 && (int) $this->connection->fetchOne('SELECT COUNT(*) FROM '.self::TABLE.' WHERE site_identifier = ?', [$settings->site]) === 0) {
             $this->connection->insert(self::TABLE, ['site_identifier' => $settings->site] + $columns);
         }
         $this->cache->deleteItem($this->key($settings->site));

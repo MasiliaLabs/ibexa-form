@@ -116,6 +116,35 @@ final class MailLookTest extends TestCase
         self::assertSame(['large', 'mail_hero'], $asked);
     }
 
+    public function testAnAddressMadeFromAContentIsCheckedLikeTheOthers(): void
+    {
+        // a hero address with a semicolon would close the declaration in the style: the rules of the tokens refuse it
+        self::assertFalse(\Masilia\IbexaFormBuilder\Settings\MailTokenRules::valid('hero', 'https://x.org/a.png;color:red'));
+        self::assertTrue(\Masilia\IbexaFormBuilder\Settings\MailTokenRules::valid('hero', 'https://x.org/var/it%27s.png'));
+    }
+
+    public function testATableThatCannotBeReadDoesNotStopTheMail(): void
+    {
+        $store = new class implements \Masilia\IbexaFormBuilder\Settings\MailSettingsStore {
+            public function find(string $site): ?MailSettings
+            {
+                throw new \Doctrine\DBAL\Exception('Table masilia_form_mail_settings doesn\'t exist');
+            }
+
+            public function save(MailSettings $settings): void
+            {
+            }
+
+            public function delete(string $site): void
+            {
+            }
+        };
+
+        $view = $this->mailLook($store, ['mail.tokens.primary' => '#065f46'])->view($this->site(), 'eng-GB');
+
+        self::assertSame('#065f46', $view->tokens['primary'], 'the config, as if the admin had set nothing');
+    }
+
     public function testADraftIsUsedInPlaceOfWhatIsSaved(): void
     {
         $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', ['primary' => '#111111']));

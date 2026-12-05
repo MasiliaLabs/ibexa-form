@@ -16,3 +16,9 @@ masilia_ibexa_form_builder_mails_admin:
     type: attribute
     defaults:
         siteaccess_group_whitelist: '%admin_group_name%'
+
+masilia_ibexa_form_builder_mails_page:
+    resource: '../../Controller/FormMailsController.php'
+    type: attribute
+    defaults:
+        siteaccess_group_whitelist: '%admin_group_name%'
