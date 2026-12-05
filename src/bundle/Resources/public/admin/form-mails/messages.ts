@@ -76,7 +76,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'mails.radius.round': 'Round',
     'mails.radius.full': 'Very round',
     'mails.texts.language': 'Language',
-    'mails.texts.hint': 'Written for each language of the site. What is left empty is the text of the package.',
+    'mails.texts.hint': 'Written for each language of the site. A text written in one language is used for the other languages of the site until they have their own; what is written in none is the text of the package.',
     'mails.texts.tagline': 'Tagline',
     'mails.texts.tagline.hint': 'Under the name, in the band.',
     'mails.texts.copyright': 'Copyright',

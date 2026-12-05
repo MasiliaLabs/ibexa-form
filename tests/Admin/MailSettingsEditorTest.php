@@ -7,6 +7,7 @@ namespace Masilia\IbexaFormBuilder\Tests\Admin;
 use Masilia\IbexaFormBuilder\Admin\InvalidMailSettings;
 use Masilia\IbexaFormBuilder\Admin\MailSettingsEditor;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaFormBuilder\Settings\MailSettings;
 use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailAdmin;
 use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
@@ -110,6 +111,25 @@ final class MailSettingsEditorTest extends TestCase
     public function testTheLogoAndTheHeroAreImagesOfTheContentNeverAddresses(): void
     {
         $this->assertProblems(['tokens' => ['logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/hero.png', 'primary' => '#111111']], ['tokens.logo', 'tokens.hero']);
+    }
+
+    public function testAnImageThatWasSavedIsAcceptedAsItIsEvenWhenItCannotBeReadAnyMore(): void
+    {
+        $this->store->save(new MailSettings('mattcch_group', [], [], 3936, MailSettings::HERO_CONTENT, 4001));
+
+        // a person who changes a colour, with the images of the colleague that they cannot read (or that are gone)
+        $editor = $this->mailEditor($this->store, [], $this->mailImageInfo([]));
+        $settings = $editor->parse($this->site(), ['tokens' => ['primary' => '#111111'], 'logo' => 3936, 'hero' => ['source' => 'content', 'contentId' => 4001]]);
+
+        self::assertSame(3936, $settings->logo);
+        self::assertSame(4001, $settings->hero);
+        // another image that cannot be read is still refused
+        try {
+            $editor->parse($this->site(), ['logo' => 777]);
+            self::fail('a new image that cannot be read is refused');
+        } catch (InvalidMailSettings $e) {
+            self::assertSame(['logo'], array_column($e->problems, 'path'));
+        }
     }
 
     public function testTheTextsAreTrimmedAndTheEmptyOnesLeftOut(): void

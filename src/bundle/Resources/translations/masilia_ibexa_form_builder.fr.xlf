@@ -1268,8 +1268,8 @@
         <note>key: mails.texts.language</note>
       </trans-unit>
       <trans-unit id="mails.texts.hint" resname="mails.texts.hint">
-        <source>Written for each language of the site. What is left empty is the text of the package.</source>
-        <target>Écrits pour chaque langue du site. Ce qui reste vide est le texte du package.</target>
+        <source>Written for each language of the site. A text written in one language is used for the other languages of the site until they have their own; what is written in none is the text of the package.</source>
+        <target>Écrits pour chaque langue du site. Un texte écrit dans une langue sert aussi aux autres langues du site tant qu'elles n'ont pas le leur ; ce qui n'est écrit dans aucune est le texte du package.</target>
         <note>key: mails.texts.hint</note>
       </trans-unit>
       <trans-unit id="mails.texts.tagline" resname="mails.texts.tagline">

@@ -5,7 +5,7 @@ import { languageLabel } from '@masilia-admin-kit/language';
 import { SegmentedField } from '@masilia-admin-kit/Segmented';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import type { Api } from './api';
-import { toBody } from './doc';
+import { toPreviewBody } from './doc';
 import { t } from './messages';
 import type { MailLanguage, Settings } from './types';
 
@@ -40,13 +40,13 @@ export function MailPreview({ api, site, settings, languages, language, onLangua
 
     const ibexa = languages.find((one) => one.code === language)?.ibexa ?? languages[0]?.ibexa ?? 'eng-GB';
     // what the drawing depends on, as text: it changes when a person writes, not when the page draws again
-    const key = `${JSON.stringify(toBody(settings))}|${mail}|${ibexa}`;
+    const key = `${JSON.stringify(toPreviewBody(settings))}|${mail}|${ibexa}`;
 
     useEffect(() => {
         const call = ++latest.current;
         setLoading(true);
         const timer = window.setTimeout(() => {
-            void api.preview(site, { mail, language: ibexa, settings: toBody(settings) }).then((result) => {
+            void api.preview(site, { mail, language: ibexa, settings: toPreviewBody(settings) }).then((result) => {
                 if (call !== latest.current) {
                     return;
                 }

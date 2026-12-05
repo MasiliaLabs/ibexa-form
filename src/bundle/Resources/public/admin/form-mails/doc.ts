@@ -21,7 +21,8 @@ export function setToken(settings: Settings, key: string, value: string): Settin
     if (value.trim() === '') {
         delete tokens[key];
     } else {
-        tokens[key] = value.trim();
+        // as it is typed: a space at the end is the one before the next word (what is sent is trimmed, see toBody)
+        tokens[key] = value;
     }
 
     return { ...settings, tokens };
@@ -54,6 +55,11 @@ export function setHeroImage(settings: Settings, contentId: number | null): Sett
     return { ...settings, hero: { source: 'content', contentId } };
 }
 
+/** The image of the band is taken out; the source stays "an image", to choose another */
+export function clearHeroImage(settings: Settings): Settings {
+    return setHeroImage(settings, null);
+}
+
 /** What is sent: nothing empty, and a stable order, so two equal settings are equal as text */
 export function toBody(settings: Settings): SettingsBody {
     const tokens: Record<string, string> = {};
@@ -79,6 +85,28 @@ export function toBody(settings: Settings): SettingsBody {
         logo: settings.logo,
         hero: { source: settings.hero.source, contentId: settings.hero.source === 'content' ? settings.hero.contentId : null },
     };
+}
+
+/** What the preview is asked for: the same, but "an image" with no image picked yet is drawn as if the source were not said */
+export function toPreviewBody(settings: Settings): SettingsBody {
+    const body = toBody(settings);
+
+    return body.hero.source === 'content' && body.hero.contentId === null ? { ...body, hero: { source: null, contentId: null } } : body;
+}
+
+/**
+ * The text a language will have when the site wrote nothing for it: the mail takes it from the other languages of the site in their order,
+ * then English (see MailTexts::pick); null when nobody wrote it (the translation of the package is used).
+ */
+export function fallbackText(settings: Settings, languages: ReadonlyArray<{ code: string }>, language: string, key: string): string | null {
+    for (const code of [...languages.map((one) => one.code), 'en']) {
+        const text = code === language ? undefined : settings.texts[code]?.[key];
+        if (text !== undefined && text.trim() !== '') {
+            return text.trim();
+        }
+    }
+
+    return null;
 }
 
 /** Whether what is on the page differs from what was saved (what is written, not how it is kept) */

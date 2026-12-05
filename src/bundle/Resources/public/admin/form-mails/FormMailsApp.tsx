@@ -59,6 +59,8 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
     const [failed, setFailed] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [resetting, setResetting] = useState(false);
+    /** Changes when a document is shown (loaded, saved, put back): the fields that keep what is being typed start again from it */
+    const [revision, setRevision] = useState(0);
 
     const show = useCallback((next: SiteDocument): void => {
         const loaded = fromDocument(next);
@@ -67,6 +69,7 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
         setSettings(loaded);
         setImages(imagesOf(next));
         setProblems([]);
+        setRevision((current) => current + 1);
         setLanguage((current) => (next.languages.some((one) => one.code === current) ? current : (next.languages[0]?.code ?? 'en')));
     }, []);
 
@@ -117,11 +120,16 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
         }
     };
 
-    const tabProps = { doc, settings, problems, disabled: busy, onChange: setSettings };
+    // an error that was shown is not shown any longer once the person changes something
+    const change = (next: Settings): void => {
+        setProblems([]);
+        setSettings(next);
+    };
+    const tabProps = { doc, settings, problems, disabled: busy, onChange: change };
     const onImage = (image: ImageInfo): void => setImages((current) => ({ ...current, [image.contentId]: image }));
 
     return (
-        <AdminProviders t={t}>
+        <AdminProviders t={t} className="masilia-form-mails">
             <>
                 <p className="masilia-form-mails__back">
                     <LinkButton href={listUrl} variant="ghost" size="small">← {t('ui.back')}</LinkButton>
@@ -153,6 +161,7 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
                 <div className="masilia-form-mails__grid">
                     <div className="masilia-form-mails__form">
                         <Tabs
+                            key={revision}
                             label={t('tab.label')}
                             active={tab}
                             onChange={setTab}

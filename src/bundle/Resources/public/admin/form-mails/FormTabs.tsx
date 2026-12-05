@@ -8,7 +8,7 @@ import type { FieldProblem } from '@masilia-admin-kit/http';
 import { languageLabel } from '@masilia-admin-kit/language';
 import { SegmentedField } from '@masilia-admin-kit/Segmented';
 import type { Api } from './api';
-import { colourWarnings, FONTS, fontOf, HERO_CHOICES, RADII, setHeroImage, setHeroSource, setLogo, setText, setToken, tokenValue } from './doc';
+import { clearHeroImage, colourWarnings, FONTS, fallbackText, fontOf, HERO_CHOICES, RADII, setHeroImage, setHeroSource, setLogo, setText, setToken, tokenValue } from './doc';
 import { ImagePicker } from './ImagePicker';
 import { t } from './messages';
 import type { HeroSource, ImageInfo, Settings, SiteDocument, TextKey } from './types';
@@ -81,7 +81,7 @@ export function IdentityTab({ doc, settings, problems, disabled, api, udw, image
                         if (image !== null) {
                             onImage(image);
                         }
-                        onChange(image === null ? setHeroSource(settings, 'content') : setHeroImage(settings, image.contentId));
+                        onChange(image === null ? clearHeroImage(settings) : setHeroImage(settings, image.contentId));
                     }}
                 />
             ) : null}
@@ -129,6 +129,8 @@ interface FontFieldProps {
 /** A font among the ones offered (each ends with fonts every system has), or a stack of the person's own. */
 function FontField({ label, hint, value, disabled, error, onChange }: FontFieldProps): React.ReactElement {
     const [custom, setCustom] = useState(fontOf(value) === null);
+    // what is being typed, kept here: emptying the field must not fill it with the font of the config before something else is typed
+    const [typed, setTyped] = useState(value);
     const choice = custom ? 'custom' : (fontOf(value)?.id ?? 'custom');
 
     return (
@@ -152,7 +154,7 @@ function FontField({ label, hint, value, disabled, error, onChange }: FontFieldP
                     }
                 }}
             />
-            {choice === 'custom' ? <TextField label={t('type.custom_field')} value={value} disabled={disabled} error={error} onChange={onChange} /> : null}
+            {choice === 'custom' ? <TextField label={t('type.custom_field')} value={typed} disabled={disabled} error={error} onChange={(text) => { setTyped(text); onChange(text); }} /> : null}
         </>
     );
 }
@@ -209,7 +211,8 @@ export function TextsTab({ doc, settings, problems, disabled, language, onLangua
                 onChange={onLanguage}
             />
             {TEXTS.map((key) => {
-                const placeholder = doc.textDefaults[language]?.[key] ?? '';
+                // what the mail will say when this language is left empty: the text of another language of the site, else the package's
+                const placeholder = fallbackText(settings, doc.languages, language, key) ?? doc.textDefaults[language]?.[key] ?? '';
                 const hasHint = key === 'tagline' || key === 'copyright';
 
                 return (

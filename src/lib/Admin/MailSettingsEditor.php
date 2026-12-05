@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaFormBuilder\Admin;
 
+use Doctrine\DBAL\Exception as DbalException;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaFormBuilder\Mail\MailImages;
 use Masilia\IbexaFormBuilder\Mail\MailTexts;
@@ -73,9 +74,10 @@ final readonly class MailSettingsEditor
     public function parse(Site $site, array $body, ?int $userId = null): MailSettings
     {
         $problems = [];
+        $saved = $this->store->find($site->identifier);
         $tokens = $this->tokens($body['tokens'] ?? [], $problems);
         $texts = $this->textsOf($site, $body['texts'] ?? [], $problems);
-        $logo = $this->image($body['logo'] ?? null, 'logo', $problems);
+        $logo = $this->image($body['logo'] ?? null, 'logo', $problems, $saved?->logo);
 
         $hero = is_array($body['hero'] ?? null) ? $body['hero'] : [];
         $source = $hero['source'] ?? null;
@@ -85,7 +87,7 @@ final readonly class MailSettingsEditor
             $source = null;
         }
         if ($source === MailSettings::HERO_CONTENT) {
-            $heroImage = $this->image($hero['contentId'] ?? null, 'hero.contentId', $problems);
+            $heroImage = $this->image($hero['contentId'] ?? null, 'hero.contentId', $problems, $saved?->hero);
             if ($heroImage === null && !self::hasProblemAt($problems, 'hero.contentId')) {
                 $problems[] = ['path' => 'hero.contentId', 'message' => 'Pick the image of the band.'];
             }
@@ -114,7 +116,12 @@ final readonly class MailSettingsEditor
     /** Whether the admin has set something for the site */
     public function hasSettings(Site $site): bool
     {
-        return $this->store->find($site->identifier) !== null;
+        try {
+            return $this->store->find($site->identifier) !== null;
+        } catch (DbalException) {
+            // the table is not there yet: the list says so by showing no site as set, and the page of a site fails with the reason
+            return false;
+        }
     }
 
     /** The site goes back to its config and the defaults of the package */
@@ -203,8 +210,12 @@ final readonly class MailSettingsEditor
         return $texts;
     }
 
-    /** @param list<array{path: string, message: string}> $problems */
-    private function image(mixed $sent, string $path, array &$problems): ?int
+    /**
+     * @param list<array{path: string, message: string}> $problems
+     * @param int|null                                   $current  the image the site has now: the person who changes something else must not be stopped by an
+     *                                                             image that they may not read (a colleague's choice in a subtree they do not see) or that is gone
+     */
+    private function image(mixed $sent, string $path, array &$problems, ?int $current = null): ?int
     {
         if ($sent === null || $sent === '') {
             return null;
@@ -213,6 +224,9 @@ final readonly class MailSettingsEditor
             $problems[] = ['path' => $path, 'message' => 'An image is the identifier of a content.'];
 
             return null;
+        }
+        if ($sent === $current) {
+            return $sent;
         }
         try {
             $this->images->of($sent);
