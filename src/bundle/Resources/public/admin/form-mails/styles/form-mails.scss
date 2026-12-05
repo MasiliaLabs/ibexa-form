@@ -75,6 +75,10 @@ $outline: #1a56db;
     margin-bottom: calculateRem(8px);
 }
 
+.masilia-form-mails__edit .masilia-kit-seg {
+    flex-wrap: wrap;
+}
+
 .masilia-form-mails__edit-label {
     margin-right: calculateRem(8px);
     color: ibexa.$ibexa-color-dark-400;

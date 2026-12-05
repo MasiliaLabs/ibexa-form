@@ -4,20 +4,20 @@ import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
 import { Alert } from '@masilia-admin-kit/Alert';
 import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
 import { ContextButton, ContextSlot } from '@masilia-admin-kit/ContextMenu';
-import { Button, Tag } from '@masilia-admin-kit/ids';
+import { Tag } from '@masilia-admin-kit/ids';
 import { LinkButton } from '@masilia-admin-kit/LinkButton';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { TableHeader } from '@masilia-admin-kit/Table';
 import { MailPreview } from './components/MailPreview';
 import { SlotEditor } from './components/SlotEditor';
+import { SlotTabs } from './components/SlotTabs';
 import { useApi } from './hooks/useApi';
 import { useSiteDocument } from './hooks/useSiteDocument';
 import { useUnsavedGuard } from './hooks/useUnsavedGuard';
 import { t } from './i18n/messages';
-import { SLOTS } from './lib/keys';
 import type { SlotKey } from './lib/keys';
 import { toBody } from './lib/settings';
-import { placeSlot, slotLabelKey } from './lib/slots';
+import { placeSlot } from './lib/slots';
 import type { Device, MailKind, Measure } from './types/preview';
 
 interface FormMailsAppProps {
@@ -101,14 +101,7 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
                     onSlot={setEditing}
                     onBlank={() => setEditing(null)}
                     onMeasure={setMeasure}
-                    editRow={(
-                        <div className="masilia-form-mails__edit" role="group" aria-labelledby="masilia-form-mails-edit-label">
-                            <span id="masilia-form-mails-edit-label" className="masilia-form-mails__edit-label">{t('edit.row')}</span>
-                            {SLOTS.map((slot) => (
-                                <Button key={slot} type={editing === slot ? 'primary' : 'tertiary'} size="small" aria-pressed={editing === slot} onClick={() => setEditing(editing === slot ? null : slot)}>{t(slotLabelKey(slot))}</Button>
-                            ))}
-                        </div>
-                    )}
+                    editRow={<SlotTabs editing={editing} onEdit={setEditing} />}
                 >
                     {editing !== null ? (
                         <SlotEditor
