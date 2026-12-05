@@ -11,18 +11,25 @@ jobs:
         with:
             extensions: curl, dom, gd, intl, pdo_mysql, pdo_sqlite, xsl
 
-    # The logic of the builder (the definition, what is done to it, where a drop lands, what is wrong with it) and the one of the preview
-    # (which step is shown) are plain TypeScript:
-    # Node reads it as it is, no package to install.
+    # The logic of the builder (the definition, what is done to it, where a drop lands, what is wrong with it), the one of the page of the mails
+    # (the settings, the colours, the parts of the mail) and the one of the preview (which step is shown) are plain TypeScript: Node reads it as
+    # it is, no package to install. The page of the mails imports code of the admin kit (its translator): the sources of the kit are
+    # checked out next to this repository, and the tests find them through MASILIA_ADMIN_KIT.
     admin:
-        name: Builder scripts
+        name: Admin scripts
         runs-on: ubuntu-latest
         defaults:
             run:
                 working-directory: src/bundle/Resources/public/admin
+        env:
+            MASILIA_ADMIN_KIT: ${{ github.workspace }}/ibexa-admin-kit/src/bundle/Resources/public/admin
         steps:
             - uses: actions/checkout@v4
+            - uses: actions/checkout@v4
+              with:
+                  repository: MasiliaLabs/ibexa-admin-kit
+                  path: ibexa-admin-kit
             - uses: actions/setup-node@v4
               with:
                   node-version: '24'
-            - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test form-builder/*/*.test.ts form-preview/*.test.ts
+            - run: node --experimental-strip-types --import ./test-hooks/register.mjs --test form-builder/*/*.test.ts form-mails/*/*.test.ts form-preview/*.test.ts
