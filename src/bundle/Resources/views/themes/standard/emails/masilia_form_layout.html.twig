@@ -16,6 +16,8 @@ Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail 
 - domain      (set by the mail) the translation domain of yes and no
 - footer_text (set by the mail) the line of the footer, with the name of the site
 - block title (given by the mail) what the band says: the subject, the intro
+- texts       what the site wrote in the admin, in the language of the mail, by key (tagline, copyright, team_footer, recap_intro,
+              recap_footer): only the ones that were written. `texts.tagline|default('')` is the way to read one
 
 The tokens that go into the style (colours, fonts, radius, the address of the image) are checked when the configuration is read: they are not
 escaped here, on purpose (escaped, a quote in a font name would break the style). Mail clients do not read flex, grid, svg or positions:
@@ -26,7 +28,9 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
 {%- set start = direction == 'rtl' ? 'right' : 'left' -%}
 {%- set side_end = direction == 'rtl' ? 'left' : 'right' -%}
 {%- set domain = domain|default('masilia_ibexa_form_builder') -%}
-{%- set has_brand = mail.logo != '' or mail.name != '' -%}
+{%- set texts = texts|default({}) -%}
+{%- set has_brand = mail.logo != '' or mail.name != '' or texts.tagline|default('') != '' -%}
+{%- set footer_line = footer_text|default(mail.name) -%}
 {%- apply inline_css -%}
 <!doctype html>
 <html lang="{{ {eng: 'en', fre: 'fr', ara: 'ar'}[language|slice(0, 3)]|default('en') }}" dir="{{ direction }}">
@@ -50,6 +54,7 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
         .dot { display: block; width: 16px; height: 16px; margin: 10px; border-radius: 50%; background: {{ (mail.accent != '' ? mail.accent : mail.contrast)|raw }}; }
         .brand { display: inline-block; margin-{{ start }}: 16px; vertical-align: middle; font-size: 16px; font-weight: 600; color: {{ mail.contrast|raw }}; }
         .logo { display: block; height: 40px; width: auto; border: 0; }
+        .tagline { margin-top: 8px; font-size: 14px; color: {{ mail.contrast|raw }}; opacity: 0.85; }
         .pill { display: inline-block; padding: 4px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: {{ mail.contrast|raw }}; font-size: 14px; font-weight: 600; }
         h1 { margin: 16px 0 0 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 28px; line-height: 1.25; font-weight: 600; color: {{ mail.contrast|raw }}; }
         .lead { margin: 0; max-width: 440px; font-family: {{ mail.heading_font|raw }}; font-size: 24px; line-height: 1.3; font-weight: 600; color: {{ mail.contrast|raw }}; }
@@ -66,6 +71,7 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
         .chip { display: inline-block; margin: 0 0 4px 0; margin-{{ side_end }}: 8px; padding: 2px 12px; border-radius: 999px; background: {{ mail.background|raw }}; font-size: 16px; }
         .tick { margin-{{ side_end }}: 8px; font-weight: 700; color: {{ mail.primary|raw }}; }
         .footer { padding: 16px 32px 24px 32px; background: {{ mail.background|raw }}; font-size: 14px; color: {{ mail.muted|raw }}; }
+        .copyright { margin-top: 8px; }
         .rule { width: 48px; height: 2px; line-height: 2px; font-size: 0; margin-bottom: 8px; background: {{ mail.accent|raw }}; }
         .preheader { display: none; max-height: 0; overflow: hidden; opacity: 0; }
         @media only screen and (max-width: 480px) {
@@ -92,9 +98,10 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
                                 <div class="brandrow">
                                     {% if mail.logo != '' %}
                                         <img class="logo" src="{{ mail.logo }}" alt="{{ mail.name }}" height="40">
-                                    {% else %}
+                                    {% elseif mail.name != '' %}
                                         <span class="mark"><span class="dot"></span></span><span class="brand">{{ mail.name }}</span>
                                     {% endif %}
+                                    {% if texts.tagline|default('') != '' %}<div class="tagline">{{ texts.tagline }}</div>{% endif %}
                                 </div>
                             {% endif %}
                         {% endblock %}
@@ -141,10 +148,11 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
                     {% endblock %}
                 </div>
                 {% block footer %}
-                    {% if mail.name != '' %}
+                    {% if footer_line != '' or texts.copyright|default('') != '' %}
                         <div class="footer">
                             {% if mail.accent != '' %}<div class="rule">&nbsp;</div>{% endif %}
-                            {{ footer_text|default(mail.name) }}
+                            {% if footer_line != '' %}{{ footer_line }}{% endif %}
+                            {% if texts.copyright|default('') != '' %}<div class="copyright">{{ texts.copyright }}</div>{% endif %}
                         </div>
                     {% endif %}
                 {% endblock %}

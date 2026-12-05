@@ -4,7 +4,10 @@
 #   read_submissions   see the submissions of a form (the role must also be allowed to read the content of the form)
 #   export_submissions take the submissions out of the site as a file
 #   delete_submissions delete submissions
+#   manage_mails       set how the mails of the forms look and what they say, for each site (the page "Form mails" of the admin). No limitation:
+#                      the mails are those of a site, not of a form
 masilia_form:
     read_submissions: [Section, Subtree]
     export_submissions: [Section, Subtree]
     delete_submissions: [Section, Subtree]
+    manage_mails: ~

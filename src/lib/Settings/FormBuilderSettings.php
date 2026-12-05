@@ -107,21 +107,41 @@ final readonly class FormBuilderSettings
     ];
 
     /**
-     * How the mails of the site look, key by key (a site says the keys it changes, the rest is the default).
+     * How the mails of the site look, key by key (a site says the keys it changes, the rest is the default). For the siteaccess that is
+     * given (the admin asks for a site that it does not serve), else for the one being served.
      *
      * @return array{name: string, logo: string, hero: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, heading_font: string, radius: string}
      */
-    public function mailTokens(): array
+    public function mailTokens(?string $siteaccess = null): array
     {
         $tokens = [];
         foreach (self::MAIL_TOKENS as $key => $default) {
-            $value = $this->setting('mail.tokens.'.$key);
+            $value = $this->setting('mail.tokens.'.$key, null, $siteaccess);
             // a text, even an empty one for the keys that may be (no name, no logo, no accent); the others fall back when it is empty
             $tokens[$key] = is_string($value) && ($value !== '' || $default === '') ? $value : $default;
         }
 
         /** @var array{name: string, logo: string, hero: string, primary: string, contrast: string, accent: string, text: string, muted: string, background: string, surface: string, font: string, heading_font: string, radius: string} $tokens */
         return $tokens;
+    }
+
+    /** The variation of the image that a site picked as the logo of its mails */
+    public function logoVariation(?string $siteaccess = null): string
+    {
+        return $this->variation('mail.logo_variation', 'large', $siteaccess);
+    }
+
+    /** The variation of the image that a site picked to be behind the title of its mails */
+    public function heroVariation(?string $siteaccess = null): string
+    {
+        return $this->variation('mail.hero_variation', 'original', $siteaccess);
+    }
+
+    private function variation(string $name, string $default, ?string $siteaccess): string
+    {
+        $value = $this->setting($name, null, $siteaccess);
+
+        return is_string($value) && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $value) === 1 ? $value : $default;
     }
 
     /** After how many days the submissions are deleted; null when they are kept. For a siteaccess that is not the one being served, when it is given. */

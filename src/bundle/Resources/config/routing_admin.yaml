@@ -9,3 +9,10 @@ masilia_ibexa_form_builder_admin:
     type: attribute
     defaults:
         siteaccess_group_whitelist: '%admin_group_name%'
+
+# The page "Form mails" (how the mails of the forms look and what they say, for each site) and its JSON API.
+masilia_ibexa_form_builder_mails_admin:
+    resource: '../../Controller/FormMailsApiController.php'
+    type: attribute
+    defaults:
+        siteaccess_group_whitelist: '%admin_group_name%'

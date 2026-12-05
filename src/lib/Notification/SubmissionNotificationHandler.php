@@ -7,12 +7,17 @@ namespace Masilia\IbexaFormBuilder\Notification;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
 use League\Flysystem\FilesystemOperator;
+use Masilia\IbexaFormBuilder\Mail\MailLook;
+use Masilia\IbexaFormBuilder\Mail\MailTexts;
+use Masilia\IbexaFormBuilder\Mail\MailView;
 use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaFormBuilder\Site\SiteLocator;
 use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use Twig\Environment;
@@ -46,6 +51,10 @@ final readonly class SubmissionNotificationHandler
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private FormBuilderSettings $settings,
+        private MailLook $look,
+        private SiteLocator $sites,
+        private MailTexts $texts,
+        private LocaleSwitcher $locale,
     ) {
     }
 
@@ -64,7 +73,15 @@ final readonly class SubmissionNotificationHandler
         }
     }
 
+    /** The mails are written in the language of the form, not in the one a worker happens to have. */
     private function mails(SubmissionNotificationMessage $message): void
+    {
+        $this->locale->runWithLocale($this->texts->locale($message->languageCode), function () use ($message): void {
+            $this->send($message);
+        });
+    }
+
+    private function send(SubmissionNotificationMessage $message): void
     {
         $subject = $message->subject !== '' ? $message->subject : $this->translator->trans('mail.subject', [], self::DOMAIN);
 
@@ -82,15 +99,25 @@ final readonly class SubmissionNotificationHandler
         }
     }
 
+    /** What the site of the form set for its mails (admin, then config, then defaults); the config alone for a site that is not in the registry. */
+    private function viewOf(SubmissionNotificationMessage $message): MailView
+    {
+        $site = $this->sites->current();
+
+        return $site === null ? new MailView($this->settings->mailTokens(), []) : $this->look->view($site, $message->languageCode, $this->sites->currentSiteaccess());
+    }
+
     private function email(SubmissionNotificationMessage $message, string $subject, string $template): Email
     {
+        $view = $this->viewOf($message);
         $email = (new Email())
             ->subject($subject)
             ->html($this->twig->render('@ibexadesign/'.$template, [
                 'message' => $message,
                 'answers' => $message->answers,
                 'subject' => $subject,
-                'mail' => $this->settings->mailTokens(),
+                'mail' => $view->tokens,
+                'texts' => $view->texts,
             ]))
             ->text($this->plain($message));
         if ($message->from !== null) {

@@ -11,10 +11,14 @@ use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
+use Masilia\IbexaFormBuilder\Mail\MailTexts;
 use Masilia\IbexaFormBuilder\Notification\MessageProvider;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationHandler;
 use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaFormBuilder\Settings\MailSettings;
 use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
+use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -22,12 +26,16 @@ use Stringable;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\RawMessage;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
 final class SubmissionNotificationHandlerTest extends TestCase
 {
+    use BuildsMailLook;
+
     private Filesystem $files;
     private string $directory;
     /** @var list<Email> */
@@ -38,6 +46,8 @@ final class SubmissionNotificationHandlerTest extends TestCase
     private bool $notificationFails = false;
     /** @var list<string> */
     private array $logged = [];
+    /** @var list<string> the locales the translator was given, in order, the last one being the one it is left with */
+    private array $locales = [];
 
     protected function setUp(): void
     {
@@ -51,8 +61,11 @@ final class SubmissionNotificationHandlerTest extends TestCase
         @rmdir($this->directory);
     }
 
-    /** @param array<string, string> $tokens the `mail.tokens` of the site */
-    private function handler(array $tokens = []): SubmissionNotificationHandler
+    /**
+     * @param array<string, string> $tokens the `mail.tokens` of the site in the config
+     * @param MailSettings|null     $stored what the admin set: the form is then sent on the site of these settings (mattcch_group, siteaccess mattcch)
+     */
+    private function handler(array $tokens = [], ?MailSettings $stored = null): SubmissionNotificationHandler
     {
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->method('send')->willReturnCallback(function (RawMessage $mail): void {
@@ -64,7 +77,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
         });
 
         $twig = new Environment(new ArrayLoader([
-            '@ibexadesign/'.SubmissionNotificationHandler::TEMPLATE => 'NAME={{ mail.name }} TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}',
+            '@ibexadesign/'.SubmissionNotificationHandler::TEMPLATE => 'NAME={{ mail.name }} TO STAFF {{ subject }}: {% for a in answers %}{{ a.label }}={{ a.value is iterable ? "(list)" : a.value }};{% endfor %}{{ texts|length ? " TEXTS=" ~ texts|join("|") : "" }}',
             '@ibexadesign/'.SubmissionNotificationHandler::RECAP_TEMPLATE => 'NAME={{ mail.name }} RECAP {{ subject }}',
         ]));
 
@@ -99,7 +112,46 @@ final class SubmissionNotificationHandlerTest extends TestCase
             }
         };
 
-        return new SubmissionNotificationHandler($mailer, $twig, $this->files, $repository, $translator, $logger, ArrayConfigResolver::settings(array_combine(array_map(static fn (string $key): string => 'mail.tokens.'.$key, array_keys($tokens)), $tokens)));
+        $config = array_combine(array_map(static fn (string $key): string => 'mail.tokens.'.$key, array_keys($tokens)), $tokens);
+        $site = $stored === null ? null : $this->site($stored->site);
+        $recorder = new class($this) implements LocaleAwareInterface {
+            private string $locale = 'en';
+
+            public function __construct(private readonly SubmissionNotificationHandlerTest $test)
+            {
+            }
+
+            public function setLocale(string $locale): void
+            {
+                $this->locale = $locale;
+                $this->test->localeSet($locale);
+            }
+
+            public function getLocale(): string
+            {
+                return $this->locale;
+            }
+        };
+
+        return new SubmissionNotificationHandler(
+            $mailer,
+            $twig,
+            $this->files,
+            $repository,
+            $translator,
+            $logger,
+            ArrayConfigResolver::settings($config),
+            $this->mailLook(new InMemoryMailSettingsStore(...($stored === null ? [] : [$stored])), $config),
+            $this->siteLocator($site === null ? [] : [$site], $site === null ? null : 'mattcch'),
+            new MailTexts($this->localeConverter()),
+            new LocaleSwitcher('en', [$recorder]),
+        );
+    }
+
+    /** @internal for the translator of the test */
+    public function localeSet(string $locale): void
+    {
+        $this->locales[] = $locale;
     }
 
     /** @internal for the logger of the test */
@@ -117,11 +169,12 @@ final class SubmissionNotificationHandlerTest extends TestCase
         bool $kept = true,
         ?array $answers = null,
         string $subject = 'New message',
+        string $language = 'eng-GB',
     ): SubmissionNotificationMessage {
         return new SubmissionNotificationMessage(
             42,
             7,
-            'eng-GB',
+            $language,
             5,
             $answers ?? [['fieldId' => 'f_name', 'kind' => 'text', 'label' => 'Name', 'value' => 'Ada']],
             $recipients,
@@ -317,5 +370,36 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
         self::assertStringStartsWith('NAME=MATTCCh TO STAFF', (string) $this->mails[0]->getHtmlBody());
         self::assertStringStartsWith('NAME=MATTCCh RECAP', (string) $this->mails[1]->getHtmlBody());
+    }
+
+    public function testTheMailsAreWrittenInTheLanguageOfTheFormAndTheWorkerIsLeftAsItWas(): void
+    {
+        ($this->handler())($this->message(language: 'fre-FR'));
+
+        self::assertSame(['fr_FR', 'en'], $this->locales, 'the language of the form while the mails are made, then the one of the worker again');
+    }
+
+    public function testALanguageIbexaDoesNotKnowIsWrittenInEnglish(): void
+    {
+        ($this->handler())($this->message(language: 'xxx-XX'));
+
+        self::assertSame(['en', 'en'], $this->locales);
+    }
+
+    public function testWhatTheAdminSetForTheSiteOfTheFormIsInTheMails(): void
+    {
+        $stored = new MailSettings('mattcch_group', ['name' => 'From the admin'], ['en' => ['copyright' => '© MATTCCh', 'tagline' => 'Together'], 'fr' => ['copyright' => '© MATTCCh — Rabat']]);
+
+        ($this->handler(['name' => 'From the config'], $stored))($this->message(language: 'fre-FR', copy: true));
+
+        self::assertSame('NAME=From the admin TO STAFF New message: Name=Ada; TEXTS=Together|© MATTCCh — Rabat', $this->mails[0]->getHtmlBody(), 'the admin before the config, the language of the form before English');
+        self::assertStringStartsWith('NAME=From the admin RECAP', (string) $this->mails[1]->getHtmlBody());
+    }
+
+    public function testASiteThatSetNothingKeepsItsConfig(): void
+    {
+        ($this->handler(['name' => 'From the config']))($this->message());
+
+        self::assertStringStartsWith('NAME=From the config TO STAFF', (string) $this->mails[0]->getHtmlBody());
     }
 }

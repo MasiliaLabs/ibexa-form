@@ -27,6 +27,11 @@
         <target>Forms / Delete submissions</target>
         <note>key: role.policy.masilia_form.delete_submissions</note>
       </trans-unit>
+      <trans-unit id="role.policy.masilia_form.manage_mails" resname="role.policy.masilia_form.manage_mails">
+        <source>Forms / Manage mails</source>
+        <target>Forms / Manage mails</target>
+        <note>key: role.policy.masilia_form.manage_mails</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

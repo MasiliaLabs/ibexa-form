@@ -31,6 +31,7 @@
         }
     ],
     "require": {
+        "php": ">=8.3",
         "doctrine/dbal": "^3.8",
         "ibexa/admin-ui": "^5.0",
         "ibexa/content-forms": "^5.0",
@@ -45,9 +46,9 @@
         "ibexa/twig-components": "^5.0",
         "league/flysystem": "^3.0",
         "masilia/ibexa-admin-kit": "^0.2.4",
+        "masilia/ibexa-sites": "^0.3",
         "oneup/flysystem-bundle": "^4.0",
         "pagerfanta/pagerfanta": "^3.8",
-        "php": ">=8.3",
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^7.4",
@@ -111,7 +112,6 @@
     "suggest": {
         "masilia/ibexa-ai": "The assistant reads the kinds of questions and the submissions (form.* capabilities)",
         "masilia/ibexa-mailer": "The mail transport of each site, set in the admin",
-        "symfony/rate-limiter": "Limits the submissions of a form by visitor",
-        "masilia/ibexa-sites": "Names the sites; a form is shown and kept per siteaccess"
+        "symfony/rate-limiter": "Limits the submissions of a form by visitor"
     }
 }

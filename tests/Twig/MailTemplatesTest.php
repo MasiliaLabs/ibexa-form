@@ -447,6 +447,67 @@ final class MailTemplatesTest extends TestCase
         self::assertMatchesRegularExpression('/<td class="label row-label[^"]*" style="[^"]*padding-right: 16px/', $ltr);
     }
 
+    // ---- the texts of the site
+
+    public function testTheTaglineIsUnderTheNameInTheBand(): void
+    {
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['tagline' => 'Together <b>for energy</b>']]);
+
+        self::assertMatchesRegularExpression('#class="brand"[^>]*>MATTCCh</span>.*class="tagline"[^>]*>Together &lt;b&gt;for energy&lt;/b&gt;</div>#s', $html, 'after the name, and escaped');
+        self::assertStringNotContainsString('class="tagline"', $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh'])));
+    }
+
+    public function testATaglineAloneHasItsBrandRowEvenWithoutANameOrALogo(): void
+    {
+        $html = $this->render($this->twig(), extra: ['texts' => ['tagline' => 'Together']]);
+
+        self::assertStringContainsString('class="brandrow"', $html);
+        self::assertStringNotContainsString('class="mark"', $html);
+    }
+
+    public function testTheCopyrightIsALineOfTheFooterWithOrWithoutAName(): void
+    {
+        $withName = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['copyright' => '© 2026 MATTCCh <i>Rabat</i>']]);
+        $alone = $this->render($this->twig(), extra: ['texts' => ['copyright' => '© 2026']]);
+
+        self::assertMatchesRegularExpression('#class="footer"[^>]*>.*Sent from a form of MATTCCh.*class="copyright"[^>]*>© 2026 MATTCCh &lt;i&gt;Rabat&lt;/i&gt;</div>#s', $withName);
+        self::assertStringContainsString('class="copyright"', $alone, 'the footer exists for the copyright alone');
+        self::assertStringNotContainsString('Sent from', $alone);
+        self::assertStringNotContainsString('class="copyright"', $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh'])));
+    }
+
+    public function testTheTextsOfTheSiteReplaceTheTranslationsOfThePackage(): void
+    {
+        $texts = ['team_footer' => 'Sent from the contact page', 'recap_footer' => 'You wrote to us', 'recap_intro' => 'Thank you, here is what we received.'];
+        $tokens = $this->tokens(['name' => 'MATTCCh']);
+
+        $team = $this->text($this->render($this->twig(), extra: $tokens + ['texts' => $texts]));
+        $recap = $this->text($this->render($this->twig(), self::RECAP, extra: $tokens + ['texts' => $texts]));
+
+        self::assertStringContainsString('Sent from the contact page', $team);
+        self::assertStringNotContainsString('Sent from a form of', $team);
+        self::assertStringContainsString('Thank you, here is what we received.', $recap);
+        self::assertStringContainsString('You wrote to us', $recap);
+        self::assertStringNotContainsString('Here is a copy', $recap);
+        self::assertStringNotContainsString('You receive this mail', $recap);
+    }
+
+    public function testWhatTheSiteDidNotWriteKeepsTheTranslation(): void
+    {
+        $recap = $this->text($this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['copyright' => '© 2026']]));
+
+        self::assertStringContainsString('Here is a copy of what you sent us.', $recap);
+        self::assertStringContainsString('You receive this mail because you sent a form on MATTCCh', $recap);
+    }
+
+    public function testATextOfTheSiteIsEscapedInTheIntroOfTheRecap(): void
+    {
+        $html = $this->render($this->twig(), self::RECAP, extra: ['texts' => ['recap_intro' => '<script>alert(1)</script>']]);
+
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+    }
+
     public function testTheTitleIsInTheFontOfTheHeadings(): void
     {
         $tokens = $this->tokens(['heading_font' => "'Playfair Display', Georgia, serif"]);

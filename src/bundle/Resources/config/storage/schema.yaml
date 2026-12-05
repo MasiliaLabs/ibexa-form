@@ -85,3 +85,28 @@ tables:
                 options:
                     onDelete: CASCADE
                     onUpdate: CASCADE
+
+    # What the admin set for the mails of a site (Migrations/AddMailSettingsMigration): the tokens, the texts by language and the
+    # images (identifiers of contents) as JSON.
+    masilia_form_mail_settings:
+        id:
+            site_identifier:
+                type: string
+                nullable: false
+                length: 190
+        fields:
+            tokens:
+                type: text
+                nullable: false
+            texts:
+                type: text
+                nullable: false
+            images:
+                type: text
+                nullable: false
+            updated_at:
+                type: integer
+                nullable: false
+            updated_by:
+                type: integer
+                nullable: true

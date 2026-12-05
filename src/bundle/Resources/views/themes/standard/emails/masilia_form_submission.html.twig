@@ -5,7 +5,7 @@ submission. A design that wants another one writes a file of this name in its fo
 {% extends '@ibexadesign/emails/masilia_form_layout.html.twig' %}
 {% set domain = 'masilia_ibexa_form_builder' %}
 {% set with_sizes = true %}
-{% set footer_text = 'mail.footer'|trans({'%site%': mail.name}, domain) %}
+{% set footer_text = texts.team_footer|default(mail.name != '' ? 'mail.footer'|trans({'%site%': mail.name}, domain) : '') %}
 
 {% block title %}
     {% if message.submissionId is not null %}<span class="pill">{{ 'mail.reference'|trans({'%id%': message.submissionId}, domain) }}</span>{% endif %}

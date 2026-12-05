@@ -13,6 +13,12 @@ services:
     Masilia\IbexaFormBuilder\Persistence\SubmissionMapper: ~
     Masilia\IbexaFormBuilder\Persistence\SubmissionHandler: ~
 
+    # What the admin set for the mails of each site; read for each mail, so kept in the cache of the application.
+    Masilia\IbexaFormBuilder\Persistence\DbalMailSettingsStore:
+        arguments:
+            $cache: '@cache.app'
+    Masilia\IbexaFormBuilder\Settings\MailSettingsStore: '@Masilia\IbexaFormBuilder\Persistence\DbalMailSettingsStore'
+
     # The tables, for a new install and for `ibexa:doctrine:schema:dump-sql`.
     Masilia\IbexaFormBuilder\EventListener\BuildSchemaSubscriber:
         arguments:
@@ -22,3 +28,7 @@ services:
     Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration:
         tags:
             - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
+    Masilia\Bundle\IbexaFormBuilder\Migrations\AddMailSettingsMigration:
+        tags:
+            - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
+

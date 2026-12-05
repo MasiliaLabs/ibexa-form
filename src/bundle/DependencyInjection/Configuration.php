@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaFormBuilder\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware;
+use Masilia\IbexaFormBuilder\Settings\MailTokenRules;
 use Symfony\Component\Config\Definition\Builder\ScalarNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 
@@ -52,22 +53,30 @@ final class Configuration extends SiteAccessAware\Configuration
             ->arrayNode('mail')
                 ->children()
                     ->integerNode('attach_max_size')->min(0)->info('In megabytes: the files up to this size are attached to the mail, a larger one is only named in it (default 5)')->end()
+                    ->scalarNode('logo_variation')
+                        ->info('The image variation of the logo that the admin picks for the mails of a site (default: large)')
+                        ->validate()->ifTrue(static fn (mixed $value): bool => !is_string($value) || preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $value) !== 1)->thenInvalid('A variation is named with letters, digits, - and _.')->end()
+                    ->end()
+                    ->scalarNode('hero_variation')
+                        ->info('The image variation of the image behind the title (default: original). A variation 600 pixels wide or more makes a lighter mail')
+                        ->validate()->ifTrue(static fn (mixed $value): bool => !is_string($value) || preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $value) !== 1)->thenInvalid('A variation is named with letters, digits, - and _.')->end()
+                    ->end()
                     ->arrayNode('tokens')
                         ->info('How the mails look on this site. Each key is optional; what is not said is the default of the package.')
                         ->children()
-                            ->append(self::text('name', 'The name of the site, in the band at the top of the mail', '/^.{0,100}$/u', 'The name of the site is a text of 100 characters at most.'))
-                            ->append(self::text('logo', 'The address (http or https) of an image for the band: it replaces the name', '/^(?:https?:\/\/[^\s"\'<>]+)?$/', 'The logo is the address (http or https) of an image.'))
-                            ->append(self::text('hero', 'The address (http or https) of the image behind the title: the package has one (public/mail/hero-rings.png). The primary colour is behind it', '/^(?:https?:\/\/[A-Za-z0-9._~:\/?#\[\]@!$&*+,=%-]+)?$/', 'The hero is the address (http or https) of an image.'))
-                            ->append(self::colour('primary', 'The colour of the band and of the marks: #rgb or #rrggbb'))
-                            ->append(self::colour('contrast', 'The colour of the text on the primary colour'))
-                            ->append(self::colour('accent', 'The colour of the ring of the logo and of the rule in the footer (white ring and no rule when it is not said)', mayBeEmpty: true))
-                            ->append(self::colour('text', 'The colour of the text'))
-                            ->append(self::colour('muted', 'The colour of the small text'))
-                            ->append(self::colour('background', 'The colour behind the mail'))
-                            ->append(self::colour('surface', 'The colour of the mail itself'))
-                            ->append(self::text('font', 'The font of the mail, as in CSS: "Inter, Arial, sans-serif"', '/^(?:[A-Za-z0-9 ,._-]|\'[A-Za-z0-9 ,._-]*\'|"[A-Za-z0-9 ,._-]*")+$/', 'The font is names of fonts separated by commas.'))
-                            ->append(self::text('heading_font', 'The font of the title, as in CSS: "\'Playfair Display\', Georgia, serif" (a mail client shows it only when it has it)', '/^(?:[A-Za-z0-9 ,._-]|\'[A-Za-z0-9 ,._-]*\'|"[A-Za-z0-9 ,._-]*")+$/', 'The heading font is names of fonts separated by commas.'))
-                            ->append(self::text('radius', 'The corners of the mail: 8px, 0.5rem', '/^\d{1,3}(?:\.\d+)?(?:px|rem|em)$/', 'The radius is a size: 8px or 0.5rem.'))
+                            ->append(self::token('name', 'The name of the site, in the band at the top of the mail'))
+                            ->append(self::token('logo', 'The address (http or https) of an image for the band: it replaces the name'))
+                            ->append(self::token('hero', 'The address (http or https) of the image behind the title: the package has one (public/mail/hero-rings.png). The primary colour is behind it'))
+                            ->append(self::token('primary', 'The colour of the band and of the marks: #rgb or #rrggbb'))
+                            ->append(self::token('contrast', 'The colour of the text on the primary colour'))
+                            ->append(self::token('accent', 'The colour of the ring of the logo and of the rule in the footer (white ring and no rule when it is not said)'))
+                            ->append(self::token('text', 'The colour of the text'))
+                            ->append(self::token('muted', 'The colour of the small text'))
+                            ->append(self::token('background', 'The colour behind the mail'))
+                            ->append(self::token('surface', 'The colour of the mail itself'))
+                            ->append(self::token('font', 'The font of the mail, as in CSS: "Inter, Arial, sans-serif"'))
+                            ->append(self::token('heading_font', 'The font of the title, as in CSS: "\'Playfair Display\', Georgia, serif" (a mail client shows it only when it has it)'))
+                            ->append(self::token('radius', 'The corners of the mail: 8px, 0.5rem'))
                         ->end()
                     ->end()
                 ->end()
@@ -93,17 +102,11 @@ final class Configuration extends SiteAccessAware\Configuration
         return $tree;
     }
 
-    /** A colour as it is written in a mail: #rgb or #rrggbb, nothing a stylesheet could be made to do with it. */
-    private static function colour(string $name, string $info, bool $mayBeEmpty = false): ScalarNodeDefinition
-    {
-        return self::text($name, $info, $mayBeEmpty ? '/^(?:#(?:[0-9a-fA-F]{3}){1,2})?$/' : '/^#(?:[0-9a-fA-F]{3}){1,2}$/', 'The colour of "'.$name.'" is written #rgb or #rrggbb.');
-    }
-
-    /** A setting that is a text of a known shape: it goes into the style of a mail, so it is checked when the configuration is read. */
-    private static function text(string $name, string $info, string $pattern, string $message): ScalarNodeDefinition
+    /** A value of `mail.tokens`: the shape it must have is in `MailTokenRules`, shared with the admin that writes it. */
+    private static function token(string $name, string $info): ScalarNodeDefinition
     {
         $node = new ScalarNodeDefinition($name);
-        $node->info($info)->validate()->ifTrue(static fn (mixed $value): bool => !is_string($value) || preg_match($pattern.'D', $value) !== 1)->thenInvalid($message)->end();
+        $node->info($info)->validate()->ifTrue(static fn (mixed $value): bool => !MailTokenRules::valid($name, $value))->thenInvalid(MailTokenRules::message($name))->end();
 
         return $node;
     }
