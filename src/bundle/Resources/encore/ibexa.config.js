@@ -15,6 +15,6 @@ module.exports = (Encore) => {
         path.resolve(__dirname, '../public/admin/form-mails/index.tsx'),
     ]);
     Encore.addEntry('ibexa-admin-ui-masilia-form-mails-react-css', [
-        path.resolve(__dirname, '../public/admin/form-mails/form-mails.scss'),
+        path.resolve(__dirname, '../public/admin/form-mails/styles/form-mails.scss'),
     ]);
 };

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-import { notify } from '@masilia-admin-kit/notify';
 import { UdwPicker } from '@masilia-admin-kit/UdwPicker';
-import type { Api } from './api';
-import { t } from './messages';
-import type { ImageInfo } from './types';
+import type { Api } from '../api/client';
+import { useImagePick } from '../hooks/useImagePick';
+import { t } from '../i18n/messages';
+import type { ImageInfo } from '../types/site';
 
 interface ImagePickerProps {
     label: string;
@@ -25,18 +25,7 @@ interface ImagePickerProps {
  * thumbnail (with the rights of the person) and shows them under the field.
  */
 export function ImagePicker({ label, hint, error, api, udw, image, disabled, onChange }: ImagePickerProps): React.ReactElement {
-    const [busy, setBusy] = useState(false);
-
-    const pick = async (contentId: number): Promise<void> => {
-        setBusy(true);
-        const result = await api.image(contentId);
-        setBusy(false);
-        if (result.ok) {
-            onChange(result.data);
-        } else {
-            notify('error', result.message);
-        }
-    };
+    const { busy, pick } = useImagePick(api, onChange);
 
     return (
         <div className="masilia-form-mails__image">

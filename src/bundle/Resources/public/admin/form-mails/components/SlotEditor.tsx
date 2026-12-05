@@ -7,14 +7,18 @@ import { Button } from '@masilia-admin-kit/ids';
 import { languageLabel } from '@masilia-admin-kit/language';
 import { Popover } from '@masilia-admin-kit/Popover';
 import { SegmentedField } from '@masilia-admin-kit/Segmented';
-import type { Api } from './api';
-import { clearHeroImage, colourWarnings, fallbackText, HERO_CHOICES, RADII, setHeroImage, setHeroSource, setLogo, setText, setToken, tokenValue } from './doc';
-import { ColourInput, FontToken } from './fields';
+import type { Api } from '../api/client';
+import { t } from '../i18n/messages';
+import { colourWarnings } from '../lib/colour';
+import { HERO_CHOICES, RADII } from '../lib/fonts';
+import type { SlotKey } from '../lib/keys';
+import { clearHeroImage, fallbackText, setHeroImage, setHeroSource, setLogo, setText, setToken, tokenValue } from '../lib/settings';
+import { slotLabelKey, textOf } from '../lib/slots';
+import type { MailKind, Placement } from '../types/preview';
+import type { HeroSource, ImageInfo, Settings, SiteDocument } from '../types/site';
+import { ColourInput } from './ColourInput';
+import { FontToken } from './FontField';
 import { ImagePicker } from './ImagePicker';
-import { t } from './messages';
-import { slotLabelKey, textOf } from './slots';
-import type { MailKind, Placement, SlotKey } from './slots';
-import type { HeroSource, ImageInfo, Settings, SiteDocument } from './types';
 
 export interface SlotEditorProps {
     slot: SlotKey;

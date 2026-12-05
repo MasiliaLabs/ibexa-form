@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 
 import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
 import { Alert } from '@masilia-admin-kit/Alert';
@@ -9,9 +9,10 @@ import { Notice } from '@masilia-admin-kit/Notice';
 import { Spinner } from '@masilia-admin-kit/Spinner';
 import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
 import type { Column } from '@masilia-admin-kit/Table';
-import { apiBase, createApi } from './api';
-import { t } from './messages';
-import type { SiteSummary } from './types';
+import { useApi } from '../hooks/useApi';
+import { useSiteList } from '../hooks/useSiteList';
+import { t } from '../i18n/messages';
+import type { SiteSummary } from '../types/site';
 
 interface FormMailsListProps {
     sitesUrl: string;
@@ -21,19 +22,8 @@ interface FormMailsListProps {
 
 /** The sites of the registry, with whether the admin has set the look of their mails, and the way to set it. */
 export function FormMailsList({ sitesUrl, listUrl }: FormMailsListProps): React.ReactElement {
-    const api = useMemo(() => createApi((input, init) => window.fetch(input, init), t('ui.failed'), apiBase(sitesUrl)), [sitesUrl]);
-    const [sites, setSites] = useState<SiteSummary[] | null>(null);
-    const [failed, setFailed] = useState<string | null>(null);
-
-    useEffect(() => {
-        void api.sites().then((result) => {
-            if (result.ok) {
-                setSites(result.data.sites);
-            } else {
-                setFailed(result.message);
-            }
-        });
-    }, [api]);
+    const api = useApi(sitesUrl);
+    const { sites, failed } = useSiteList(api);
 
     const editUrl = (site: SiteSummary): string => `${listUrl.replace(/\/$/, '')}/${encodeURIComponent(site.identifier)}`;
 

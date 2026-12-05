@@ -2,7 +2,7 @@ import React, { StrictMode } from 'react';
 import type { ReactNode } from 'react';
 
 import { FormMailsApp } from './FormMailsApp';
-import { FormMailsList } from './FormMailsList';
+import { FormMailsList } from './components/FormMailsList';
 
 const ROOT_ID = 'masilia-form-mails-root';
 

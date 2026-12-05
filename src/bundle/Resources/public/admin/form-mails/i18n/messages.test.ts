@@ -3,12 +3,24 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { FONTS, HERO_CHOICES, RADII } from './doc';
+import { TEXT_KEYS } from '../lib/keys';
+import { FONTS, HERO_CHOICES, RADII } from '../lib/fonts';
 import { DEFAULTS, t } from './messages';
-import { TEXT_KEYS } from './types';
 
-const translations = fileURLToPath(new URL('../../../translations/', import.meta.url));
-const here = fileURLToPath(new URL('./', import.meta.url));
+const translations = fileURLToPath(new URL('../../../../translations/', import.meta.url));
+const root = fileURLToPath(new URL('../', import.meta.url));
+
+/** Every source file of the page (components, hooks, lib…), found by walking the folders: a page that is split in folders must not hide a text from this test */
+function sources(directory: string = root): Array<{ file: string; text: string }> {
+    return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const path = `${directory}${entry.name}`;
+        if (entry.isDirectory()) {
+            return sources(`${path}/`);
+        }
+
+        return /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.test.ts') ? [{ file: path.slice(root.length), text: readFileSync(path, 'utf8') }] : [];
+    });
+}
 
 function keysOf(locale: string): Set<string> {
     const xliff = readFileSync(`${translations}masilia_ibexa_form_builder.${locale}.xlf`, 'utf8');
@@ -27,8 +39,8 @@ test('every text of the page is in the translations of the admin, in English and
 
 test('every text the page asks for has its English text', () => {
     const asked = new Set<string>();
-    for (const file of readdirSync(here).filter((name) => /\.tsx?$/.test(name) && !name.endsWith('.test.ts'))) {
-        for (const match of readFileSync(here + file, 'utf8').matchAll(/\bt\('([a-z_.]+)'/g)) {
+    for (const { text } of sources()) {
+        for (const match of text.matchAll(/\bt\('([a-z_.]+)'/g)) {
             asked.add(`mails.${match[1]}`);
         }
     }
@@ -54,8 +66,8 @@ test('a text of the components of the kit is answered, and one nobody knows come
 });
 
 test('every text the page asks for is a text of its own, not the key', () => {
-    for (const file of readdirSync(here).filter((name) => /\.tsx?$/.test(name) && !name.endsWith('.test.ts'))) {
-        for (const match of readFileSync(here + file, 'utf8').matchAll(/\bt\('([a-z_.]+)'/g)) {
+    for (const { file, text } of sources()) {
+        for (const match of text.matchAll(/\bt\('([a-z_.]+)'/g)) {
             assert.notEqual(t(match[1]), match[1], `${file}: t('${match[1]}') shows its key`);
         }
     }

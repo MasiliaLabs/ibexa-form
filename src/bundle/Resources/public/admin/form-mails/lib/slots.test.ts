@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { DEFAULTS } from './messages';
-import { EDITOR_ROOM, EDITOR_WIDTH, isSlot, placeEditor, slotLabelKey, SLOTS, slotOf, smallestAt, textOf } from './slots';
-import type { Rect, SlotElement, SlotKey } from './slots';
+import { DEFAULTS } from '../i18n/messages';
+import type { Measure, Rect, SlotElement } from '../types/preview';
+import { SLOTS } from './keys';
+import type { SlotKey } from './keys';
+import { EDITOR_ROOM, EDITOR_WIDTH, isSlot, placeEditor, placeSlot, slotLabelKey, slotOf, smallestAt, textOf } from './slots';
 
 /** An element with a chain of parents, as far as `closest('[data-slot]')` is concerned */
 function chain(...slots: Array<string | null>): SlotElement {
@@ -108,4 +110,21 @@ test('at a point on several parts the smallest one is picked', () => {
     assert.equal(smallestAt(rects, 300, 500), 'card');
     assert.equal(smallestAt(rects, 5, 500), 'page');
     assert.equal(smallestAt(rects, 700, 500), null);
+});
+
+test('before anything is measured the editor opens at the corner of the box', () => {
+    assert.deepEqual(placeSlot('band', null), { left: 0, top: 0, above: false });
+});
+
+test('the editor of a part that the mail has opens beside it', () => {
+    const measure: Measure = { rects: new Map<SlotKey, Rect>([['band', rect(50, 100)]]), frame, containerWidth: 1200 };
+
+    assert.deepEqual(placeSlot('band', measure), placeEditor(rect(50, 100), frame, { width: 1200 }));
+});
+
+test('the editor of a part that a mail written by a design does not have opens at the top of the frame', () => {
+    const measure: Measure = { rects: new Map<SlotKey, Rect>(), frame, containerWidth: 1200 };
+
+    assert.deepEqual(placeSlot('footer', measure), { left: 100, top: 60 + 8, above: false });
+    assert.equal(placeSlot('footer', { ...measure, containerWidth: 300 }).left, 0, 'and inside a narrow box');
 });

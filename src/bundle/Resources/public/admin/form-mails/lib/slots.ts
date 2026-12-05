@@ -1,19 +1,11 @@
 /** The parts of the mail that can be clicked to be edited, and the geometry of the editor that opens beside them. No browser in this file. */
 
-/** In the order of the buttons that open them (the keyboard way to what the click does) */
-export const SLOTS = ['band', 'brand', 'tagline', 'title', 'content', 'footer', 'copyright', 'card', 'page'] as const;
-export type SlotKey = (typeof SLOTS)[number];
-
-export type MailKind = 'team' | 'recap';
+import { SLOTS } from './keys';
+import type { SlotKey } from './keys';
+import type { Measure, MailKind, Placement, Rect, SlotElement } from '../types/preview';
 
 export function isSlot(value: string | null): value is SlotKey {
     return value !== null && (SLOTS as readonly string[]).includes(value);
-}
-
-/** What `slotOf` needs of an element: the two methods of a DOM element it calls */
-export interface SlotElement {
-    closest: (selector: string) => SlotElement | null;
-    getAttribute: (name: string) => string | null;
 }
 
 /** The part of the mail that an element belongs to: the closest one that carries `data-slot` (a nested part wins over the one around it). */
@@ -46,20 +38,6 @@ export function textOf(slot: SlotKey, mail: MailKind): 'tagline' | 'copyright' |
     }
 }
 
-export interface Rect {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
-}
-
-export interface Placement {
-    left: number;
-    top: number;
-    /** The editor opens over the part (its bottom is at `top`) instead of under it */
-    above: boolean;
-}
-
 /** The width of an editor and the room it wants under a part, in pixels (the same as the stylesheet) */
 export const EDITOR_WIDTH = 360;
 export const EDITOR_ROOM = 280;
@@ -88,6 +66,21 @@ export function placeEditor(rect: Rect, frame: { offsetLeft: number; offsetTop: 
     const above = roomUnder < EDITOR_ROOM && rect.top > EDITOR_ROOM / 2;
 
     return { left, top: frame.offsetTop + (above ? rect.top - GAP : rect.top + rect.height + GAP), above };
+}
+
+/**
+ * Where the editor of a part opens, from what the page measured of the frame: beside the part, or at the top of the frame when the mail has
+ * no such part (a design wrote its own), or at the corner of the box when nothing was measured yet.
+ */
+export function placeSlot(slot: SlotKey, measure: Measure | null): Placement {
+    if (measure === null) {
+        return { left: 0, top: 0, above: false };
+    }
+    const rect = measure.rects.get(slot);
+
+    return rect === undefined
+        ? { left: Math.max(0, Math.min(measure.frame.offsetLeft, measure.containerWidth - EDITOR_WIDTH - GAP)), top: measure.frame.offsetTop + GAP, above: false }
+        : placeEditor(rect, measure.frame, { width: measure.containerWidth });
 }
 
 /** The part under a point of the frame, from the one that has the smallest area: used to pick the part when the point is on several */

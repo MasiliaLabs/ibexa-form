@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { clearHeroImage, colourWarnings, contrastRatio, emptySettings, fallbackText, fontOf, fromDocument, isDirty, parseColour, setHeroImage, setHeroSource, setLogo, setText, setToken, toBody, toPreviewBody, tokenValue } from './doc';
-import type { SiteDocument } from './types';
+import type { SiteDocument } from '../types/site';
+import { clearHeroImage, emptySettings, fallbackText, fromDocument, ibexaLanguage, imagesOf, isDirty, setHeroImage, setHeroSource, setLogo, setText, setToken, toBody, toPreviewBody, tokenValue } from './settings';
 
 const BASE = { primary: '#1f4e79', contrast: '#ffffff', text: '#1c2430', muted: '#5b6575', background: '#f3f4f6', surface: '#ffffff', accent: '' };
 
@@ -106,39 +106,6 @@ test('the value of a token is what the site set, else the base', () => {
     assert.equal(tokenValue(set, BASE, 'name'), '');
 });
 
-test('a colour is read as #rgb or #rrggbb and nothing else', () => {
-    assert.deepEqual(parseColour('#fff'), [255, 255, 255]);
-    assert.deepEqual(parseColour('#1F4E79'), [31, 78, 121]);
-    assert.equal(parseColour('red'), null);
-    assert.equal(parseColour('#12'), null);
-});
-
-test('the contrast of black on white is 21 and of a colour on itself is 1', () => {
-    assert.equal(contrastRatio('#000000', '#ffffff')?.toFixed(1), '21.0');
-    assert.equal(contrastRatio('#777777', '#777777')?.toFixed(1), '1.0');
-    assert.equal(contrastRatio('x', '#fff'), null);
-});
-
-test('the colours of the package are readable and a pale primary is warned about', () => {
-    assert.deepEqual(colourWarnings(emptySettings(), BASE), []);
-
-    const pale = colourWarnings(setToken(emptySettings(), 'primary', '#cccccc'), BASE);
-
-    assert.deepEqual(pale.map((w) => w.key), ['contrast', 'primary']);
-    assert.equal(pale[0].message, 'warn.band');
-    assert.equal(pale[1].message, 'warn.label');
-});
-
-test('a colour that is not finished is not warned about', () => {
-    assert.deepEqual(colourWarnings(setToken(emptySettings(), 'primary', '#12'), BASE), []);
-});
-
-test('a font is a choice when its stack is one of the offered, whatever the quotes and spaces', () => {
-    assert.equal(fontOf("'Source Sans 3', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif")?.id, 'source');
-    assert.equal(fontOf('Georgia,  "Times New Roman", serif')?.id, 'georgia');
-    assert.equal(fontOf('Verdana, sans-serif'), null);
-});
-
 test('a space at the end of what is typed is kept while it is typed and trimmed when it is sent', () => {
     let set = setToken(emptySettings(), 'name', 'Mon ');
     set = setToken(set, 'name', 'Mon s');
@@ -182,4 +149,21 @@ test('a text left empty shows the text of the other language that the mail will 
     assert.equal(fallbackText(set, languages, 'en', 'copyright'), '© AR');
     assert.equal(fallbackText(set, languages, 'fr', 'tagline'), null, 'nobody wrote it: the translation of the package');
     assert.equal(fallbackText(setText(emptySettings(), 'fr', 'copyright', '© FR'), languages, 'fr', 'copyright'), null, 'its own text is not a fallback');
+});
+
+test('the images of a document are by content, whichever way they are used', () => {
+    const logo = { contentId: 3936, name: 'Logo', thumbnail: '/l.png' };
+    const hero = { contentId: 4001, name: 'Hero', thumbnail: '/h.png' };
+
+    assert.deepEqual(imagesOf(document()), {});
+    assert.deepEqual(imagesOf(document({ logo, hero: { source: 'content', image: hero } })), { 3936: logo, 4001: hero });
+    assert.deepEqual(imagesOf(document({ logo, hero: { source: 'rings', image: null } })), { 3936: logo });
+});
+
+test('the language of Ibexa of a code of the page is the one of the site, else its first, else English', () => {
+    const languages = [{ code: 'en', ibexa: 'eng-GB' }, { code: 'fr', ibexa: 'fre-FR' }];
+
+    assert.equal(ibexaLanguage(languages, 'fr'), 'fre-FR');
+    assert.equal(ibexaLanguage(languages, 'ar'), 'eng-GB', 'a code that is not the site\'s: its first language');
+    assert.equal(ibexaLanguage([], 'fr'), 'eng-GB', 'a site with none');
 });
