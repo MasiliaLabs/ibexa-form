@@ -82,6 +82,19 @@ test('the editor stays inside the box, on both sides', () => {
     assert.ok(EDITOR_ROOM > 0);
 });
 
+test('a part that is most of the mail opens its editor inside it, at the top right', () => {
+    const placed = placeEditor(rect(0, 0, 600, 900), frame, { width: 1200 });
+
+    assert.deepEqual(placed, { left: 100 + 600 - EDITOR_WIDTH - 8, top: 60 + 8, above: false });
+    assert.equal(placeEditor(rect(0, 24, 560, 800), { ...frame, offsetLeft: 0 }, { width: 400 }).left, 400 - EDITOR_WIDTH - 8, 'and inside the box');
+});
+
+test('two parts with the same rectangle: the later one, the inner one', () => {
+    const rects = new Map<SlotKey, Rect>([['card', rect(0, 0, 100, 100)], ['content', rect(0, 0, 100, 100)]]);
+
+    assert.equal(smallestAt(rects, 50, 50), 'content');
+});
+
 test('at a point on several parts the smallest one is picked', () => {
     const rects = new Map<SlotKey, Rect>([
         ['page', rect(0, 0, 600, 1000)],

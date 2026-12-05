@@ -62,17 +62,26 @@ export function MailFrame({ html, device, active, onSlot, onBlank, onMeasure }: 
                 found.set(slot, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
             }
         }
-        const next = Math.max(document.documentElement.scrollHeight, 200);
+        // the height of the mail itself: the root element is never shorter than the window of the frame, so it could not get smaller
+        const next = Math.max(Math.ceil(document.body.getBoundingClientRect().height), 200);
+        // where the frame is in the box that holds the editor (the stage, the positioned parent of the box of the frame), not in its own box
+        const framebox = box.current;
+        const stage = framebox?.offsetParent ?? null;
         setHeight(next);
         setRects(found);
-        onMeasure({ rects: found, frame: { offsetLeft: element.offsetLeft, offsetTop: element.offsetTop, height: next }, containerWidth: element.offsetParent?.clientWidth ?? element.offsetWidth });
+        onMeasure({
+            rects: found,
+            frame: { offsetLeft: (framebox?.offsetLeft ?? 0) + element.offsetLeft, offsetTop: (framebox?.offsetTop ?? 0) + element.offsetTop, height: next },
+            containerWidth: stage?.clientWidth ?? framebox?.offsetWidth ?? element.offsetWidth,
+        });
     };
 
     // the mail is drawn again: measure it, and measure it again when its size changes (an image that arrives, a narrower frame)
     const loaded = (): void => {
         measure();
         observer.current?.disconnect();
-        const root = frame.current?.contentDocument?.documentElement ?? null;
+        // the body, whose height follows the mail (the root follows the frame, which this sets)
+        const root = frame.current?.contentDocument?.body ?? null;
         if (root !== null && typeof ResizeObserver !== 'undefined') {
             observer.current = new ResizeObserver(() => measure());
             observer.current.observe(root);
@@ -99,7 +108,7 @@ export function MailFrame({ html, device, active, onSlot, onBlank, onMeasure }: 
 
     return (
         <div ref={box} className={`masilia-form-mails__framebox masilia-form-mails__framebox--${device}`} style={{ height }}>
-            <iframe ref={frame} className="masilia-form-mails__frame" style={{ height }} title={t('preview.frame')} sandbox="allow-same-origin" srcDoc={html} onLoad={loaded} />
+            <iframe ref={frame} className="masilia-form-mails__frame" style={{ height }} title={t('preview.frame')} tabIndex={-1} sandbox="allow-same-origin" srcDoc={html} onLoad={loaded} />
             {/* the clicks, over the frame: what is under the pointer is looked up in the rectangles of the parts */}
             <div
                 className={`masilia-form-mails__layer${hover !== null ? ' masilia-form-mails__layer--over' : ''}`}

@@ -176,12 +176,6 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
                         <ul>{problems.map((problem) => <li key={`${problem.path}-${problem.message}`}><code>{problem.path}</code> {problem.message}</li>)}</ul>
                     </Alert>
                 ) : null}
-                <div className="masilia-form-mails__edit" role="group" aria-label={t('edit.row')}>
-                    <span className="masilia-form-mails__edit-label">{t('edit.row')}</span>
-                    {SLOTS.map((slot) => (
-                        <Button key={slot} type={editing === slot ? 'primary' : 'tertiary'} size="small" onClick={() => setEditing(editing === slot ? null : slot)}>{t(slotLabelKey(slot))}</Button>
-                    ))}
-                </div>
                 <MailPreview
                     api={api}
                     site={siteId}
@@ -197,6 +191,14 @@ export function FormMailsApp({ sitesUrl, siteId, listUrl, udw }: FormMailsAppPro
                     onSlot={setEditing}
                     onBlank={() => setEditing(null)}
                     onMeasure={setMeasure}
+                    editRow={(
+                        <div className="masilia-form-mails__edit" role="group" aria-labelledby="masilia-form-mails-edit-label">
+                            <span id="masilia-form-mails-edit-label" className="masilia-form-mails__edit-label">{t('edit.row')}</span>
+                            {SLOTS.map((slot) => (
+                                <Button key={slot} type={editing === slot ? 'primary' : 'tertiary'} size="small" aria-pressed={editing === slot} onClick={() => setEditing(editing === slot ? null : slot)}>{t(slotLabelKey(slot))}</Button>
+                            ))}
+                        </div>
+                    )}
                 >
                     {editing !== null ? (
                         <SlotEditor

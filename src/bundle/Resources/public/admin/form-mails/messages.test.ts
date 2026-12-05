@@ -44,7 +44,7 @@ test('the keys of the page of the mails all start with mails.', () => {
 
 test('the page asks for its texts without the prefix and gets them', () => {
     assert.equal(t('ui.title'), 'Form mails', 'not the key itself');
-    assert.equal(t('texts.default', { text: 'x' }), 'By default: x', 'with its parameters');
+    assert.equal(t('list.edit', { name: 'MATTCCh' }), 'Set the mails of MATTCCh', 'with its parameters');
     assert.equal(t('identity.name'), DEFAULTS['mails.identity.name']);
 });
 
@@ -69,8 +69,6 @@ test('the texts that the page builds from a name are all there', () => {
         ...['primary', 'contrast', 'accent', 'text', 'muted', 'background', 'surface'].map((key) => `colour.${key}`),
         ...['primary', 'accent', 'surface'].map((key) => `colour.${key}.hint`),
         ...TEXT_KEYS.map((key) => `texts.${key}`),
-        'texts.tagline.hint',
-        'texts.copyright.hint',
         'warn.band',
         'warn.label',
         'warn.text',

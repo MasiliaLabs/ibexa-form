@@ -169,7 +169,7 @@ export function SlotEditor(props: SlotEditorProps): React.ReactElement {
             title={t(slotLabelKey(slot))}
             closeLabel={t('edit.close')}
             focusKey={slot}
-            closeOnEnter
+            closeOnEnter={key !== null}
             footer={<Button type="secondary" size="small" onClick={onClose}>{t('edit.done')}</Button>}
             onClose={onClose}
         >

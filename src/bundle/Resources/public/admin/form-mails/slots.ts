@@ -74,6 +74,15 @@ const GAP = 8;
  * @param container the box that holds the frame and the editor
  */
 export function placeEditor(rect: Rect, frame: { offsetLeft: number; offsetTop: number; height: number }, container: { width: number }): Placement {
+    // a part that is most of the mail (the background, the card, the answers) has no room under it or over it: its editor opens inside it,
+    // at its top, at the side that is free of the text
+    if (rect.height > frame.height / 2) {
+        return {
+            left: Math.max(0, Math.min(frame.offsetLeft + rect.left + rect.width - EDITOR_WIDTH - GAP, container.width - EDITOR_WIDTH - GAP)),
+            top: frame.offsetTop + rect.top + GAP,
+            above: false,
+        };
+    }
     const left = Math.max(0, Math.min(frame.offsetLeft + rect.left, container.width - EDITOR_WIDTH - GAP));
     const roomUnder = frame.height - (rect.top + rect.height);
     const above = roomUnder < EDITOR_ROOM && rect.top > EDITOR_ROOM / 2;
@@ -87,7 +96,8 @@ export function smallestAt(rects: ReadonlyMap<SlotKey, Rect>, x: number, y: numb
     let area = Number.POSITIVE_INFINITY;
     for (const [slot, rect] of rects) {
         const inside = x >= rect.left && x <= rect.left + rect.width && y >= rect.top && y <= rect.top + rect.height;
-        if (inside && rect.width * rect.height < area) {
+        // a part inside another has the same rectangle when it fills it: the one that comes later in the mail is the inner one
+        if (inside && rect.width * rect.height <= area) {
             best = slot;
             area = rect.width * rect.height;
         }

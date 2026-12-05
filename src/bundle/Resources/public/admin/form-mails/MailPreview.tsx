@@ -29,6 +29,8 @@ interface MailPreviewProps {
     onSlot: (slot: SlotKey) => void;
     onBlank: () => void;
     onMeasure: (measure: Measure) => void;
+    /** The row of buttons that open the editors, under the toolbar */
+    editRow?: React.ReactNode;
     /** What sits in the box of the frame, over it: the editor of a part */
     children?: React.ReactNode;
 }
@@ -41,7 +43,7 @@ const WAIT_MS = 400;
  * made up for the purpose, and the page shows it in a frame where its parts can be clicked. The mail (to the team, or the recap), the
  * language and the width (desktop, mobile) are chosen above it.
  */
-export function MailPreview({ api, site, settings, languages, language, onLanguage, mail, onMail, device, onDevice, active, onSlot, onBlank, onMeasure, children }: MailPreviewProps): React.ReactElement {
+export function MailPreview({ api, site, settings, languages, language, onLanguage, mail, onMail, device, onDevice, active, onSlot, onBlank, onMeasure, editRow, children }: MailPreviewProps): React.ReactElement {
     const [html, setHtml] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -99,6 +101,7 @@ export function MailPreview({ api, site, settings, languages, language, onLangua
                     onChange={onDevice}
                 />
             </div>
+            {editRow}
             <div className="masilia-form-mails__stage" aria-busy={loading}>
                 {error !== null ? <p className="masilia-form-mails__error" role="alert">{t('preview.failed')} {error}</p> : null}
                 {loading ? <p className="masilia-form-mails__loading" role="status"><Spinner label={t('ui.loading')} /></p> : null}

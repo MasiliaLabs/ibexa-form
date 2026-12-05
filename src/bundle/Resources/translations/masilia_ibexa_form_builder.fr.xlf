@@ -1247,20 +1247,10 @@
         <target>Accroche</target>
         <note>key: mails.texts.tagline</note>
       </trans-unit>
-      <trans-unit id="mails.texts.tagline.hint" resname="mails.texts.tagline.hint">
-        <source>Under the name, in the band.</source>
-        <target>Sous le nom, dans le bandeau.</target>
-        <note>key: mails.texts.tagline.hint</note>
-      </trans-unit>
       <trans-unit id="mails.texts.copyright" resname="mails.texts.copyright">
         <source>Copyright</source>
         <target>Copyright</target>
         <note>key: mails.texts.copyright</note>
-      </trans-unit>
-      <trans-unit id="mails.texts.copyright.hint" resname="mails.texts.copyright.hint">
-        <source>A line of the footer.</source>
-        <target>Une ligne du pied de page.</target>
-        <note>key: mails.texts.copyright.hint</note>
       </trans-unit>
       <trans-unit id="mails.texts.team_footer" resname="mails.texts.team_footer">
         <source>Footer of the mail to the team</source>
@@ -1276,11 +1266,6 @@
         <source>Footer of the recap</source>
         <target>Pied de page du récapitulatif</target>
         <note>key: mails.texts.recap_footer</note>
-      </trans-unit>
-      <trans-unit id="mails.texts.default" resname="mails.texts.default">
-        <source>By default: %text%</source>
-        <target>Par défaut : %text%</target>
-        <note>key: mails.texts.default</note>
       </trans-unit>
       <trans-unit id="mails.preview.title" resname="mails.preview.title">
         <source>Preview</source>

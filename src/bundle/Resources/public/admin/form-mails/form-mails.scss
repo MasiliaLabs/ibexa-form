@@ -3,6 +3,9 @@
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/custom' as ibexa;
 @use '@ibexa-admin-ui/src/bundle/Resources/public/scss/functions/calculate.rem' as *;
 
+// the outline of the part of the mail under the pointer, and of the one being edited
+$outline: #1a56db;
+
 .masilia-form-mails {
     display: flex;
     flex-direction: column;
@@ -44,7 +47,6 @@
     display: flex;
     flex-direction: column;
     gap: calculateRem(8px);
-
 }
 
 .masilia-form-mails__toolbar {
@@ -114,7 +116,7 @@
     position: absolute;
     box-sizing: border-box;
     pointer-events: none;
-    border: calculateRem(2px) dashed #1a56db;
+    border: calculateRem(2px) dashed $outline;
     background: rgb(26 86 219 / 8%);
 
     &--active {
@@ -130,7 +132,7 @@
     padding: 0 calculateRem(6px);
     border-radius: calculateRem(3px) calculateRem(3px) 0 0;
     color: ibexa.$ibexa-color-white;
-    background: #1a56db;
+    background: $outline;
     font-size: calculateRem(11px);
     line-height: calculateRem(20px);
     white-space: nowrap;
