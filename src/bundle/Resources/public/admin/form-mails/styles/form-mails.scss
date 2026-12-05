@@ -54,6 +54,20 @@ $outline: #1a56db;
     flex-wrap: wrap;
     align-items: center;
     gap: calculateRem(8px) calculateRem(16px);
+    margin-bottom: calculateRem(8px);
+}
+
+// The two rows above the mail hold choices, not form fields: the field of the kit keeps a margin and the room of an error under it, which
+// would push the label "Edit" below the middle of the buttons and open a gap under each row.
+.masilia-form-mails__toolbar,
+.masilia-form-mails__edit {
+    .ibexa-form-error {
+        display: none;
+    }
+
+    .masilia-kit-field {
+        margin-bottom: 0;
+    }
 }
 
 .masilia-form-mails__stage {
