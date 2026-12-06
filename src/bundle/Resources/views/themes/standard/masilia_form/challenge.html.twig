@@ -1,0 +1,35 @@
+{% trans_default_domain 'masilia_ibexa_form_front' %}
+{#
+The anti-spam question (kind `antispam`): the widget of ALTCHA, which solves a challenge in the browser of the visitor (a proof of work: no
+service of a third party, no cookie) and puts the solution in a hidden field. The challenge is fetched when the visitor starts to fill the
+form, from a route that is never cached (the page may be).
+
+- field  the view of the field of the question: its name, its errors, whether the challenge is invisible
+
+The widget and its script are in the package (public/front/altcha); the script is loaded by form.html.twig. Without JavaScript nothing can be
+solved: the visitor is told, and the server refuses the form.
+#}
+{% set language = (app is defined and app.request is not null ? app.request.locale : 'en')|default('en')|slice(0, 2)|lower %}
+{% set strings = {
+    label: 'challenge.label'|trans,
+    verifying: 'challenge.verifying'|trans,
+    verified: 'challenge.verified'|trans,
+    error: 'challenge.error'|trans,
+    expired: 'challenge.expired'|trans,
+    verificationRequired: 'challenge.required'|trans,
+    waitAlert: 'challenge.wait'|trans,
+    loading: 'challenge.loading'|trans,
+} %}
+<div class="masilia-form__row masilia-form__challenge{% if not field.vars.valid %} masilia-form__row--invalid{% endif %}">
+    <altcha-widget
+        challenge="{{ path('masilia.form.challenge') }}"
+        name="{{ field.vars.full_name }}"
+        auto="onfocus"
+        display="{{ field.vars.invisible ? 'invisible' : 'standard' }}"
+        language="{{ language }}"
+        data-masilia-strings="{{ strings|json_encode }}"
+        configuration="{{ {hideFooter: true}|json_encode }}"
+    ></altcha-widget>
+    <noscript><p class="masilia-form__errors">{{ 'challenge.noscript'|trans }}</p></noscript>
+    {{- form_errors(field) -}}
+</div>

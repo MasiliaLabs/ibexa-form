@@ -42,6 +42,8 @@ The form is drawn in the form theme of the admin, as the forms of Ibexa are; wit
                 {% for question in questions %}
                     {% if question.kind == 'paragraph' %}
                         <p>{{ question.label }}</p>
+                    {% elseif question.kind == 'antispam' %}
+                        <p class="masilia-form-preview__guard">{{ 'preview.antispam'|trans }}</p>
                     {% elseif form.children[question.id] is defined %}
                         {{ form_row(form.children[question.id]) }}
                     {% endif %}

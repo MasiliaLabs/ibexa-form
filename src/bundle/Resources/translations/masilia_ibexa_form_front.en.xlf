@@ -47,6 +47,86 @@
         <target>You receive this mail because you sent a form on %site%</target>
         <note>key: mail.copy.footer</note>
       </trans-unit>
+      <trans-unit id="challenge.label" resname="challenge.label">
+        <source>I'm not a robot</source>
+        <target>I'm not a robot</target>
+        <note>key: challenge.label</note>
+      </trans-unit>
+      <trans-unit id="challenge.verifying" resname="challenge.verifying">
+        <source>Checking...</source>
+        <target>Checking...</target>
+        <note>key: challenge.verifying</note>
+      </trans-unit>
+      <trans-unit id="challenge.verified" resname="challenge.verified">
+        <source>Verified</source>
+        <target>Verified</target>
+        <note>key: challenge.verified</note>
+      </trans-unit>
+      <trans-unit id="challenge.error" resname="challenge.error">
+        <source>The check failed. Try again later.</source>
+        <target>The check failed. Try again later.</target>
+        <note>key: challenge.error</note>
+      </trans-unit>
+      <trans-unit id="challenge.expired" resname="challenge.expired">
+        <source>The check expired. Try again.</source>
+        <target>The check expired. Try again.</target>
+        <note>key: challenge.expired</note>
+      </trans-unit>
+      <trans-unit id="challenge.required" resname="challenge.required">
+        <source>Please confirm that you are not a robot.</source>
+        <target>Please confirm that you are not a robot.</target>
+        <note>key: challenge.required</note>
+      </trans-unit>
+      <trans-unit id="challenge.wait" resname="challenge.wait">
+        <source>Checking... please wait.</source>
+        <target>Checking... please wait.</target>
+        <note>key: challenge.wait</note>
+      </trans-unit>
+      <trans-unit id="challenge.loading" resname="challenge.loading">
+        <source>Loading...</source>
+        <target>Loading...</target>
+        <note>key: challenge.loading</note>
+      </trans-unit>
+      <trans-unit id="challenge.noscript" resname="challenge.noscript">
+        <source>JavaScript is needed to send this form: it checks that you are not a robot.</source>
+        <target>JavaScript is needed to send this form: it checks that you are not a robot.</target>
+        <note>key: challenge.noscript</note>
+      </trans-unit>
+      <trans-unit id="spam.challenge.missing" resname="spam.challenge.missing">
+        <source>Please confirm that you are not a robot (this needs JavaScript).</source>
+        <target>Please confirm that you are not a robot (this needs JavaScript).</target>
+        <note>key: spam.challenge.missing</note>
+      </trans-unit>
+      <trans-unit id="spam.challenge.invalid" resname="spam.challenge.invalid">
+        <source>The check failed. Reload the page and try again.</source>
+        <target>The check failed. Reload the page and try again.</target>
+        <note>key: spam.challenge.invalid</note>
+      </trans-unit>
+      <trans-unit id="spam.challenge.expired" resname="spam.challenge.expired">
+        <source>The check has expired. Please try again.</source>
+        <target>The check has expired. Please try again.</target>
+        <note>key: spam.challenge.expired</note>
+      </trans-unit>
+      <trans-unit id="spam.challenge.too_fast" resname="spam.challenge.too_fast">
+        <source>That was quick. Please wait a moment and send the form again.</source>
+        <target>That was quick. Please wait a moment and send the form again.</target>
+        <note>key: spam.challenge.too_fast</note>
+      </trans-unit>
+      <trans-unit id="spam.challenge.replayed" resname="spam.challenge.replayed">
+        <source>This check was already used. Reload the page and try again.</source>
+        <target>This check was already used. Reload the page and try again.</target>
+        <note>key: spam.challenge.replayed</note>
+      </trans-unit>
+      <trans-unit id="spam.too_many_links" resname="spam.too_many_links">
+        <source>Your message has too many links (%max% at most). Please remove some and try again.</source>
+        <target>Your message has too many links (%max% at most). Please remove some and try again.</target>
+        <note>key: spam.too_many_links</note>
+      </trans-unit>
+      <trans-unit id="spam.blocked_word" resname="spam.blocked_word">
+        <source>Your message holds a word that is not allowed here. Please rewrite it and try again.</source>
+        <target>Your message holds a word that is not allowed here. Please rewrite it and try again.</target>
+        <note>key: spam.blocked_word</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

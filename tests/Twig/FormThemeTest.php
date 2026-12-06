@@ -57,6 +57,7 @@ final class FormThemeTest extends TestCase
             new ArrayLoader([
                 '@ibexadesign/masilia_form/form_theme.html.twig' => (string) file_get_contents(self::VIEWS.'form_theme.html.twig'),
                 '@ibexadesign/masilia_form/form.html.twig' => (string) file_get_contents(self::VIEWS.'form.html.twig'),
+                '@ibexadesign/masilia_form/challenge.html.twig' => (string) file_get_contents(self::VIEWS.'challenge.html.twig'),
                 '@ibexadesign/masilia_form/confirmation.html.twig' => (string) file_get_contents(self::VIEWS.'confirmation.html.twig'),
             ]),
             new FilesystemLoader(__DIR__.'/../../vendor/symfony/twig-bridge/Resources/views/Form'),
@@ -67,6 +68,7 @@ final class FormThemeTest extends TestCase
         $twig->addExtension(new FormExtension());
         $twig->addExtension(new TranslationExtension(new Translator('en')));
         $twig->addFunction(new TwigFunction('asset', static fn (string $path): string => '/'.$path));
+        $twig->addFunction(new TwigFunction('path', static fn (string $name): string => '/'.$name));
 
         return $twig;
     }
@@ -202,5 +204,90 @@ final class FormThemeTest extends TestCase
         self::assertSame(1, substr_count($html, '<link rel="stylesheet" href="/bundles/masiliaibexaform/front/masilia-form.css">'));
         self::assertStringContainsString('<div class="masilia-form-wrapper" id="masilia-form-42-7">', $html);
         self::assertSame($sent, str_contains($html, 'masilia-form__confirmation'));
+    }
+
+    private function antispam(bool $invisible = false): FormDefinition
+    {
+        return new FormDefinition(
+            [new Step('s1')],
+            [
+                new FormField('f_msg', 'textarea', 's1', 'Message'),
+                new FormField('f_robot', 'antispam', 's1', 'Anti-spam', settings: $invisible ? ['invisible' => true] : []),
+            ],
+        );
+    }
+
+    public function testTheAntispamQuestionIsTheWidgetOfTheChallengeNamedAfterItsField(): void
+    {
+        $html = $this->renderForm($this->antispam());
+
+        self::assertSame(1, substr_count($html, '<altcha-widget'));
+        self::assertStringContainsString('challenge="/masilia.form.challenge"', $html);
+        self::assertStringContainsString('name="mf_42_7[f_robot]"', $html, 'the widget makes the hidden field that the form reads');
+        self::assertStringContainsString('auto="onfocus"', $html, 'the challenge is asked for when the visitor starts to fill the form, not when the page is shown');
+        self::assertStringContainsString('display="standard"', $html);
+        self::assertStringContainsString('language="en"', $html);
+        self::assertStringNotContainsString('Anti-spam', $html, 'the name of the question is for the editor: the widget has its own texts');
+        self::assertStringContainsString('<noscript>', $html);
+    }
+
+    public function testTheTextsOfTheWidgetAreTheOnesOfTheForm(): void
+    {
+        $html = $this->renderForm($this->antispam());
+
+        self::assertSame(1, preg_match('/data-masilia-strings="([^"]+)"/', $html, $found));
+        $strings = json_decode(html_entity_decode($found[1]), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(['label', 'verifying', 'verified', 'error', 'expired', 'verificationRequired', 'waitAlert', 'loading'], array_keys($strings));
+    }
+
+    public function testTheChallengeMayBeInvisible(): void
+    {
+        self::assertStringContainsString('display="invisible"', $this->renderForm($this->antispam(invisible: true)));
+    }
+
+    public function testTheScriptsOfTheWidgetAreLoadedOnlyForAFormThatHasTheQuestion(): void
+    {
+        $with = $this->renderForm($this->antispam());
+        $without = $this->renderForm($this->simple());
+
+        self::assertSame(1, substr_count($with, '<script type="module" src="/bundles/masiliaibexaform/front/altcha/altcha.min.js"></script>'));
+        self::assertSame(1, substr_count($with, '<script defer src="/bundles/masiliaibexaform/front/masilia-challenge.js"></script>'));
+        self::assertStringNotContainsString('altcha', $without);
+        self::assertStringNotContainsString('masilia-challenge', $without);
+    }
+
+    public function testTheVisitorIsToldWhyTheChallengeWasRefusedBesideTheWidget(): void
+    {
+        $forms = new TestForms();
+        $form = $forms->factory->create($this->antispam(), new FormContext(42, 7, 'eng-GB', 3));
+        $form->submit(['f_msg' => 'Hello', 'f_robot' => '', '_token' => $forms->token()]);
+
+        $html = $this->twig()->render('@ibexadesign/masilia_form/form.html.twig', [
+            'form' => $form->createView(),
+            'definition' => $this->antispam(),
+            'anchor' => 'masilia-form-42-7',
+            'theme' => '@ibexadesign/masilia_form/form_theme.html.twig',
+            'sent' => false,
+        ]);
+
+        self::assertMatchesRegularExpression('/<altcha-widget.*<\/altcha-widget>.*masilia-form__errors.*spam\.challenge\.missing/s', $html);
+        self::assertStringContainsString('masilia-form__row--invalid', $html);
+    }
+
+    public function testTheLoaderOfTheTextsOnlyGivesThemToTheWidget(): void
+    {
+        $script = (string) file_get_contents(__DIR__.'/../../src/bundle/Resources/public/front/masilia-challenge.js');
+
+        self::assertStringContainsString('altcha.i18n.set(language', $script);
+        self::assertStringContainsString('altcha-widget[data-masilia-strings]', $script);
+    }
+
+    public function testTheWidgetIsServedWithItsLicenceAndItsVersion(): void
+    {
+        $dir = __DIR__.'/../../src/bundle/Resources/public/front/altcha/';
+
+        self::assertFileExists($dir.'altcha.min.js');
+        self::assertStringContainsString('MIT License', (string) file_get_contents($dir.'LICENSE.txt'));
+        self::assertStringContainsString('altcha 3.8.0', (string) file_get_contents($dir.'VERSION'));
     }
 }

@@ -316,3 +316,9 @@
         transition: none !important;
     }
 }
+
+/* The anti-spam question: the widget of ALTCHA, as wide as its content (it brings its own look; it reads --altcha-* properties) */
+.masilia-form__challenge altcha-widget {
+    display: block;
+    max-width: 22rem;
+}

@@ -1497,6 +1497,21 @@
         <target>Les libellés des réponses prennent la couleur du bandeau.</target>
         <note>key: mails.edit.labels_note</note>
       </trans-unit>
+      <trans-unit id="kind.antispam.label" resname="kind.antispam.label">
+        <source>Anti-spam</source>
+        <target>Anti-spam</target>
+        <note>key: kind.antispam.label</note>
+      </trans-unit>
+      <trans-unit id="kind.antispam.setting.invisible" resname="kind.antispam.setting.invisible">
+        <source>Invisible (no box for the visitor)</source>
+        <target>Invisible (pas de case pour le visiteur)</target>
+        <note>key: kind.antispam.setting.invisible</note>
+      </trans-unit>
+      <trans-unit id="preview.antispam" resname="preview.antispam">
+        <source>Anti-spam check: the browser of the visitor solves it when they fill in the form.</source>
+        <target>Contrôle anti-spam : le navigateur du visiteur le résout quand il remplit le formulaire.</target>
+        <note>key: preview.antispam</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

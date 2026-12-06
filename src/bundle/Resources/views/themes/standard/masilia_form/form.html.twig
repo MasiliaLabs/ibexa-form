@@ -33,6 +33,8 @@ template (and then it does not have to load the sheet), or by naming another for
                     {% for field in definition.fields|filter(candidate => candidate.step == step.id) %}
                         {% if field.kind == 'paragraph' %}
                             <p class="masilia-form__text">{{ field.label }}</p>
+                        {% elseif field.kind == 'antispam' and form.children[field.id] is defined %}
+                            {% include '@ibexadesign/masilia_form/challenge.html.twig' with {field: form.children[field.id]} only %}
                         {% elseif form.children[field.id] is defined %}
                             {{ form_row(form.children[field.id]) }}
                         {% endif %}
@@ -50,5 +52,10 @@ template (and then it does not have to load the sheet), or by naming another for
             </div>
         {{ form_end(form) }}
         <script defer src="{{ asset('bundles/masiliaibexaform/front/masilia-form.js') }}"></script>
+        {# the widget of the anti-spam question, only for a form that has the question (a module is run once, however many forms ask for it) #}
+        {% if definition.fields|filter(candidate => candidate.kind == 'antispam')|length > 0 %}
+            <script type="module" src="{{ asset('bundles/masiliaibexaform/front/altcha/altcha.min.js') }}"></script>
+            <script defer src="{{ asset('bundles/masiliaibexaform/front/masilia-challenge.js') }}"></script>
+        {% endif %}
     {% endif %}
 </div>
