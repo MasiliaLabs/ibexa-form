@@ -3,10 +3,8 @@ import { closestCenter, DndContext, DragOverlay, KeyboardSensor, PointerSensor, 
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
-import { buttonClassName } from '@masilia-admin-kit/buttons';
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { TextField } from '@masilia-admin-kit/Field';
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
+import { buttonClassName } from '@masilia-admin-kit/lib';
+import { ConfirmDialog, SegmentedField, TextField } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { kindLabel } from '../lib/labels';

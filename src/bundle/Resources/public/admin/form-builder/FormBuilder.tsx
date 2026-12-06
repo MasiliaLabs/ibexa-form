@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
-import { createTranslator } from '@masilia-admin-kit/i18n';
-import { Tabs } from '@masilia-admin-kit/Tabs';
+import { createTranslator } from '@masilia-admin-kit/lib';
+import { Tabs } from '@masilia-admin-kit';
 
 import { ConfirmationTab } from './components/ConfirmationTab';
 import { NotificationsTab } from './components/NotificationsTab';

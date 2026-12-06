@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { languageLabel } from '@masilia-admin-kit/language';
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
+import { DropdownField, SegmentedField } from '@masilia-admin-kit';
+import { languageLabel } from '@masilia-admin-kit/lib';
 import { t } from '../i18n/messages';
 import type { Device, MailKind } from '../types/preview';
 import type { MailLanguage } from '../types/site';

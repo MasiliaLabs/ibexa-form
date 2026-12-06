@@ -1,4 +1,4 @@
-import type { Translate } from '@masilia-admin-kit/i18n';
+import type { Translate } from '@masilia-admin-kit/lib';
 
 /** The name of a kind: its translation, else its id (a kind that a project adds has no translation until it brings one). */
 export function kindLabel(t: Translate, id: string): string {

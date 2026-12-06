@@ -1,12 +1,9 @@
 import React from 'react';
 
-import { TextField } from '@masilia-admin-kit/Field';
-import { messageFor } from '@masilia-admin-kit/http';
-import type { FieldProblem } from '@masilia-admin-kit/http';
+import { Popover, SegmentedField, TextField } from '@masilia-admin-kit';
+import { languageLabel, messageFor } from '@masilia-admin-kit/lib';
+import type { FieldProblem } from '@masilia-admin-kit/lib';
 import { Button } from '@masilia-admin-kit/ids';
-import { languageLabel } from '@masilia-admin-kit/language';
-import { Popover } from '@masilia-admin-kit/Popover';
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
 import type { Api } from '../api/client';
 import { t } from '../i18n/messages';
 import { colourWarnings } from '../lib/colour';

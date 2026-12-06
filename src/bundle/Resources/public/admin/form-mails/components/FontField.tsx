@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
-import { TextField } from '@masilia-admin-kit/Field';
+import { DropdownField, TextField } from '@masilia-admin-kit';
 import { useFontChoice } from '../hooks/useFontChoice';
 import { t } from '../i18n/messages';
 import { FONTS } from '../lib/fonts';

@@ -2,8 +2,7 @@ import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
-import { IconButton } from '@masilia-admin-kit/IconButton';
-import { InlineInput } from '@masilia-admin-kit/Field';
+import { IconButton, InlineInput } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { fieldDragId, stepDropId } from '../lib/drop';

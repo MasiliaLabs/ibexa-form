@@ -1,5 +1,5 @@
-import { request } from '@masilia-admin-kit/http';
-import type { ApiResult, Fetcher } from '@masilia-admin-kit/http';
+import { request } from '@masilia-admin-kit/lib';
+import type { ApiResult, Fetcher } from '@masilia-admin-kit/lib';
 import type { ImageInfo, PreviewRequest, SettingsBody, SiteDocument, SitesData } from '../types/site';
 
 /** The base of the API of the page, from the address of its `sites` route (the page knows its siteaccess prefix: the script does not guess it). */
