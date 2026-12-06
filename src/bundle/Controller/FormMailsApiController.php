@@ -152,6 +152,7 @@ final class FormMailsApiController extends Controller
         return is_array($decoded) && !array_is_list($decoded) ? $decoded : null;
     }
 
+    /** Who saves: the access check of the controller has let a user in, so there is one; the reference of nobody (0) is only the one of a test. */
     private function userId(): ?int
     {
         $id = $this->permissions->getCurrentUserReference()->getUserId();

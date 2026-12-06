@@ -9,6 +9,7 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 - The current user of the page of the mails is read with `PermissionResolver` (the `getAPIUser()` of the security user is deprecated), and the field type is declared not indexable with a class of the package instead of `Ibexa\Core\FieldType\Unindexed`.
 
 ### Added
+- Tests of the translation of the search criteria into SQL (the columns allowed, `%` and `_` as letters, empty lists, null, what is refused), run on a real table.
 - The README lists the few classes of Ibexa outside the contracts that the package leans on ("Ibexa API outside the contracts"); the CI runs the tests against `5.0.x-dev` of Ibexa, informatively.
 
 ## [0.1.0-beta.2] - 2026-12-06

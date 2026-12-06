@@ -26,6 +26,9 @@ use InvalidArgumentException;
  */
 final readonly class CriterionTranslator
 {
+    /** The escape character of LIKE, as the SQL writes it. */
+    private const string ESCAPE = "'!'";
+
     /** @param array<string, ParameterType::*> $columns The columns of the table, with their type */
     public function __construct(private array $columns)
     {
@@ -97,9 +100,9 @@ final readonly class CriterionTranslator
             FieldValueCriterion::COMPARISON_LTE => $query->expr()->lte($column, $query->createNamedParameter($value, $type)),
             FieldValueCriterion::COMPARISON_GT => $query->expr()->gt($column, $query->createNamedParameter($value, $type)),
             FieldValueCriterion::COMPARISON_GTE => $query->expr()->gte($column, $query->createNamedParameter($value, $type)),
-            FieldValueCriterion::COMPARISON_CONTAINS => $query->expr()->like($column, $query->createNamedParameter('%'.self::escapeLike((string) $value).'%')),
-            FieldValueCriterion::COMPARISON_STARTS_WITH => $query->expr()->like($column, $query->createNamedParameter(self::escapeLike((string) $value).'%')),
-            FieldValueCriterion::COMPARISON_ENDS_WITH => $query->expr()->like($column, $query->createNamedParameter('%'.self::escapeLike((string) $value))),
+            FieldValueCriterion::COMPARISON_CONTAINS => $query->expr()->like($column, $query->createNamedParameter('%'.self::escapeLike((string) $value).'%'), self::ESCAPE),
+            FieldValueCriterion::COMPARISON_STARTS_WITH => $query->expr()->like($column, $query->createNamedParameter(self::escapeLike((string) $value).'%'), self::ESCAPE),
+            FieldValueCriterion::COMPARISON_ENDS_WITH => $query->expr()->like($column, $query->createNamedParameter('%'.self::escapeLike((string) $value)), self::ESCAPE),
             default => throw new InvalidArgumentException(sprintf('The comparison "%s" is not supported.', $operator)),
         };
     }
@@ -114,8 +117,9 @@ final readonly class CriterionTranslator
         return $field;
     }
 
+    /** `%` and `_` of a value are letters, not jokers: escaped with a character that every platform takes (a backslash depends on the SQL mode). */
     private static function escapeLike(string $value): string
     {
-        return addcslashes($value, '%_\\');
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 }

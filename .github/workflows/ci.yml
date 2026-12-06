@@ -26,7 +26,8 @@ jobs:
                   extensions: curl, dom, gd, intl, pdo_mysql, pdo_sqlite, xsl
                   coverage: none
             - run: composer config --no-plugins allow-plugins true
-            # Development versions allowed and not preferred over stable ones: Composer takes 5.0.x-dev for the packages of Ibexa, which have it.
+            # Development versions allowed and preferred: Composer takes the development branch of every package that has one (5.0.x-dev for
+            # the packages of Ibexa, but also Symfony's, say). The job is informative: a red one is read to see whose change it is.
             - run: composer config minimum-stability dev
             - run: composer config prefer-stable false
             - run: composer update --no-interaction --prefer-dist --no-progress
