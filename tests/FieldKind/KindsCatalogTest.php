@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Tests\FieldKind;
 
 use Masilia\Contracts\IbexaForm\FieldKind\FieldKind;
+use Masilia\IbexaForm\FieldKind\AntispamKind;
 use Masilia\IbexaForm\FieldKind\CheckboxesKind;
 use Masilia\IbexaForm\FieldKind\CheckboxKind;
 use Masilia\IbexaForm\FieldKind\DateKind;
@@ -31,7 +32,7 @@ final class KindsCatalogTest extends TestCase
     {
         // given in no particular order: the palette is ordered by what the kinds say
         return [
-            new ParagraphKind(), new FileKind(ArrayConfigResolver::settings()), new HiddenKind(), new CheckboxKind(), new CheckboxesKind(), new RadioKind(), new SelectKind(),
+            new AntispamKind(), new ParagraphKind(), new FileKind(ArrayConfigResolver::settings()), new HiddenKind(), new CheckboxKind(), new CheckboxesKind(), new RadioKind(), new SelectKind(),
             new DateKind(), new NumberKind(), new UrlKind(), new TelKind(), new EmailKind(), new TextareaKind(), new TextKind(),
         ];
     }
@@ -55,12 +56,12 @@ final class KindsCatalogTest extends TestCase
         }
     }
 
-    public function testThePaletteHasTheFourteenKindsInTheirOrder(): void
+    public function testThePaletteHasTheFifteenKindsInTheirOrder(): void
     {
         $registry = new TaggedFieldKindRegistry($this->kinds());
 
         self::assertSame(
-            ['text', 'textarea', 'email', 'tel', 'url', 'number', 'date', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'hidden', 'paragraph'],
+            ['text', 'textarea', 'email', 'tel', 'url', 'number', 'date', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'hidden', 'paragraph', 'antispam'],
             array_keys($registry->all()),
         );
     }

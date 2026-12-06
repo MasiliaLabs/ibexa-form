@@ -61,6 +61,19 @@ final class FormFactoryTest extends TestCase
         self::assertFalse($form->get('f_text')->isRequired());
     }
 
+    public function testTheAntispamQuestionAddsItsFieldWithoutBeingAnInput(): void
+    {
+        $definition = new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_robot', 'antispam', 's1', 'Anti-spam')],
+        );
+
+        $form = $this->forms->factory->create($definition, $this->context());
+
+        self::assertSame(['f_name', 'f_robot', FormFactory::HONEYPOT], array_keys($form->all()));
+        self::assertFalse($this->forms->kinds()->get('antispam')->isInput());
+    }
+
     public function testTheHoneypotIsAFieldNoQuestionCanHave(): void
     {
         $form = $this->forms->factory->create($this->definition(), $this->context());

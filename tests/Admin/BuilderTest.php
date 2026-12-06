@@ -129,7 +129,7 @@ final class BuilderTest extends TestCase
 
         self::assertSame(1, $config['schema']);
         self::assertSame(
-            ['text', 'textarea', 'email', 'tel', 'url', 'number', 'date', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'hidden', 'paragraph'],
+            ['text', 'textarea', 'email', 'tel', 'url', 'number', 'date', 'select', 'radio', 'checkboxes', 'checkbox', 'file', 'hidden', 'paragraph', 'antispam'],
             array_column($config['kinds'], 'id'),
         );
         $select = $config['kinds'][7];

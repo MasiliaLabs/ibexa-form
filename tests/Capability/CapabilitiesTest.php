@@ -54,7 +54,7 @@ final class CapabilitiesTest extends TestCase
 
         self::assertTrue($result['success']);
         $kinds = $result['data']['kinds'];
-        self::assertCount(14, $kinds);
+        self::assertCount(15, $kinds);
         self::assertSame('text', $kinds[0]['id']);
         self::assertTrue($kinds[7]['has_choices'], 'select');
         self::assertFalse(array_values(array_filter($kinds, static fn (array $kind): bool => $kind['id'] === 'paragraph'))[0]['answered_by_the_visitor']);

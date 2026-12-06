@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaForm\Tests\Support;
 
+use Masilia\IbexaForm\FieldKind\AntispamKind;
 use Masilia\IbexaForm\FieldKind\CheckboxesKind;
 use Masilia\IbexaForm\FieldKind\CheckboxKind;
 use Masilia\IbexaForm\FieldKind\DateKind;
@@ -51,7 +52,7 @@ final readonly class TestForms
         $this->kinds = new TaggedFieldKindRegistry([
             new TextKind(), new TextareaKind(), new EmailKind(), new TelKind(), new UrlKind(), new NumberKind(), new DateKind(),
             new SelectKind(), new RadioKind(), new CheckboxesKind(), new CheckboxKind(), new FileKind(ArrayConfigResolver::settings()),
-            new HiddenKind(), new ParagraphKind(),
+            new HiddenKind(), new ParagraphKind(), new AntispamKind(),
         ]);
         $this->factory = new FormFactory($symfony, $this->kinds, $this->events);
     }

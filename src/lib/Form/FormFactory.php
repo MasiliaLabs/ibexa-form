@@ -7,6 +7,7 @@ namespace Masilia\IbexaForm\Form;
 use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 use Masilia\Contracts\IbexaForm\Event\FormBuildEvent;
 use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\FieldKind\GuardKind;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -55,7 +56,8 @@ final readonly class FormFactory
                 continue;
             }
             $kind = $this->kinds->get($field->kind);
-            if ($kind->isInput()) {
+            // a kind that guards the form (the anti-spam question) adds its field without being an answer
+            if ($kind->isInput() || $kind instanceof GuardKind) {
                 $kind->buildFormField($builder, $field, $field->id);
             }
         }

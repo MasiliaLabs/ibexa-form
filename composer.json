@@ -32,6 +32,7 @@
     ],
     "require": {
         "php": ">=8.3",
+        "altcha-org/altcha": "^2.4",
         "doctrine/dbal": "^3.8",
         "ibexa/admin-ui": "^5.0",
         "ibexa/content-forms": "^5.0.1",

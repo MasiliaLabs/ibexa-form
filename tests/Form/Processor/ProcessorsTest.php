@@ -147,6 +147,20 @@ final class ProcessorsTest extends TestCase
         self::assertSame([42, 7, 'eng-GB', 3, 'site', 14], [$kept->contentId, $kept->fieldDefinitionId, $kept->languageCode, $kept->versionNo, $kept->siteaccess, $kept->userId]);
     }
 
+    public function testTheAntispamQuestionIsNotAnAnswer(): void
+    {
+        $definition = new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_name', 'text', 's1', 'Name', required: true), new FormField('f_robot', 'antispam', 's1', 'Anti-spam')],
+        );
+        $sent = SubmittedForm::send($this->forms, $definition, ['f_name' => 'Ada', 'f_robot' => 'a solution']);
+
+        $this->store(userId: 14)->onSubmit($sent->event);
+
+        $answers = $sent->event->getPayload(StoreSubmissionProcessor::PAYLOAD_ANSWERS);
+        self::assertSame(['f_name'], array_map(static fn (Answer $a): string => $a->fieldId, $answers));
+    }
+
     public function testAVisitorWhoIsNotLoggedInHasNoUser(): void
     {
         $sent = SubmittedForm::send($this->forms, SubmittedForm::definition(), ['f_name' => 'Ada']);
