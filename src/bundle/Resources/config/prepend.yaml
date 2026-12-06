@@ -36,3 +36,10 @@ oneup_flysystem:
     filesystems:
         masilia_form:
             adapter: masilia_form
+
+# The tables, for a project that already runs (`doctrine:migrations:migrate`): the two migrations are listed by their class, which keeps the
+# version they were recorded under.
+doctrine_migrations:
+    migrations:
+        - Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration
+        - Masilia\Bundle\IbexaForm\Migrations\AddMailSettingsMigration

@@ -4,6 +4,13 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+### Changed
+- **No class that Ibexa marks `@internal` is used any more.** The tables of the submissions are read and written with DBAL (the criteria and sort clauses of `ibexa/core-search`, which are contracts, are put in SQL by the package), and the two migrations are plain Doctrine Migrations, listed in the `doctrine_migrations` configuration by the bundle. The package no longer requires `ibexa/core-persistence`, `ibexa/doctrine-migrations` (their `~5.0.0` pin is gone) nor `ibexa/twig-components` (it was never used); it requires `doctrine/doctrine-migrations-bundle` and `doctrine/migrations`. The floor of `ibexa/doctrine-schema` is `^5.0` again. The versions the migrations are recorded under do not change: nothing runs again.
+- The current user of the page of the mails is read with `PermissionResolver` (the `getAPIUser()` of the security user is deprecated), and the field type is declared not indexable with a class of the package instead of `Ibexa\Core\FieldType\Unindexed`.
+
+### Added
+- The README lists the few classes of Ibexa outside the contracts that the package leans on ("Ibexa API outside the contracts"); the CI runs the tests against `5.0.x-dev` of Ibexa, informatively.
+
 ## [0.1.0-beta.2] - 2026-12-06
 
 Second beta: the anti-spam question, and the corrections of a first audit. Read [UPGRADE.md](UPGRADE.md): two changes are visible to a project (the answers to a question with choices, and the copy to the visitor).

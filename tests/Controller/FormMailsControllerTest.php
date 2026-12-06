@@ -47,7 +47,7 @@ final class FormMailsControllerTest extends TestCase
     private function api(bool $granted = true): FormMailsApiController
     {
         $store = new InMemoryMailSettingsStore();
-        $controller = new FormMailsApiController($this->siteLocator([$this->site()], null), $this->mailEditor($store), $this->mailPreview($store), $this->mailImageInfo(), new NullLogger());
+        $controller = new FormMailsApiController($this->siteLocator([$this->site()], null), $this->mailEditor($store), $this->mailPreview($store), $this->mailImageInfo(), new NullLogger(), $this->createStub(\Ibexa\Contracts\Core\Repository\PermissionResolver::class));
         $controller->setContainer($this->container($granted));
 
         return $controller;

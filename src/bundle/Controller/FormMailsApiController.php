@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Ibexa\Contracts\AdminUi\Controller\Controller;
+use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
-use Ibexa\Core\MVC\Symfony\Security\UserInterface as IbexaUser;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\IbexaForm\Admin\InvalidMailSettings;
 use Masilia\IbexaForm\Admin\MailImageInfo;
@@ -39,6 +39,7 @@ final class FormMailsApiController extends Controller
         private readonly MailPreview $preview,
         private readonly MailImageInfo $images,
         private readonly LoggerInterface $logger,
+        private readonly PermissionResolver $permissions,
     ) {
     }
 
@@ -153,9 +154,9 @@ final class FormMailsApiController extends Controller
 
     private function userId(): ?int
     {
-        $user = $this->getUser();
+        $id = $this->permissions->getCurrentUserReference()->getUserId();
 
-        return $user instanceof IbexaUser ? $user->getAPIUser()->id : null;
+        return $id > 0 ? $id : null;
     }
 
     /** @param list<array{path: string, message: string}> $problems */

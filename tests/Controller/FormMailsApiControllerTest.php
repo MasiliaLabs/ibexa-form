@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaForm\Tests\Controller;
 
+use Ibexa\Contracts\Core\Repository\PermissionResolver;
+use Ibexa\Core\Repository\Values\User\UserReference;
 use Masilia\Bundle\IbexaForm\Controller\FormMailsApiController;
 use Masilia\IbexaForm\Settings\MailSettings;
 use Masilia\IbexaForm\Tests\Support\BuildsMailAdmin;
@@ -26,14 +28,17 @@ final class FormMailsApiControllerTest extends TestCase
         $this->store = new InMemoryMailSettingsStore();
     }
 
-    private function controller(): FormMailsApiController
+    private function controller(int $userId = 0): FormMailsApiController
     {
+        $permissions = $this->createMock(PermissionResolver::class);
+        $permissions->method('getCurrentUserReference')->willReturn(new UserReference($userId));
         $controller = new FormMailsApiController(
             $this->siteLocator([$this->site(), $this->site('site_group', 'site', 'other.example.test', ['eng-GB'])], null),
             $this->mailEditor($this->store),
             $this->mailPreview($this->store),
             $this->mailImageInfo(),
             new NullLogger(),
+            $permissions,
         );
         $container = new Container();
         $container->set('security.token_storage', new TokenStorage());
@@ -84,6 +89,13 @@ final class FormMailsApiControllerTest extends TestCase
         self::assertTrue($this->json($response)['saved']);
         self::assertSame(['primary' => '#111111'], $this->store->find('example_group')?->tokens);
         self::assertNull($this->store->find('example_group')?->updatedBy, 'nobody is logged in in this test');
+    }
+
+    public function testASaveKeepsWhoMadeIt(): void
+    {
+        $this->controller(14)->save($this->request('PUT', ['tokens' => ['primary' => '#111111']]), 'example_group');
+
+        self::assertSame(14, $this->store->find('example_group')?->updatedBy);
     }
 
     public function testASaveThatIsNotValidIs422WithTheProblemsAndWritesNothing(): void

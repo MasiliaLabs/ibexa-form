@@ -32,7 +32,7 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
 ## Requirements
 
 - PHP 8.3 or 8.4
-- Ibexa OSS **5.0.10 or later** (Symfony 7.4: `ibexa/doctrine-schema` 5.0.10 is the first with what the migrations use; Composer will not install the package on an earlier 5.0) with `ibexa/core-persistence`, `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/doctrine-migrations`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle` (Composer installs them)
+- Ibexa OSS **5.0** (Symfony 7.4) with `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle` (Composer installs them)
 - MySQL or MariaDB (the migrations are written for them)
 - For the admin pages: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2.4` and [`masilia/ibexa-sites`](https://github.com/MasiliaLabs/ibexa-sites) `^0.3`: both are required, and both bundles must be enabled and set up (the page of the mails reads the sites of the registry; see their READMEs for their routes and migrations)
 - Optional: `symfony/rate-limiter` (a limit of submissions by visitor), [`masilia/ibexa-ai`](https://github.com/MasiliaLabs/ibexa-ai) (the assistant reads the kinds of question and the submissions), [`masilia/ibexa-mailer`](https://github.com/MasiliaLabs/ibexa-mailer) (the mail transport of each site), [`masilia/ibexa-blocks`](https://github.com/MasiliaLabs/ibexa-blocks)
@@ -59,7 +59,7 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
        resource: '@MasiliaIbexaFormBundle/Resources/config/routing_front.yaml'
    ```
 
-3. The tables: `ibexa:doctrine:migrations:migrate` runs the two migrations of this package (`InstallSchemaMigration`: the submissions; `AddMailSettingsMigration`: the settings of the mails of each site, `masilia_form_mail_settings`). To run only this package, execute **both**: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`, then the same with `AddMailSettingsMigration`. A new install gets the tables from `ibexa:doctrine:schema:dump-sql`. On a platform other than MySQL and MariaDB the migrations are skipped with a message (the SQL is written for those two). Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
+3. The tables: `doctrine:migrations:migrate` (or `ibexa:doctrine:migrations:migrate`: both read the same configuration) runs the two migrations of this package (`InstallSchemaMigration`: the submissions; `AddMailSettingsMigration`: the settings of the mails of each site, `masilia_form_mail_settings`). To run only this package, execute **both**: `doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`, then the same with `AddMailSettingsMigration`. They are Doctrine Migrations (the package lists them in the `doctrine_migrations` configuration by itself). A new install gets the tables from `ibexa:doctrine:schema:dump-sql`. On a platform other than MySQL and MariaDB the migrations are skipped with a message (the SQL is written for those two). Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
 4. The scripts of the builder: `yarn add @dnd-kit/core@^6.3.1 @dnd-kit/sortable@^10 @dnd-kit/utilities@^3.2.2` (without them the build of the admin fails), then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
 5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one: add the field to a content type of your own in the admin (Content types), or with a migration:
 
@@ -283,6 +283,24 @@ Submissions are personal data. Files are kept in `var/masilia_form/`, outside of
 ## The assistant
 
 With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.submissions.list` (an approval card: personal data) and a skill. A form is made with `content.create` / `content.update`, giving the value that `form.kinds.list` shows.
+
+## Ibexa API outside the contracts
+
+This package uses **no class that Ibexa marks `@internal`** (it did before 0.1.0-beta.3: the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`; it now reads and writes its tables with DBAL and its migrations are plain Doctrine Migrations). It does lean on a few classes of Ibexa that are not in `Ibexa\Contracts\*` but are the way Ibexa documents to extend it, and that a later patch release of Ibexa could change. They are where to look first when an Ibexa update breaks something:
+
+| What | Used for |
+|---|---|
+| `Ibexa\Bundle\Core\...\SiteAccessAware\Configuration` and `ConfigurationProcessor` | the settings by siteaccess (`masilia_ibexa_form.system.<scope>`) |
+| `YamlPolicyProvider`, `IbexaCoreExtension::addPolicyProvider` | the policies `masilia_form/*` |
+| `Core\MVC\Symfony\Security\Authorization\Attribute` | to ask a policy in the controllers |
+| `AdminUi\Menu\Event\ConfigureMenuEvent` | the item "Form mails" of the admin menu |
+| `Core\MVC\Symfony\FieldType\View\ParameterProviderInterface`, `Core\FieldType\FieldType` | the field type and what its template is told |
+| `ContentForms\Event\FormActionEvent`, `ContentForms\Form\ActionDispatcher\AbstractActionDispatcher` | the processors of a submission (guard, keep, tell, confirm) |
+| `Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface`, `Event\ScopeChangeEvent`, `MVCEvents`, `Locale\LocaleConverterInterface` | to write the mails of a worker in the scope of the site of the form |
+| `Core\Base\Exceptions\NotFoundException`, `UnauthorizedException` | the exceptions of the service of the submissions, as Ibexa's own |
+| `DesignEngine\Templating\TemplateNameResolverInterface` and `ThemeTemplateNameResolver` | the design engine is **decorated** (`DesignScopedTemplateNameResolver`) so that a worker that sends the mails of several sites gives each its design: Ibexa keeps the first design it resolved for a template name. This is the most fragile point; a test covers it |
+
+The CI runs the tests against the development branch of Ibexa 5.0 (`5.0.x-dev`, informative: it never stops a merge) to say early when a patch release changes one of them.
 
 ## Known limits
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Persistence;
 
 use Doctrine\DBAL\Connection;
-use Ibexa\Contracts\CoreSearch\Values\Query\CriterionMapper;
-use Ibexa\Contracts\CoreSearch\Values\Query\SortDirection;
+use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\FieldValueCriterion;
+use Ibexa\Contracts\CoreSearch\Values\Query\SortClause\FieldValueSortClause;
 use LogicException;
 use Masilia\Contracts\IbexaForm\Submission\Submission;
 use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
@@ -17,8 +17,8 @@ use Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway;
 use Psr\Clock\ClockInterface;
 
 /**
- * What the two tables hold, without any right asked: the criteria of ibexa/core-search become the expression of the gateway, the
- * gateway reads and writes. The rights are the business of the service above.
+ * What the two tables hold, without any right asked: the criteria of ibexa/core-search go to the gateways, which put them in SQL, and
+ * the gateways read and write. The rights are the business of the service above.
  *
  * @internal
  */
@@ -29,7 +29,6 @@ final readonly class SubmissionHandler
         private SubmissionGateway $submissions,
         private AnswerGateway $answers,
         private SubmissionMapper $mapper,
-        private CriterionMapper $criteria,
         private ClockInterface $clock,
     ) {
     }
@@ -77,19 +76,19 @@ final readonly class SubmissionHandler
 
     public function find(SubmissionQuery $query): SubmissionList
     {
-        $criteria = $this->criteriaOf($query);
-        $rows = $this->submissions->findBy($criteria, $this->orderOf($query), $query->getLimit(), $query->getOffset());
-        $answers = $this->answersOf(array_map(static fn (array $row): int => $row['id'], $rows));
+        $criterion = $query->getQuery();
+        $rows = $this->submissions->findBy($criterion, $query->getSortClauses(), $query->getLimit(), $query->getOffset());
+        $answers = $this->answersOf(array_map(static fn (array $row): int => (int) $row['id'], $rows));
 
         return new SubmissionList(
-            array_values(array_map(fn (array $row): Submission => $this->mapper->toSubmission($row, $answers[$row['id']] ?? []), $rows)),
-            $this->submissions->countBy($criteria),
+            array_map(fn (array $row): Submission => $this->mapper->toSubmission($row, $answers[(int) $row['id']] ?? []), $rows),
+            $this->submissions->countBy($criterion),
         );
     }
 
     public function count(SubmissionQuery $query): int
     {
-        return $this->submissions->countBy($this->criteriaOf($query));
+        return $this->submissions->countBy($query->getQuery());
     }
 
     public function delete(int $id): void
@@ -100,29 +99,10 @@ final readonly class SubmissionHandler
     /** @return int The number of submissions deleted */
     public function deleteByContent(int $contentId): int
     {
-        $count = $this->submissions->countBy(['content_id' => $contentId]);
+        $count = $this->submissions->countBy(new FieldValueCriterion('content_id', $contentId));
         $this->submissions->delete(['content_id' => $contentId]);
 
         return $count;
-    }
-
-    /** @return \Doctrine\Common\Collections\Expr\Expression|array<string, mixed> */
-    private function criteriaOf(SubmissionQuery $query): \Doctrine\Common\Collections\Expr\Expression|array
-    {
-        $criterion = $query->getQuery();
-
-        return $criterion === null ? [] : $this->criteria->handle($criterion);
-    }
-
-    /** @return array<string, 'ASC'|'DESC'> */
-    private function orderOf(SubmissionQuery $query): array
-    {
-        $order = [];
-        foreach ($query->getSortClauses() as $clause) {
-            $order[$clause->getField()] = $clause->getDirection() === SortDirection::DESC ? 'DESC' : 'ASC';
-        }
-
-        return $order;
     }
 
     /**
@@ -137,8 +117,8 @@ final readonly class SubmissionHandler
         }
 
         $bySubmission = [];
-        foreach ($this->answers->findBy(['submission_id' => $submissionIds], ['submission_id' => 'ASC', 'position' => 'ASC']) as $row) {
-            $bySubmission[$row['submission_id']][] = $row;
+        foreach ($this->answers->findBy(new FieldValueCriterion('submission_id', array_values($submissionIds)), [new FieldValueSortClause('submission_id'), new FieldValueSortClause('position')]) as $row) {
+            $bySubmission[(int) $row['submission_id']][] = $row;
         }
 
         return $bySubmission;

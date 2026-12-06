@@ -4,10 +4,10 @@ services:
         autoconfigure: true
         public: false
         bind:
-            # The tables are Ibexa's: its connection, as the gateways of the core use.
+            # The tables are Ibexa's: its connection.
             $connection: '@ibexa.persistence.connection'
 
-    # GatewayInterface is autoconfigured with the tag `ibexa.core.persistence.doctrine_gateway`, which feeds the metadata registry.
+    # The tables of the package, read and written with DBAL (the connection of Ibexa, bound above).
     Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway: ~
     Masilia\IbexaForm\Persistence\Gateway\AnswerGateway: ~
     Masilia\IbexaForm\Persistence\SubmissionMapper: ~
@@ -19,16 +19,8 @@ services:
             $cache: '@cache.app'
     Masilia\IbexaForm\Settings\MailSettingsStore: '@Masilia\IbexaForm\Persistence\DbalMailSettingsStore'
 
-    # The tables, for a new install and for `ibexa:doctrine:schema:dump-sql`.
+    # The tables, for a new install and for `ibexa:doctrine:schema:dump-sql`. (For a project that already runs they come from the two
+    # migrations, listed in prepend.yaml.)
     Masilia\IbexaForm\EventListener\BuildSchemaSubscriber:
         arguments:
             $schemaFilePath: '%masilia_ibexa_form.schema_file%'
-
-    # The tables, for a project that already runs: `ibexa:doctrine:migrations:migrate`.
-    Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration:
-        tags:
-            - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
-    Masilia\Bundle\IbexaForm\Migrations\AddMailSettingsMigration:
-        tags:
-            - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
-

@@ -17,7 +17,7 @@ services:
 
     # A definition is not searched: nothing of it goes to the index.
     ibexa.masilia_form.not_indexable:
-        class: Ibexa\Core\FieldType\Unindexed
+        class: Masilia\IbexaForm\FieldType\Form\NotIndexable
         tags:
             - { name: ibexa.field_type.indexable, alias: masilia_form }
 

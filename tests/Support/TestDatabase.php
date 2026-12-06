@@ -4,15 +4,9 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaForm\Tests\Support;
 
-use ArrayObject;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use Ibexa\Contracts\CoreSearch\Values\Query\CriterionMapper;
-use Ibexa\CorePersistence\Gateway\DoctrineSchemaMetadataRegistry;
-use Ibexa\CoreSearch\CriterionMapper\FieldValueCriterionMapper;
-use Ibexa\CoreSearch\CriterionMapper\LogicalAndCriterionMapper;
-use Ibexa\CoreSearch\CriterionMapper\LogicalOrCriterionMapper;
 use Ibexa\DoctrineSchema\Importer\SchemaImporter;
 use Masilia\IbexaForm\Persistence\Gateway\AnswerGateway;
 use Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway;
@@ -42,12 +36,8 @@ final readonly class TestDatabase
             $this->connection->executeStatement($sql);
         }
 
-        $gateways = new ArrayObject();
-        $registry = new DoctrineSchemaMetadataRegistry($gateways);
-        $this->submissions = new SubmissionGateway($this->connection, $registry);
-        $this->answers = new AnswerGateway($this->connection, $registry);
-        $gateways->append($this->submissions);
-        $gateways->append($this->answers);
+        $this->submissions = new SubmissionGateway($this->connection);
+        $this->answers = new AnswerGateway($this->connection);
 
         $this->clock = new FixedClock(new DateTimeImmutable('2026-06-15 10:00:00 UTC'));
         $this->handler = new SubmissionHandler(
@@ -55,7 +45,6 @@ final readonly class TestDatabase
             $this->submissions,
             $this->answers,
             new SubmissionMapper(),
-            new CriterionMapper([new FieldValueCriterionMapper(), new LogicalAndCriterionMapper(), new LogicalOrCriterionMapper()]),
             $this->clock,
         );
     }

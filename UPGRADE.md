@@ -16,3 +16,11 @@ No new table and no new migration: `composer update masilia/ibexa-form` (it inst
 3. **A refused form no longer answers 400 or 429.** A message that is too long or a visitor who sends too much now gets the form again with a message (the form was swallowed by the page in production). If something of yours watched for those codes, watch the log instead (the rate limit).
 4. **To use the anti-spam question,** import the route (`routing_front.yaml`, see the README: Installation, step 2) and put the question in the form. Nothing changes for a form that does not have it.
 5. **Check your list of migrations:** on a platform other than MySQL and MariaDB the two migrations of this package are now skipped with a message instead of stopping `ibexa:doctrine:migrations:migrate`.
+
+## From 0.1.0-beta.2 to 0.1.0-beta.3
+
+Nothing to run again: the two migrations keep their class names, so the versions already recorded in `doctrine_migration_versions` still match, and no table changes. `composer update masilia/ibexa-form`, then clear the caches. What may matter to a project:
+
+1. **The migrations are Doctrine Migrations now.** `doctrine:migrations:migrate` and `ibexa:doctrine:migrations:migrate` both run them (as for the other Masilia packages). The bundle lists them in the `doctrine_migrations` configuration: the project must have `DoctrineMigrationsBundle` enabled, which Ibexa already requires.
+2. **Composer constraints.** `ibexa/core-persistence`, `ibexa/doctrine-migrations` and `ibexa/twig-components` are no longer required by this package (Ibexa itself still installs the first two). If you required them only for this package, you can drop them.
+3. **A project that extended the persistence** (a class that extends `SubmissionGateway` or `AnswerGateway`): they are `@internal` and no longer extend the gateway of `ibexa/core-persistence`; the contracts (`SubmissionService`, `SubmissionQuery`) did not change.

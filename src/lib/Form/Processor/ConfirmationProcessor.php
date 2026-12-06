@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
-use Ibexa\Core\MVC\Symfony\Routing\UrlAliasRouter;
 use Masilia\Contracts\IbexaForm\Definition\Confirmation;
 use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
 use Masilia\IbexaForm\Form\RedirectAfterSubmission;
@@ -23,6 +22,9 @@ use Throwable;
  */
 final readonly class ConfirmationProcessor implements EventSubscriberInterface
 {
+    /** The route of Ibexa that gives the address of a location (the name it documents, written here: it is a name of a route, not a class). */
+    private const string URL_ALIAS_ROUTE = 'ibexa.url.alias';
+
     public function __construct(private RequestStack $requests, private UrlGeneratorInterface $urls)
     {
     }
@@ -45,7 +47,7 @@ final readonly class ConfirmationProcessor implements EventSubscriberInterface
         $url = null;
         if ($confirmation->type === Confirmation::LOCATION && $confirmation->locationId !== null) {
             try {
-                $url = $this->urls->generate(UrlAliasRouter::URL_ALIAS_ROUTE_NAME, ['locationId' => $confirmation->locationId]);
+                $url = $this->urls->generate(self::URL_ALIAS_ROUTE, ['locationId' => $confirmation->locationId]);
             } catch (Throwable) {
                 // the page is gone: the visitor is told on this page rather than sent nowhere
             }

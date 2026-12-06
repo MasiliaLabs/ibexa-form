@@ -11,6 +11,29 @@ jobs:
         with:
             extensions: curl, dom, gd, intl, pdo_mysql, pdo_sqlite, xsl
 
+    # The development branch of Ibexa 5.0 (5.0.x-dev): what the next patch version of Ibexa will do to this package. Informative: it never
+    # stops a merge, it says early when a patch release of Ibexa changes something that the package leans on (the points listed in the
+    # README under "Ibexa API outside the contracts").
+    ibexa-dev:
+        name: Ibexa 5.0.x-dev
+        runs-on: ubuntu-latest
+        continue-on-error: true
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: curl, dom, gd, intl, pdo_mysql, pdo_sqlite, xsl
+                  coverage: none
+            - run: composer config --no-plugins allow-plugins true
+            # Development versions allowed and not preferred over stable ones: Composer takes 5.0.x-dev for the packages of Ibexa, which have it.
+            - run: composer config minimum-stability dev
+            - run: composer config prefer-stable false
+            - run: composer update --no-interaction --prefer-dist --no-progress
+            - run: composer show 'ibexa/core' | grep versions
+            - run: vendor/bin/phpunit
+            - run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
     # The logic of the builder (the definition, what is done to it, where a drop lands, what is wrong with it), the one of the page of the mails
     # (the settings, the colours, the parts of the mail) and the one of the preview (which step is shown) are plain TypeScript: Node reads it as
     # it is, no package to install. The page of the mails imports code of the admin kit (its translator): the sources of the kit are

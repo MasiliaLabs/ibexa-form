@@ -11,7 +11,7 @@ CREATE TABLE masilia_form_submission (
     INDEX masilia_form_submission_created_idx (created),
     PRIMARY KEY(id)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_520_ci` ENGINE = InnoDB;
--- ibexa:sql-statement-separator
+-- masilia:sql-statement-separator
 CREATE TABLE masilia_form_submission_answer (
     id INT AUTO_INCREMENT NOT NULL,
     submission_id INT NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE masilia_form_submission_answer (
     INDEX masilia_form_submission_answer_submission_idx (submission_id),
     PRIMARY KEY(id)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_520_ci` ENGINE = InnoDB;
--- ibexa:sql-statement-separator
+-- masilia:sql-statement-separator
 ALTER TABLE masilia_form_submission_answer
     ADD CONSTRAINT masilia_form_submission_answer_submission_fk FOREIGN KEY (submission_id)
         REFERENCES masilia_form_submission (id) ON UPDATE CASCADE ON DELETE CASCADE;

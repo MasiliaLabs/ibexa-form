@@ -10,7 +10,6 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\Exception\SkipMigration;
-use Ibexa\Contracts\DoctrineMigrations\Migrations\MigrationRunContext;
 use Masilia\Bundle\IbexaForm\Migrations\AddMailSettingsMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -23,7 +22,7 @@ final class AddMailSettingsMigrationTest extends TestCase
         $connection = $this->createMock(Connection::class);
         $connection->method('getDatabasePlatform')->willReturn($platform);
 
-        return new AddMailSettingsMigration($connection, new NullLogger(), new MigrationRunContext());
+        return new AddMailSettingsMigration($connection, new NullLogger());
     }
 
     public function testItCreatesTheTableWhenItIsNotThere(): void
