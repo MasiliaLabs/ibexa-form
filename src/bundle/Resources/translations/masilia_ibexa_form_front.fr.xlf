@@ -127,6 +127,16 @@
         <target>Votre message contient un mot qui n'est pas accepté ici. Reformulez-le et réessayez.</target>
         <note>key: spam.blocked_word</note>
       </trans-unit>
+      <trans-unit id="form.error.too_large" resname="form.error.too_large">
+        <source>What you sent is too long. Please shorten it and try again.</source>
+        <target>Ce que vous avez envoyé est trop long. Raccourcissez-le et réessayez.</target>
+        <note>key: form.error.too_large</note>
+      </trans-unit>
+      <trans-unit id="form.error.too_many" resname="form.error.too_many">
+        <source>You have sent too many messages. Please try again in about %minutes% min.</source>
+        <target>Vous avez envoyé trop de messages. Réessayez dans environ %minutes% min.</target>
+        <note>key: form.error.too_many</note>
+      </trans-unit>
     </body>
   </file>
 </xliff>

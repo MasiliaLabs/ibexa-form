@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+### Fixed
+- A form that is refused (a message that is too long, too many submissions by the same visitor) is drawn again with a message and what the visitor typed, instead of making the form disappear from the page (in production Symfony swallows an error thrown by a fragment; in debug it is a 500). A line break sent as CRLF now counts for one character, and a question that allows more than `limits.max_length` is let through up to its own limit.
+
 ### Changed
 - The box of the anti-spam question is a card in the style of the form (rounded, a light shadow, a round-cornered box with a centred tick on a soft tint of the accent, an accent ring while it checks, a red card when it fails), made from the `--masilia-form-*` tokens: a theme that dresses the form dresses it. Light whatever the system's theme is; right-to-left, `prefers-reduced-motion` and `forced-colors` are handled.
 

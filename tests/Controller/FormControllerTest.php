@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\Translation\Translator;
 use Throwable;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -76,7 +76,7 @@ final class FormControllerTest extends TestCase
     private function controller(?FormSettings $settings = null): FormController
     {
         $twig = new Environment(new ArrayLoader([
-            FormController::TEMPLATE => '{{ anchor }}|{{ sent ? "sent" : (form.vars.submitted ? "submitted" : "fresh") }}|{{ theme }}',
+            FormController::TEMPLATE => '{{ anchor }}|{{ sent ? "sent" : (form.vars.submitted ? "submitted" : "fresh") }}|{{ theme }}{% for error in form.vars.errors %}|error:{{ error.message }}{% endfor %}',
         ]));
 
         $events = new EventDispatcher();
@@ -89,7 +89,7 @@ final class FormControllerTest extends TestCase
         $dispatcher = new SubmissionDispatcher();
         $dispatcher->setEventDispatcher($events);
 
-        return new FormController($this->contents, $this->forms->factory, $settings ?? ArrayConfigResolver::settings(), $this->requests, $twig, $dispatcher);
+        return new FormController($this->contents, $this->forms->factory, $settings ?? ArrayConfigResolver::settings(), $this->requests, $twig, $dispatcher, new Translator('en'));
     }
 
     /** The page is the main request; the block is drawn in a sub-request, as render(controller()) does. */
@@ -261,25 +261,51 @@ final class FormControllerTest extends TestCase
         self::assertSame([], $this->dispatched);
     }
 
-    public function testAFormThatCarriesMoreThanTheSiteAllowsIsRefused(): void
+    public function testAFormThatCarriesMoreThanTheSiteAllowsIsNotReadAndTheVisitorIsTold(): void
     {
         $this->content();
         $this->post(['f_name' => 'Ada', 'x1' => '1', 'x2' => '2', 'x3' => '3']);
 
-        $this->expectException(BadRequestHttpException::class);
-
         // the form has 3 questions (the text between them is not one) and room for two more values: the honeypot and the token
-        $this->controller(ArrayConfigResolver::settings(['limits.max_fields' => 1]))->viewAction(42, 3, 'form', 'eng-GB');
+        $html = $this->controller(ArrayConfigResolver::settings(['limits.max_fields' => 1]))->viewAction(42, 3, 'form', 'eng-GB')->getContent();
+
+        self::assertStringContainsString('|fresh|', $html, 'what was sent is not read into the form');
+        self::assertStringContainsString('|error:form.error.too_large', (string) $html, 'a fragment cannot answer 400: the form is drawn again and says it');
+        self::assertSame([], $this->dispatched);
     }
 
-    public function testAValueLongerThanTheSiteAllowsIsRefused(): void
+    public function testAValueLongerThanTheSiteAllowsIsNotReadAndTheVisitorIsTold(): void
     {
         $this->content();
         $this->post(['f_name' => str_repeat('a', 51)]);
 
-        $this->expectException(BadRequestHttpException::class);
+        $html = $this->controller(ArrayConfigResolver::settings(['limits.max_length' => 50]))->viewAction(42, 3, 'form', 'eng-GB')->getContent();
 
-        $this->controller(ArrayConfigResolver::settings(['limits.max_length' => 50]))->viewAction(42, 3, 'form', 'eng-GB');
+        self::assertStringContainsString('|error:form.error.too_large', (string) $html);
+        self::assertSame([], $this->dispatched);
+    }
+
+    public function testALineBreakSentAsCrLfIsOneCharacter(): void
+    {
+        $this->content();
+        // 30 lines of 49 characters: 1499 once each break is counted as one, 1528 as two
+        $text = implode("\r\n", array_fill(0, 30, str_repeat('a', 49)));
+        $this->post(['f_name' => $text]);
+
+        $html = $this->controller(ArrayConfigResolver::settings(['limits.max_length' => 1499]))->viewAction(42, 3, 'form', 'eng-GB')->getContent();
+
+        self::assertStringNotContainsString('error:', (string) $html);
+        self::assertStringContainsString('|submitted|', (string) $html);
+    }
+
+    public function testAQuestionThatAllowsMoreThanTheSiteDoesIsLetThroughUpToItsOwnLimit(): void
+    {
+        $this->content('masilia_form', new Value(new FormDefinition([new Step('s1')], [new FormField('f_name', 'textarea', 's1', 'Message', settings: ['maxLength' => 200])])));
+        $this->post(['f_name' => str_repeat('a', 120)]);
+
+        $html = $this->controller(ArrayConfigResolver::settings(['limits.max_length' => 100]))->viewAction(42, 3, 'form', 'eng-GB')->getContent();
+
+        self::assertStringNotContainsString('error:form.error.too_large', (string) $html);
     }
 
     public function testWhatIsNotPostedAsAFormIsRefused(): void
@@ -292,17 +318,16 @@ final class FormControllerTest extends TestCase
         $this->controller()->viewAction(42, 3, 'form', 'eng-GB');
     }
 
-    public function testAVisitorWhoSendsTooManyGetsA429(): void
+    public function testAVisitorWhoSendsTooManyIsToldInTheFormAndKeepsWhatWasTyped(): void
     {
         $this->content();
         $this->post(['f_name' => 'Ada']);
-        $this->failWith = new TooManySubmissions(42);
+        $this->failWith = new TooManySubmissions(150);
 
-        try {
-            $this->controller()->viewAction(42, 3, 'form', 'eng-GB');
-            self::fail('the visitor has sent too many');
-        } catch (TooManyRequestsHttpException $e) {
-            self::assertSame(42, $e->getHeaders()['Retry-After']);
-        }
+        $html = (string) $this->controller()->viewAction(42, 3, 'form', 'eng-GB')->getContent();
+
+        // 150 seconds: told in minutes, rounded up; the form is drawn again with its values, and the page is not a 429 (a fragment cannot be)
+        self::assertStringContainsString('|submitted|', $html);
+        self::assertStringContainsString('|error:form.error.too_many', $html);
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Form;
 
 /**
- * What a visitor may send, whatever the form says: at most so many values, none longer than so many characters. It stops a request
+ * What a visitor may send, whatever the form says: at most so many values, none longer than so many characters (a line break sent as CRLF counts for one). It stops a request
  * made to be large before it is read into a form.
  *
  * @internal
@@ -31,7 +31,7 @@ final class PayloadLimits
         }
 
         foreach ($values as $value) {
-            if (is_array($value) ? !self::valuesWithin($value, $maxLength, $depth + 1) : (is_string($value) && mb_strlen($value) > $maxLength)) {
+            if (is_array($value) ? !self::valuesWithin($value, $maxLength, $depth + 1) : (is_string($value) && mb_strlen(str_replace("\r\n", "\n", $value)) > $maxLength)) {
                 return false;
             }
         }
