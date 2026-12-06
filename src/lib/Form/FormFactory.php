@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Form;
 
 use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
 use Masilia\Contracts\IbexaForm\Event\FormBuildEvent;
 use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
 use Masilia\Contracts\IbexaForm\FieldKind\GuardKind;
+use Masilia\IbexaForm\Protection\SpamFree;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -43,9 +45,16 @@ final readonly class FormFactory
      */
     public function create(FormDefinition $definition, FormContext $context, array $options = []): FormInterface
     {
+        // what the visitor wrote in the questions that take a text, looked at as a whole (see the settings `spam.*`)
+        $texts = array_values(array_map(
+            static fn (FormField $field): string => $field->id,
+            array_filter($definition->fields, static fn (FormField $field): bool => in_array($field->kind, SpamFree::KINDS, true)),
+        ));
+
         $builder = $this->forms->createNamedBuilder($context->formName(), FormType::class, null, array_replace([
             'csrf_protection' => true,
             'csrf_token_id' => self::CSRF_TOKEN_ID,
+            'constraints' => $texts === [] ? [] : [new SpamFree($texts)],
             // the labels and the help are what the editor typed: shown as they are
             'translation_domain' => false,
         ], $options));

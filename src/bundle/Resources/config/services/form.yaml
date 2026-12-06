@@ -31,6 +31,15 @@ services:
 
     Masilia\IbexaForm\Form\Processor\GuardProcessor: ~
 
+    # The challenge of the anti-spam question: given, checked (signed, in time, used once), and the validators that ask for it.
+    Masilia\IbexaForm\Protection\ChallengeSecret: ~
+    Masilia\IbexaForm\Protection\ChallengeIssuer: ~
+    Masilia\IbexaForm\Protection\ChallengeVerifier:
+        arguments:
+            $cache: '@cache.app'
+    Masilia\IbexaForm\Protection\ValidChallengeValidator: ~
+    Masilia\IbexaForm\Protection\SpamFreeValidator: ~
+
     Masilia\IbexaForm\Form\Processor\StoreSubmissionProcessor:
         arguments:
             # the files that visitors send: outside of public/, see prepend.yaml

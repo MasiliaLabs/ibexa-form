@@ -120,4 +120,41 @@ final class FormSettingsTest extends TestCase
         self::assertSame(FormSettings::MAIL_TOKENS['primary'], $tokens['primary']);
         self::assertSame(FormSettings::MAIL_TOKENS['font'], $tokens['font']);
     }
+
+    public function testNothingAgainstSpamIsOnByDefault(): void
+    {
+        $settings = ArrayConfigResolver::settings();
+
+        self::assertNull($settings->spamSecret());
+        self::assertNull($settings->maxLinks());
+        self::assertSame([], $settings->blockedWords());
+        self::assertSame(5000, $settings->challengeCost());
+        self::assertSame(3600, $settings->challengeLifetime());
+        self::assertSame(2, $settings->challengeMinSeconds());
+    }
+
+    public function testASiteSaysWhatItDoesAgainstSpam(): void
+    {
+        $settings = ArrayConfigResolver::settings([
+            'spam.secret' => 'mine', 'spam.challenge.cost' => 8000, 'spam.challenge.expires' => 600, 'spam.challenge.min_seconds' => 0,
+            'spam.max_links' => 0, 'spam.blocked_words' => ['casino', '', 12, 'credit'],
+        ]);
+
+        self::assertSame('mine', $settings->spamSecret());
+        self::assertSame(8000, $settings->challengeCost());
+        self::assertSame(600, $settings->challengeLifetime());
+        self::assertSame(0, $settings->challengeMinSeconds());
+        self::assertSame(0, $settings->maxLinks(), 'no link at all is a limit');
+        self::assertSame(['casino', 'credit'], $settings->blockedWords());
+    }
+
+    public function testWhatIsNotUsableFallsBack(): void
+    {
+        $settings = ArrayConfigResolver::settings(['spam.secret' => '', 'spam.max_links' => 'many', 'spam.blocked_words' => 'casino', 'spam.challenge.min_seconds' => -4]);
+
+        self::assertNull($settings->spamSecret());
+        self::assertNull($settings->maxLinks());
+        self::assertSame([], $settings->blockedWords());
+        self::assertSame(0, $settings->challengeMinSeconds());
+    }
 }

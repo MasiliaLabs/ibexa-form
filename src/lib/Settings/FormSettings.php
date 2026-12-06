@@ -166,6 +166,50 @@ final readonly class FormSettings
         return is_numeric($limit) && (int) $limit > 0 && is_string($interval) && $interval !== '' ? ['limit' => (int) $limit, 'interval' => $interval] : null;
     }
 
+    /** The secret that signs the challenges of the anti-spam question; null when the site does not say one (one is derived from the secret of the application). */
+    public function spamSecret(): ?string
+    {
+        $secret = $this->setting('spam.secret');
+
+        return is_string($secret) && $secret !== '' ? $secret : null;
+    }
+
+    /** How hard the challenge is: the iterations of the key derivation that the browser of the visitor runs (about 256 times on average). */
+    public function challengeCost(): int
+    {
+        return $this->positive('spam.challenge.cost', 5000);
+    }
+
+    /** For how many seconds a challenge may be answered once it was given. */
+    public function challengeLifetime(): int
+    {
+        return $this->positive('spam.challenge.expires', 3600);
+    }
+
+    /** The seconds that must pass between the challenge and the submission: a robot that sends at once is told to wait. */
+    public function challengeMinSeconds(): int
+    {
+        $seconds = $this->setting('spam.challenge.min_seconds', 2);
+
+        return max(0, is_numeric($seconds) ? (int) $seconds : 2);
+    }
+
+    /** The most links the text answers of a form may hold; null when they are not counted. */
+    public function maxLinks(): ?int
+    {
+        $max = $this->setting('spam.max_links');
+
+        return is_numeric($max) && (int) $max >= 0 ? (int) $max : null;
+    }
+
+    /** @return list<string> The words and phrases that a text answer may not hold */
+    public function blockedWords(): array
+    {
+        $words = $this->setting('spam.blocked_words', []);
+
+        return is_array($words) ? array_values(array_filter($words, static fn (mixed $word): bool => is_string($word) && trim($word) !== '')) : [];
+    }
+
     /** @return int<1, max> */
     private function positive(string $name, int $default): int
     {

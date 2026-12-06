@@ -10,6 +10,7 @@ use Masilia\Contracts\IbexaForm\Definition\Step;
 use Masilia\Contracts\IbexaForm\Event\FormBuildEvent;
 use Masilia\IbexaForm\Form\FormContext;
 use Masilia\IbexaForm\Form\FormFactory;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
 use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -92,6 +93,84 @@ final class FormFactoryTest extends TestCase
 
         self::assertTrue($form->isValid(), (string) $form->getErrors(true));
         self::assertSame('Ada', $form->get('f_name')->getData());
+    }
+
+    private function antispamDefinition(): FormDefinition
+    {
+        return new FormDefinition(
+            [new Step('s1')],
+            [new FormField('f_text', 'textarea', 's1', 'Message'), new FormField('f_robot', 'antispam', 's1', 'Anti-spam')],
+        );
+    }
+
+    public function testTheAntispamQuestionNeedsAChallengeThatWasSolved(): void
+    {
+        $form = $this->forms->factory->create($this->antispamDefinition(), $this->context());
+
+        $form->submit(['f_text' => 'Hello', 'f_robot' => $this->forms->solvedChallenge(), '_token' => $this->forms->token()]);
+
+        self::assertTrue($form->isValid(), (string) $form->getErrors(true));
+    }
+
+    public function testAFormWhoseChallengeIsMissingOrFalseIsRefusedAndTheVisitorIsTold(): void
+    {
+        foreach ([['', 'spam.challenge.missing'], ['forged', 'spam.challenge.invalid']] as [$sent, $message]) {
+            $form = $this->forms->factory->create($this->antispamDefinition(), $this->context());
+
+            $form->submit(['f_text' => 'Hello', 'f_robot' => $sent, '_token' => $this->forms->token()]);
+
+            self::assertFalse($form->isValid());
+            self::assertSame([$message], array_map(static fn ($error): string => $error->getMessageTemplate(), iterator_to_array($form->get('f_robot')->getErrors())));
+        }
+    }
+
+    public function testAChallengeServesForOneSubmissionOnly(): void
+    {
+        $challenge = $this->forms->solvedChallenge();
+        $first = $this->forms->factory->create($this->antispamDefinition(), $this->context());
+        $first->submit(['f_text' => 'Hello', 'f_robot' => $challenge, '_token' => $this->forms->token()]);
+        $second = $this->forms->factory->create($this->antispamDefinition(), $this->context());
+        $second->submit(['f_text' => 'Hello again', 'f_robot' => $challenge, '_token' => $this->forms->token()]);
+
+        self::assertTrue($first->isValid());
+        self::assertFalse($second->isValid());
+    }
+
+    public function testAFormWithoutTheAntispamQuestionNeedsNoChallenge(): void
+    {
+        $form = $this->forms->factory->create($this->definition(), $this->context());
+
+        $form->submit(['f_name' => 'Ada', 'f_mail' => 'ada@example.org', '_token' => $this->forms->token()]);
+
+        self::assertTrue($form->isValid());
+    }
+
+    public function testTheTextAnswersAreLookedAtWhenTheSiteSaysSo(): void
+    {
+        $forms = new TestForms(ArrayConfigResolver::settings(['spam.max_links' => 1, 'spam.blocked_words' => ['casino']]));
+        $definition = new FormDefinition([new Step('s1')], [new FormField('f_text', 'textarea', 's1', 'Message'), new FormField('f_site', 'url', 's1', 'Your site')]);
+
+        $many = $forms->factory->create($definition, $this->context());
+        $many->submit(['f_text' => 'See https://a.example and https://b.example', 'f_site' => 'https://c.example', '_token' => $forms->token()]);
+        $word = $forms->factory->create($definition, $this->context());
+        $word->submit(['f_text' => 'The best CASINO', '_token' => $forms->token()]);
+        $fine = $forms->factory->create($definition, $this->context());
+        $fine->submit(['f_text' => 'See https://a.example', 'f_site' => 'https://c.example', '_token' => $forms->token()]);
+
+        self::assertFalse($many->isValid());
+        self::assertSame('spam.too_many_links', $many->getErrors()[0]->getMessageTemplate());
+        self::assertFalse($word->isValid());
+        self::assertSame('spam.blocked_word', $word->getErrors()[0]->getMessageTemplate());
+        self::assertTrue($fine->isValid(), 'the address of a question that asks for one is not counted');
+    }
+
+    public function testNothingIsLookedAtWhenTheSiteSaysNothing(): void
+    {
+        $form = $this->forms->factory->create($this->antispamDefinition(), $this->context());
+
+        $form->submit(['f_text' => 'https://a.example https://b.example https://c.example casino', 'f_robot' => $this->forms->solvedChallenge(), '_token' => $this->forms->token()]);
+
+        self::assertTrue($form->isValid(), (string) $form->getErrors(true));
     }
 
     public function testTheRulesOfTheKindsApply(): void

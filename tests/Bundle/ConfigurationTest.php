@@ -58,6 +58,27 @@ final class ConfigurationTest extends TestCase
         $this->process(['system' => ['default' => ['nope' => 1]]]);
     }
 
+    public function testASiteSaysWhatItDoesAgainstSpam(): void
+    {
+        $config = $this->process(['system' => ['example_group' => ['spam' => [
+            'secret' => 's3cret', 'challenge' => ['cost' => 8000, 'expires' => 600, 'min_seconds' => 0], 'max_links' => 1, 'blocked_words' => ['casino', 'credit'],
+        ]]]]);
+
+        self::assertSame(['secret' => 's3cret', 'challenge' => ['cost' => 8000, 'expires' => 600, 'min_seconds' => 0], 'max_links' => 1, 'blocked_words' => ['casino', 'credit']], $config['system']['example_group']['spam']);
+    }
+
+    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    public function testTheBoundsOfTheSpamSettingsAreEnforced(): void
+    {
+        foreach ([['challenge' => ['cost' => 10]], ['challenge' => ['expires' => 5]], ['challenge' => ['min_seconds' => -1]], ['max_links' => -1]] as $spam) {
+            try {
+                $this->process(['system' => ['site' => ['spam' => $spam]]]);
+                self::fail('A bound was not enforced: '.json_encode($spam));
+            } catch (InvalidConfigurationException) {
+            }
+        }
+    }
+
     public function testASiteSaysHowItsMailsLook(): void
     {
         $config = $this->process(['system' => ['example_group' => ['mail' => ['tokens' => [

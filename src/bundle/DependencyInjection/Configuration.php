@@ -97,6 +97,21 @@ final class Configuration extends SiteAccessAware\Configuration
                     ->scalarNode('interval')->info('The interval: "1 minute", "15 minutes", "1 hour"')->end()
                 ->end()
             ->end()
+            ->arrayNode('spam')
+                ->info('What protects the forms of the site from robots, on top of the honeypot and the rate limit. Nothing here is on by default.')
+                ->children()
+                    ->scalarNode('secret')->info('Signs the challenges of the anti-spam question. Default: derived from the secret of the application (set one to share it between servers that do not share it)')->end()
+                    ->arrayNode('challenge')
+                        ->children()
+                            ->integerNode('cost')->min(1000)->info('How hard the challenge is, in iterations of the key derivation (default 5000)')->end()
+                            ->integerNode('expires')->min(60)->info('For how many seconds a challenge may be answered (default 3600)')->end()
+                            ->integerNode('min_seconds')->min(0)->info('The seconds that must pass between the challenge and the submission (default 2; 0 turns it off)')->end()
+                        ->end()
+                    ->end()
+                    ->integerNode('max_links')->min(0)->info('The most links the text answers of a form may hold (default: not counted)')->end()
+                    ->arrayNode('blocked_words')->scalarPrototype()->end()->info('The words and phrases that a text answer may not hold (case and accents do not matter)')->end()
+                ->end()
+            ->end()
         ->end();
 
         return $tree;

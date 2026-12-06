@@ -9,6 +9,7 @@ use Masilia\Contracts\IbexaForm\Definition\FormField;
 use Masilia\Contracts\IbexaForm\FieldKind\GuardKind;
 use Masilia\Contracts\IbexaForm\Submission\Answer;
 use Masilia\IbexaForm\Form\Type\ChallengeType;
+use Masilia\IbexaForm\Protection\ValidChallenge;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -44,7 +45,10 @@ final class AntispamKind extends AbstractKind implements GuardKind
 
     public function buildFormField(FormBuilderInterface $builder, FormField $field, string $name): void
     {
-        $builder->add($name, $this->formType($field), ['invisible' => ($field->settings['invisible'] ?? false) === true]);
+        $builder->add($name, $this->formType($field), [
+            'invisible' => ($field->settings['invisible'] ?? false) === true,
+            'constraints' => [new ValidChallenge()],
+        ]);
     }
 
     public function toAnswer(mixed $data, FormField $field): Answer

@@ -25,7 +25,8 @@ final class ChallengeType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['mapped' => false, 'required' => false, 'invisible' => false]);
+        // a hidden field sends its errors to the form (error_bubbling): this one keeps them, so that the page shows them beside the widget
+        $resolver->setDefaults(['mapped' => false, 'required' => false, 'invisible' => false, 'error_bubbling' => false]);
         $resolver->setAllowedTypes('invisible', 'bool');
     }
 
