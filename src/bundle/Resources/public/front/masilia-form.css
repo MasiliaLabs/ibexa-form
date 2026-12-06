@@ -14,6 +14,8 @@
  *   --masilia-form-focus            outline of the focused field (the accent by default)
  *   --masilia-form-radius, --masilia-form-gap, --masilia-form-font
  *
+ * The box of the anti-spam question (the widget of ALTCHA, at the end of this sheet) reads the same tokens.
+ *
  * Logical properties throughout: the forms of an Arabic site (right to left) need no other sheet.
  */
 :where(.masilia-form-wrapper) {
@@ -317,8 +319,136 @@
     }
 }
 
-/* The anti-spam question: the widget of ALTCHA, as wide as its content (it brings its own look; it reads --altcha-* properties) */
+/*
+ * The anti-spam question: the widget of ALTCHA (altcha/altcha.min.js) dressed as a card, in the tokens of the form. The widget reads its own
+ * custom properties (--altcha-*): they are given here, under the question only (a widget of another package is not touched), from the
+ * --masilia-form-* tokens above, so that a theme that dresses the form dresses the box. The tick is the widget's own, in the colour of
+ * "success", which is the accent here. Light on purpose: the form has no dark mode, and the widget would follow the system's.
+ */
+.masilia-form__challenge {
+    --altcha-color-primary: var(--masilia-form-accent);
+    --altcha-color-primary-content: var(--masilia-form-accent-contrast);
+    --altcha-color-success: var(--masilia-form-accent);
+    --altcha-color-success-content: var(--masilia-form-accent-contrast);
+    --altcha-color-error: var(--masilia-form-error);
+    --altcha-color-error-content: #ffffff;
+    --altcha-color-base: var(--masilia-form-surface);
+    --altcha-color-base-content: var(--masilia-form-text);
+    --altcha-color-neutral: var(--masilia-form-border);
+    --altcha-color-neutral-content: var(--masilia-form-muted);
+    --altcha-border-color: var(--masilia-form-border);
+    --altcha-border-width: 1px;
+    --altcha-border-radius: calc(var(--masilia-form-radius) * 1.5);
+    --altcha-checkbox-size: 1.375rem;
+    --altcha-checkbox-border-radius: 0.375rem;
+    --altcha-checkbox-border-width: 1.5px;
+    --altcha-checkbox-border-color: color-mix(in srgb, var(--masilia-form-border) 55%, var(--masilia-form-muted));
+    --altcha-checkbox-outline: 2px solid var(--masilia-form-focus);
+    --altcha-checkbox-outline-offset: 2px;
+    --altcha-transition-duration: 0.18s;
+    --altcha-checkbox-transition-duration: 0.18s;
+    --altcha-spinner-color: var(--masilia-form-accent);
+    --altcha-padding: 0;
+    --altcha-max-width: 100%;
+    color-scheme: light;
+}
+
 .masilia-form__challenge altcha-widget {
     display: block;
-    max-width: 22rem;
+    max-inline-size: 24rem;
+}
+
+.masilia-form__challenge .altcha-main {
+    padding-block: 0.875rem;
+    padding-inline: 1rem;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.masilia-form__challenge .altcha-main:hover {
+    border-color: color-mix(in srgb, var(--masilia-form-border) 55%, var(--masilia-form-muted));
+}
+
+.masilia-form__challenge .altcha-main:has(input:focus-visible) {
+    border-color: var(--masilia-form-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--masilia-form-focus) 18%, transparent);
+}
+
+.masilia-form__challenge .altcha-checkbox-wrap {
+    gap: 0.75rem;
+}
+
+.masilia-form__challenge .altcha-checkbox-wrap label {
+    color: var(--masilia-form-text);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    user-select: none;
+}
+
+.masilia-form__challenge .altcha-checkbox input {
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.masilia-form__challenge .altcha-checkbox input:hover:not(:checked) {
+    border-color: var(--masilia-form-muted);
+}
+
+.masilia-form__challenge .altcha-checkbox input:focus-visible {
+    outline: var(--altcha-checkbox-outline);
+    outline-offset: var(--altcha-checkbox-outline-offset);
+}
+
+.masilia-form__challenge .altcha-checkbox-spinner {
+    border-width: 2px;
+}
+
+.masilia-form__challenge .altcha-logo {
+    color: var(--masilia-form-muted);
+}
+
+/* a check that failed or expired: the box says so before the message does */
+.masilia-form__challenge [data-state='error'] .altcha-main,
+.masilia-form__challenge [data-state='expired'] .altcha-main {
+    border-color: var(--masilia-form-error);
+    background-color: color-mix(in srgb, var(--masilia-form-error) 5%, var(--masilia-form-surface));
+}
+
+.masilia-form__challenge [data-state='error'] .altcha-checkbox-wrap label,
+.masilia-form__challenge [data-state='expired'] .altcha-checkbox-wrap label,
+.masilia-form__challenge .altcha-error {
+    color: var(--masilia-form-error);
+}
+
+.masilia-form__challenge .altcha-error {
+    font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* the ring that turns is the only sign that the check is running: it is slowed, not taken away */
+    .masilia-form__challenge .altcha-spinner {
+        animation-duration: 1.6s;
+    }
+}
+
+@media (forced-colors: active) {
+    .masilia-form__challenge .altcha-main {
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+
+    .masilia-form__challenge .altcha-checkbox input {
+        border-color: CanvasText;
+    }
+
+    .masilia-form__challenge .altcha-checkbox input:checked {
+        background-color: Highlight;
+        border-color: Highlight;
+        forced-color-adjust: none;
+    }
+
+    .masilia-form__challenge .altcha-checkbox input:checked + svg {
+        color: HighlightText;
+    }
 }

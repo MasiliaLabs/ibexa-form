@@ -93,4 +93,64 @@ final class StylesheetTest extends TestCase
             self::assertStringContainsString('`'.$token.'`', $readme, sprintf('%s is defined by the sheet and not in the README', $token));
         }
     }
+
+    /** The part of the sheet that dresses the anti-spam question, from its comment to the end of the file. */
+    private function challenge(): string
+    {
+        $css = $this->css();
+        $at = strpos($css, 'The anti-spam question');
+        self::assertNotFalse($at, 'the sheet has a block for the anti-spam question');
+
+        return substr($css, $at);
+    }
+
+    public function testTheWidgetOfTheAntispamQuestionIsDressedUnderTheQuestionOnly(): void
+    {
+        $css = $this->css();
+        preg_match_all('/^\s*(--altcha-[a-z-]+):/m', $css, $given);
+
+        self::assertNotEmpty($given[1], 'the box gives values to the properties the widget reads');
+        // a block that gives them to the whole page would dress the widgets of other packages too
+        self::assertDoesNotMatchRegularExpression('/(?:^|\})\s*(?::root|html|body|\*)\s*\{[^}]*--altcha-/s', $css);
+        self::assertMatchesRegularExpression('/^\.masilia-form__challenge\s*\{[^}]*--altcha-color-primary:/ms', $this->challenge());
+    }
+
+    public function testTheBoxTakesItsColoursFromTheTokensOfTheForm(): void
+    {
+        $block = $this->challenge();
+
+        foreach ([
+            '--altcha-color-primary' => '--masilia-form-accent',
+            '--altcha-color-success' => '--masilia-form-accent',
+            '--altcha-color-success-content' => '--masilia-form-accent-contrast',
+            '--altcha-color-error' => '--masilia-form-error',
+            '--altcha-color-base' => '--masilia-form-surface',
+            '--altcha-color-base-content' => '--masilia-form-text',
+            '--altcha-border-color' => '--masilia-form-border',
+        ] as $widget => $token) {
+            self::assertMatchesRegularExpression('/'.preg_quote($widget, '/').':\s*var\('.preg_quote($token, '/').'\)/', $block, sprintf('%s follows %s', $widget, $token));
+        }
+    }
+
+    public function testTheBoxIsLightWhateverTheSystemIs(): void
+    {
+        self::assertMatchesRegularExpression('/\.masilia-form__challenge\s*\{[^}]*color-scheme:\s*light;/s', $this->challenge());
+    }
+
+    public function testTheBoxHasItsStatesAndRespectsTheSettingsOfTheVisitor(): void
+    {
+        $block = $this->challenge();
+
+        self::assertStringContainsString("[data-state='error']", $block);
+        self::assertStringContainsString("[data-state='expired']", $block);
+        self::assertStringContainsString(':focus-visible', $block, 'a ring that shows for the keyboard');
+        self::assertMatchesRegularExpression('/@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*\.altcha-spinner/s', $block);
+        self::assertMatchesRegularExpression('/@media \(forced-colors: active\)\s*\{[^@]*CanvasText/s', $block);
+    }
+
+    public function testTheBoxHasNoPhysicalPropertyForTheRightToLeftSitesNeedNoOtherSheet(): void
+    {
+        // the tick of the widget has its own rules; here the box is laid out with logical properties only
+        self::assertDoesNotMatchRegularExpression('/(?<![\w-])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left|border-right|text-align:\s*(?:left|right))\s*:/', $this->challenge());
+    }
 }

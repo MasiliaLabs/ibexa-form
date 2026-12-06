@@ -153,6 +153,8 @@ A theme dresses the forms by giving values to these custom properties on `.masil
 | `--masilia-form-gap` | `1.25rem` | Space between the questions |
 | `--masilia-form-font` | `inherit` | Font of the form |
 
+The anti-spam question reads the same tokens: its card takes the surface, the border, the radius, the text, the accent (the box when it is checked, the focus, the ring that turns) and the error colour from the table above, so a theme that dresses the form dresses it, with no rule of its own. It stays light whatever the system's theme is (the form has no dark mode), keeps a visible ring for the keyboard, slows its ring under `prefers-reduced-motion` and follows the system's colours under `forced-colors`.
+
 ```scss
 .masilia-form-wrapper {
   --masilia-form-accent: var(--primary-color);
