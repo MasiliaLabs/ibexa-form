@@ -16,6 +16,11 @@ services:
         public: true
         tags: [controller.service_arguments]
 
+    # The challenge of the anti-spam question (the route is in routing_front.yaml).
+    Masilia\Bundle\IbexaForm\Controller\ChallengeController:
+        public: true
+        tags: [controller.service_arguments]
+
     # The same in the view of a content in the admin: the form disabled and what follows a submission below it.
     Masilia\Bundle\IbexaForm\Controller\PreviewController:
         public: true

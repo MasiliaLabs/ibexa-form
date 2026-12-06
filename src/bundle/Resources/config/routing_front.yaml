@@ -1,0 +1,9 @@
+# The challenge of the anti-spam question, for the siteaccesses of the front office. Import it from the routes of the application:
+#
+#     masilia_ibexa_form_front:
+#         resource: '@MasiliaIbexaFormBundle/Resources/config/routing_front.yaml'
+#
+# Without it the question cannot get its challenge: nobody can send a form that has the question.
+masilia_ibexa_form_front:
+    resource: '../../Controller/ChallengeController.php'
+    type: attribute
