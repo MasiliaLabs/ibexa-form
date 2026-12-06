@@ -5,6 +5,9 @@ import { kindOf } from './catalog';
 
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** The kinds that guard the form: one is enough, and the server refuses a second (the anti-spam question). */
+const ONCE_ONLY: readonly string[] = ['antispam'];
+
 export function isAddress(value: string): boolean {
     return ADDRESS.test(value.trim());
 }
@@ -16,6 +19,7 @@ export function findProblems(definition: Definition, catalog: readonly KindInfo[
         problems.push({ key: 'problem.no_questions', params: {}, target: 'questions' });
     }
 
+    const seen = new Set<string>();
     for (const [position, field] of definition.fields.entries()) {
         const kind = kindOf(catalog, field.kind);
         const name = field.label.trim() !== '' ? field.label : `#${position + 1}`;
@@ -25,6 +29,12 @@ export function findProblems(definition: Definition, catalog: readonly KindInfo[
         }
         if (field.label.trim() === '') {
             problems.push({ key: 'problem.blank_label', params: { name }, target: field.id });
+        }
+        if (ONCE_ONLY.includes(field.kind)) {
+            if (seen.has(field.kind)) {
+                problems.push({ key: 'problem.once_only', params: { name }, target: field.id });
+            }
+            seen.add(field.kind);
         }
         if (!kind.options) {
             continue;

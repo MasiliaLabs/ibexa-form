@@ -492,6 +492,11 @@
         <target>La question « %name% » n'a pas de texte.</target>
         <note>key: problem.blank_label</note>
       </trans-unit>
+      <trans-unit id="problem.once_only" resname="problem.once_only">
+        <source>The question "%name%" can be added once only.</source>
+        <target>La question « %name% » ne peut être ajoutée qu'une fois.</target>
+        <note>key: problem.once_only</note>
+      </trans-unit>
       <trans-unit id="problem.no_options" resname="problem.no_options">
         <source>The question "%name%" has no choice.</source>
         <target>La question « %name% » n'a aucun choix.</target>

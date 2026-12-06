@@ -75,6 +75,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'problem.no_questions': "The form has no question.",
     'problem.unknown_kind': "The question \"%name%\" has a kind that does not exist (%kind%).",
     'problem.blank_label': "The question \"%name%\" has no text.",
+    'problem.once_only': "The question \"%name%\" can be added once only.",
     'problem.no_options': "The question \"%name%\" has no choice.",
     'problem.blank_option': "A choice of the question \"%name%\" has no value or no label.",
     'problem.duplicate_option': "Two choices of the question \"%name%\" have the same value.",

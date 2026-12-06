@@ -10,6 +10,7 @@ const kinds: KindInfo[] = [
     { id: 'text', label: 'kind.text.label', icon: 'edit', position: 10, input: true, options: false, settings: [] },
     { id: 'email', label: 'kind.email.label', icon: 'mail', position: 30, input: true, options: false, settings: [] },
     { id: 'select', label: 'kind.select.label', icon: 'list', position: 80, input: true, options: true, settings: [] },
+    { id: 'antispam', label: 'kind.antispam.label', icon: 'shield', position: 150, input: false, options: false, settings: [] },
 ];
 
 function field(over: Partial<Field>): Field {
@@ -24,6 +25,11 @@ const keys = (definition: Definition): string[] => findProblems(definition, kind
 
 test('a form with a question each way has nothing to fix', () => {
     assert.deepEqual(keys(form([field({}), field({ id: 'p', kind: 'select', options: [{ value: 'a', label: 'A' }] })])), []);
+});
+
+test('the anti-spam question can be added once only', () => {
+    assert.deepEqual(keys(form([field({ id: 'a', kind: 'antispam', label: 'Anti-spam' }), field({})])), []);
+    assert.deepEqual(keys(form([field({ id: 'a', kind: 'antispam', label: 'Anti-spam' }), field({ id: 'b', kind: 'antispam', label: 'Anti-spam' })])), ['problem.once_only']);
 });
 
 test('a form with no question says so', () => {

@@ -11,6 +11,7 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaForm\Definition\Confirmation;
 use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\FieldKind\GuardKind;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -141,6 +142,7 @@ final class Type extends GenericType
         }
 
         $ids = [];
+        $guards = [];
         foreach ($definition->fields as $index => $field) {
             $path = "[fields][$index]";
             if (isset($ids[$field->id])) {
@@ -158,6 +160,13 @@ final class Type extends GenericType
             }
 
             $kind = $this->kinds->get($field->kind);
+            // a question that guards the form (the anti-spam question) has no use twice
+            if ($kind instanceof GuardKind) {
+                if (isset($guards[$field->kind])) {
+                    $violations[] = $this->violation('The question "%kind%" can be added once only.', $path.'[kind]', ['%kind%' => $field->kind]);
+                }
+                $guards[$field->kind] = true;
+            }
             if (($kind->describe()['options'] ?? false) === true) {
                 array_push($violations, ...$this->optionViolations($field->id, $field->options, $path.'[options]'));
             }

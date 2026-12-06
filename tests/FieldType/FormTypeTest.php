@@ -11,6 +11,7 @@ use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 use Masilia\Contracts\IbexaForm\Definition\FormField;
 use Masilia\Contracts\IbexaForm\Definition\Notifications;
 use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldKind\AntispamKind;
 use Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry;
 use Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer;
 use Masilia\IbexaForm\FieldType\Form\Type;
@@ -33,6 +34,7 @@ final class FormTypeTest extends TestCase
             new StubKind('text', new Assert\Collection(fields: ['maxLength' => new Assert\Range(min: 1, max: 1000)], allowMissingFields: true)),
             new StubKind('email'),
             new StubKind('radio', options: true),
+            new AntispamKind(),
         ]);
 
         $this->type = new Type(
@@ -150,6 +152,15 @@ final class FormTypeTest extends TestCase
 
         self::assertContains('The step id "s1" is used twice.', $messages);
         self::assertContains('The question id "a" is used twice.', $messages);
+    }
+
+    public function testTheAntispamQuestionCanBeAddedOnceOnly(): void
+    {
+        $once = new FormDefinition([new Step('s1')], [new FormField('a', 'text', 's1', 'A'), new FormField('r1', 'antispam', 's1', 'Anti-spam', settings: ['invisible' => true])]);
+        $twice = new FormDefinition([new Step('s1')], [new FormField('r1', 'antispam', 's1', 'Anti-spam'), new FormField('a', 'text', 's1', 'A'), new FormField('r2', 'antispam', 's1', 'Anti-spam')]);
+
+        self::assertSame([], $this->messages($once));
+        self::assertSame(['The question "antispam" can be added once only.'], $this->messages($twice));
     }
 
     public function testAQuestionIsInAStepThatExistsAndHasAKindThatExists(): void
