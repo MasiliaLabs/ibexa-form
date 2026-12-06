@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+## [0.1.0-beta.3] - 2026-12-06
+
+Third beta: the package no longer depends on classes that Ibexa marks `@internal`, so the `~5.0.0` pin of the Ibexa packages is gone. Nothing to run again: read [UPGRADE.md](UPGRADE.md) for what may matter to a project.
+
 ### Changed
 - **No class that Ibexa marks `@internal` is used any more.** The tables of the submissions are read and written with DBAL (the criteria and sort clauses of `ibexa/core-search`, which are contracts, are put in SQL by the package), and the two migrations are plain Doctrine Migrations, listed in the `doctrine_migrations` configuration by the bundle. The package no longer requires `ibexa/core-persistence`, `ibexa/doctrine-migrations` (their `~5.0.0` pin is gone) nor `ibexa/twig-components` (it was never used); it requires `doctrine/doctrine-migrations-bundle` and `doctrine/migrations`. The floor of `ibexa/doctrine-schema` is `^5.0` again. The versions the migrations are recorded under do not change: nothing runs again.
 - The current user of the page of the mails is read with `PermissionResolver` (the `getAPIUser()` of the security user is deprecated), and the field type is declared not indexable with a class of the package instead of `Ibexa\Core\FieldType\Unindexed`.
@@ -62,6 +66,7 @@ First published version, in beta: the API may still change before 1.0.
 ### Changed
 - Requires `ibexa/core-persistence` and `ibexa/doctrine-migrations` at `~5.0.0`: the persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.2...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.3...HEAD
+[0.1.0-beta.3]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.2...0.1.0-beta.3
 [0.1.0-beta.2]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.1...0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form/releases/tag/0.1.0-beta.1
