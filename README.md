@@ -8,7 +8,7 @@
 
 Forms that editors build in the Ibexa 5 admin, as a field of a content: questions and steps, a confirmation, who is told. Visitors send them on the front office; the submissions are kept, listed, exported and deleted in the admin.
 
-**What it does:** a field type **Form** whose value is the whole form (questions, steps, confirmation, who is told), a builder in the content edit page, the form on the front office (steps without JavaScript, honeypot, stateless CSRF token), the submissions kept, listed, exported and purged, mails to the team and to the visitor, and an admin page to set how those mails look for each site.
+**What it does:** a field type **Form** whose value is the whole form (questions, steps, confirmation, who is told), a builder in the content edit page, the form on the front office (steps without JavaScript, honeypot, stateless CSRF token, an optional anti-spam question with no third party), the submissions kept, listed, exported and purged, mails to the team and to the visitor, and an admin page to set how those mails look for each site.
 
 > **Beta.** `0.1.0-beta.1` is the first version published. The contracts, the configuration, the routes and the tables may still change before 1.0; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
 
@@ -40,7 +40,7 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
 ## Installation
 
 1. `composer require masilia/ibexa-form:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable `Masilia\Bundle\IbexaForm\MasiliaIbexaFormBundle` (after the admin kit).
-2. Import the routes of the admin: `config/routes/masilia_ibexa_form_admin.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'`.
+2. Import the routes: `config/routes/masilia_ibexa_form_admin.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'` for the admin, and, to use the anti-spam question, `config/routes/masilia_ibexa_form_front.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_front.yaml'` (the route `GET /masilia-form/challenge`, never cached).
 3. The tables: `ibexa:doctrine:migrations:migrate` (or, to run only this package: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`). A new install gets them from `ibexa:doctrine:schema:dump-sql`. Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
 4. The scripts of the builder: `yarn add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities`, then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
 5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one: add the field to a content type of your own in the admin (Content types), or with a migration:
@@ -90,6 +90,10 @@ By siteaccess or group, under `masilia_ibexa_form.system.<scope>` (the defaults 
 | `retention_days` | none | Submissions older than this are deleted by `masilia:form:purge` |
 | `pagination.limit` | 25 | Submissions per page in the admin |
 | `rate_limit.limit`, `rate_limit.interval` | none | Per visitor address (needs `symfony/rate-limiter`) |
+| `spam.secret` | derived from `kernel.secret` | Signs the challenges of the anti-spam question (see below) |
+| `spam.challenge.cost`, `.expires`, `.min_seconds` | 5000, 3600 (s), 2 (s) | How hard the challenge is, how long it may be answered, the delay before a form may be sent |
+| `spam.max_links` | none | The most links the text answers may hold (0: none at all) |
+| `spam.blocked_words` | none | Words and phrases a text answer may not hold (case and accents do not matter) |
 
 The admin reads the settings in its own scope: what it needs to know of a site (the size of a file) goes in `default`.
 
@@ -104,6 +108,29 @@ With `masilia/ibexa-blocks`, the bundle adds `masilia_form` to `masilia_ibexa_bl
 ### Cache and CSRF
 
 The form is protected by Symfony's stateless CSRF token (same origin check on `Sec-Fetch-Site`, `Origin` or `Referer`): no session is started, so the page stays cacheable.
+
+## Spam protection
+
+Every form has a **honeypot** (a field a person does not see; a robot that fills it gets "sent" and nothing is kept or mailed), the CSRF token above and, when the site says `rate_limit`, a limit of submissions by visitor. Two things more, both optional:
+
+**The anti-spam question.** In the builder, drag the kind **Anti-spam** into the form (usually before the button to send). The visitor's browser solves a small proof of work ([ALTCHA](https://altcha.org), MIT): **no third party, no cookie, no tracking**, so there is nothing to put in front of a consent banner. The question is not an answer: it is not kept, not exported and not mailed. Its setting `invisible` hides the box (the check runs in the background as the visitor fills the form). A form can have the question once.
+
+- The challenge is signed with the secret of the site (`spam.secret`, else one derived from `kernel.secret`), valid for `spam.challenge.expires` seconds, **used once** (the used ones are remembered in `cache.app`) and refused when the form comes back sooner than `spam.challenge.min_seconds` after the challenge was given.
+- A page served from a cache is the same for everyone, so the challenge is not in the page: the widget asks for it from `GET /masilia-form/challenge`, which is never cached. **Import `routing_front.yaml`** (see Installation) or nobody can send a form that has the question.
+- The widget (`altcha 3.8.0`, 122 KB) is in `public/front/altcha/` with its licence and is loaded **only by a form that has the question**. Its texts come from the translation domain `masilia_ibexa_form_front` (`challenge.*`, en and fr). It needs JavaScript: without it the visitor is told, and the server refuses the form.
+- A visitor who fails is told why, beside the widget (the check failed, it expired, it was already used, wait a moment): nothing is lost in silence.
+
+**Checks on the text.** `spam.max_links` and `spam.blocked_words` look at the answers of the questions of the kinds `text` and `textarea` (the address of an `url` question is not counted). They are off until a site says so. A visitor who is stopped is told ("too many links", "a word that is not allowed") and can write the message again; the word is not named.
+
+```yaml
+masilia_ibexa_form:
+    system:
+        example_group:
+            spam:
+                challenge: { min_seconds: 2 }
+                max_links: 2
+                blocked_words: [casino, 'work from home']
+```
 
 ## Styling
 
@@ -213,7 +240,7 @@ From the common to the rare:
 
 ## Kinds of question
 
-`text`, `textarea`, `email`, `tel`, `url`, `number`, `date`, `select`, `radio`, `checkboxes`, `checkbox`, `file`, `hidden`, `paragraph`. A project adds one:
+`text`, `textarea`, `email`, `tel`, `url`, `number`, `date`, `select`, `radio`, `checkboxes`, `checkbox`, `file`, `hidden`, `paragraph`, `antispam` (a kind that guards the form: it implements `GuardKind`, adds a field and gives no answer). A project adds one:
 
 ```php
 final class RatingKind implements \Masilia\Contracts\IbexaForm\FieldKind\FieldKind { /* identifier, isInput, settingsConstraints, buildFormField, toAnswer, describe */ }
@@ -238,6 +265,9 @@ With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.subm
 ## Known limits
 
 - **The visitor's address and the rate limit.** `rate_limit` tells visitors apart by `Request::getClientIp()`: behind Varnish or any proxy, set `framework.trusted_proxies` (and `trusted_headers`), or every visitor has the address of the proxy and one of them can use up the share of all.
+- **The anti-spam question needs JavaScript, and a browser that runs a worker.** A visitor without it cannot send a form that has the question (they are told). It stops robots that do not run JavaScript, and makes the ones that do pay a little time for each submission; it does not stop a person who is paid to send spam.
+- **A used challenge is remembered in `cache.app`.** With several servers, the cache must be shared (Redis), or a challenge can be used once on each server.
+- **In the builder, the name of the anti-spam question** is shown in a "Text" box like the text block's: it is only a name for the editor, the visitor never sees it.
 - **A form that does not keep its submissions (`store: false`)** is only mailed. Its files go with the mail and are deleted once it is sent, so only a file up to `mail.attach_max_size` is written at all, and only when the form names someone to write to; a larger one is named in the mail and dropped. A mail that fails is tried again by the queue with its files; a message that fails for good leaves them in `var/masilia_form/` (look in the failed messages of the queue).
 - **The page draws the form inline** (`render(controller())`): it reads what a visitor sent in the main request, so the fragment is not for ESI.
 - **A policy with no limitation** (`masilia_form/read_submissions` without section or subtree) covers every form; the right to read the content of the form is asked on top for a limited policy and in the pages of the admin, not for a user whose policy is unlimited when the service is used directly (the assistant, a command).

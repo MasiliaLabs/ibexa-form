@@ -4,6 +4,12 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+### Added
+- The **anti-spam question** (kind `antispam`): a proof of work that the visitor's browser solves, with the widget of ALTCHA (MIT) served by the package: no third party, no cookie, no consent to ask. It is not an answer (not kept, exported or mailed), has the setting `invisible`, and can be added once to a form. The challenge is signed with the secret of the site, expires, is used once and has a minimum delay before the form may be sent (`spam.*`); it comes from the route `GET /masilia-form/challenge` (`routing_front.yaml`, to import in the application), which is never cached.
+- The checks on the text: `spam.max_links` and `spam.blocked_words` refuse, with a message to the visitor, a text answer that holds too many links or a word the site does not want. Both are off by default.
+- `Masilia\Contracts\IbexaForm\FieldKind\GuardKind`: a kind that guards the form (adds a field, gives no answer). Additive: `FieldKind` did not change.
+- Requires `altcha-org/altcha` (^2.4) and declares `symfony/string`.
+
 ## [0.1.0-beta.1] - 2026-12-06
 
 First published version, in beta: the API may still change before 1.0.
