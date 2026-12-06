@@ -4,9 +4,20 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+## [0.1.0-beta.2] - 2026-12-06
+
+Second beta: the anti-spam question, and the corrections of a first audit. Read [UPGRADE.md](UPGRADE.md): two changes are visible to a project (the answers to a question with choices, and the copy to the visitor).
+
+### Added
+- The **anti-spam question** (kind `antispam`): a proof of work that the visitor's browser solves, with the widget of ALTCHA (MIT) served by the package: no third party, no cookie, no consent to ask. It is not an answer (not kept, exported or mailed), has the setting `invisible`, and can be added once to a form. The challenge is signed with the secret of the site, expires, is used once and has a minimum delay before the form may be sent (`spam.*`); it comes from the route `GET /masilia-form/challenge` (`routing_front.yaml`, to import in the application), which is never cached.
+- The checks on the text: `spam.max_links` and `spam.blocked_words` refuse, with a message to the visitor, a text answer that holds too many links or a word the site does not want. Both are off by default.
+- `Masilia\Contracts\IbexaForm\FieldKind\GuardKind`: a kind that guards the form (adds a field, gives no answer). Additive: `FieldKind` did not change.
+- Requires `altcha-org/altcha` (^2.4) and declares `symfony/string`.
+
 ### Changed
 - **The copy to the visitor is sent only when something stops robots**: the form has the Anti-spam question, or the site says `rate_limit`. The copy writes to an address that the visitor typed, with what the visitor typed in it: without that, a robot could make the site write to any address. Without either, the team is still told and the copy is not sent (a notice is logged); the builder says so under the toggle.
 - **Breaking (answers):** the answer to a question with choices (menu, radio buttons, checkboxes) keeps the **label** the visitor read, not the value of the choice: the list, the CSV and the mails say "Press", not `option_1`. The builder makes the value of a choice once, when the choice is added (`c_k3x9`), and no longer asks the editor for it: a label in any script (Arabic, say) needs no value made from it, and correcting a label does not change a published form. The answers kept before this change keep their value; the form definitions are not changed.
+- The box of the anti-spam question is a card in the style of the form (rounded, a light shadow, a round-cornered box with a centred tick on a soft tint of the accent, an accent ring while it checks, a red card when it fails), made from the `--masilia-form-*` tokens: a theme that dresses the form dresses it. Light whatever the system's theme is; right-to-left, `prefers-reduced-motion` and `forced-colors` are handled.
 
 ### Fixed
 - The dependencies that the code uses are declared: `symfony/serializer`, `symfony/options-resolver`, `symfony/security-core`, `symfony/event-dispatcher-contracts`, `symfony/translation` (it was a dev dependency), `psr/cache`, `knplabs/knp-menu` and `ext-mbstring`.
@@ -15,15 +26,6 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 - A listener of `SubmissionCreatedEvent` that throws no longer undoes a submission that is stored: it is logged, the submission and its files are kept (the caller used to delete the files, leave a row naming them, and the visitor, told of an error, sent the form again).
 - A copy of the submission to the visitor that fails (an address the mailer refuses) no longer makes the queue send the mail to the team again and again: once the team has been told, the failure of the copy is logged and the copy is not tried again. The address of the visitor is checked with the class that writes the mail.
 - A form that is refused (a message that is too long, too many submissions by the same visitor) is drawn again with a message (and what the visitor typed, when the refusal is the rate limit; a message that is too long is not read into the form, so it comes back empty) instead of making the form disappear from the page (in production Symfony swallows an error thrown by a fragment; in debug it is a 500). A line break sent as CRLF now counts for one character, and a question that allows more than `limits.max_length` is let through up to its own limit.
-
-### Changed
-- The box of the anti-spam question is a card in the style of the form (rounded, a light shadow, a round-cornered box with a centred tick on a soft tint of the accent, an accent ring while it checks, a red card when it fails), made from the `--masilia-form-*` tokens: a theme that dresses the form dresses it. Light whatever the system's theme is; right-to-left, `prefers-reduced-motion` and `forced-colors` are handled.
-
-### Added
-- The **anti-spam question** (kind `antispam`): a proof of work that the visitor's browser solves, with the widget of ALTCHA (MIT) served by the package: no third party, no cookie, no consent to ask. It is not an answer (not kept, exported or mailed), has the setting `invisible`, and can be added once to a form. The challenge is signed with the secret of the site, expires, is used once and has a minimum delay before the form may be sent (`spam.*`); it comes from the route `GET /masilia-form/challenge` (`routing_front.yaml`, to import in the application), which is never cached.
-- The checks on the text: `spam.max_links` and `spam.blocked_words` refuse, with a message to the visitor, a text answer that holds too many links or a word the site does not want. Both are off by default.
-- `Masilia\Contracts\IbexaForm\FieldKind\GuardKind`: a kind that guards the form (adds a field, gives no answer). Additive: `FieldKind` did not change.
-- Requires `altcha-org/altcha` (^2.4) and declares `symfony/string`.
 
 ## [0.1.0-beta.1] - 2026-12-06
 
@@ -52,5 +54,6 @@ First published version, in beta: the API may still change before 1.0.
 ### Changed
 - Requires `ibexa/core-persistence` and `ibexa/doctrine-migrations` at `~5.0.0`: the persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.2...HEAD
+[0.1.0-beta.2]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.1...0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form/releases/tag/0.1.0-beta.1

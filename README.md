@@ -10,7 +10,7 @@ Forms that editors build in the Ibexa 5 admin, as a field of a content: question
 
 **What it does:** a field type **Form** whose value is the whole form (questions, steps, confirmation, who is told), a builder in the content edit page, the form on the front office (steps without JavaScript, honeypot, stateless CSRF token, an optional anti-spam question with no third party), the submissions kept, listed, exported and purged, mails to the team and to the visitor, and an admin page to set how those mails look for each site.
 
-> **Beta.** `0.1.0-beta.1` is the first version published. The contracts, the configuration, the routes and the tables may still change before 1.0; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
+> **Beta.** `0.1.0-beta.2` is the current version (the first was `0.1.0-beta.1`). The contracts, the configuration, the routes and the tables may still change before 1.0; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
 
 ## Screenshots
 
