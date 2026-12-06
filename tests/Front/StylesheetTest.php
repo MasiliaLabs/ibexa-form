@@ -110,8 +110,15 @@ final class StylesheetTest extends TestCase
         preg_match_all('/^\s*(--altcha-[a-z-]+):/m', $css, $given);
 
         self::assertNotEmpty($given[1], 'the box gives values to the properties the widget reads');
-        // a block that gives them to the whole page would dress the widgets of other packages too
-        self::assertDoesNotMatchRegularExpression('/(?:^|\})\s*(?::root|html|body|\*)\s*\{[^}]*--altcha-/s', $css);
+        // a block that gives them to anything else (the page, a list of selectors, a comment before the selector) would dress the widgets of other packages too
+        $withoutComments = (string) preg_replace('~/\*.*?\*/~s', '', $css);
+        preg_match_all('/([^{}]+)\{([^{}]*--altcha-[a-z-]+\s*:[^{}]*)\}/', $withoutComments, $blocks);
+        self::assertNotEmpty($blocks[1]);
+        foreach ($blocks[1] as $selector) {
+            foreach (explode(',', $selector) as $one) {
+                self::assertStringStartsWith('.masilia-form__challenge', trim($one), 'a block that gives --altcha-* properties is under the question only');
+            }
+        }
         self::assertMatchesRegularExpression('/^\.masilia-form__challenge\s*\{[^}]*--altcha-color-primary:/ms', $this->challenge());
     }
 
@@ -151,6 +158,6 @@ final class StylesheetTest extends TestCase
     public function testTheBoxHasNoPhysicalPropertyForTheRightToLeftSitesNeedNoOtherSheet(): void
     {
         // the tick of the widget has its own rules; here the box is laid out with logical properties only
-        self::assertDoesNotMatchRegularExpression('/(?<![\w-])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left|border-right|text-align:\s*(?:left|right))\s*:/', $this->challenge());
+        self::assertDoesNotMatchRegularExpression('/(?<![\w-])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left[\w-]*|border-right[\w-]*|border-(?:top|bottom)-(?:left|right)-radius)\s*:|(?:text-align|float|clear)\s*:\s*(?:left|right)\b/', $this->challenge());
     }
 }
