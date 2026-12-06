@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
+use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use Masilia\Contracts\IbexaForm\Submission\Answer;
 use Masilia\Contracts\IbexaForm\Submission\Submission;
@@ -15,6 +16,7 @@ use Masilia\IbexaForm\Settings\FormSettings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Mime\Address;
 use Throwable;
 
 /**
@@ -112,11 +114,23 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
             return null;
         }
         foreach ($answers as $answer) {
-            if ($answer->fieldId === $fieldId && is_string($answer->value) && filter_var($answer->value, FILTER_VALIDATE_EMAIL) !== false) {
+            if ($answer->fieldId === $fieldId && is_string($answer->value) && self::isAddress($answer->value)) {
                 return $answer->value;
             }
         }
 
         return null;
+    }
+
+    /** An address the mailer will take: the one that goes in the mail is checked with the class that writes it, not with a looser rule. */
+    private static function isAddress(string $value): bool
+    {
+        try {
+            new Address($value);
+        } catch (InvalidArgumentException) {
+            return false;
+        }
+
+        return true;
     }
 }

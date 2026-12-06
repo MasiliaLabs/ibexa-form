@@ -26,7 +26,8 @@ use Twig\Environment;
  * Tells of a submission: a mail to the people the form names, a copy to the visitor who asked for one, and a notification in the admin
  * for the owner of the form. It runs in a worker, with the siteaccess the form was sent on (Ibexa's messenger restores it).
  *
- * The mail goes first and a failure of it makes the queue try again; the notification of the admin comes after, and is not tried again
+ * The mail goes first and a failure of it makes the queue try again (so does the copy to the visitor when it is the only mail); the copy, once
+ * the team has been told, is not tried again (the team would be told again), and its failure is logged; the notification of the admin comes after, and is not tried again
  * (it would be doubled when the mail is sent twice): if it fails, that is logged.
  *
  * @internal
@@ -95,7 +96,17 @@ final readonly class SubmissionNotificationHandler
         }
 
         if ($message->copyToSubmitter && $message->replyTo !== null) {
-            $this->mailer->send($this->email($message, $subject, self::RECAP_TEMPLATE)->to($message->replyTo));
+            try {
+                $this->mailer->send($this->email($message, $subject, self::RECAP_TEMPLATE)->to($message->replyTo));
+            } catch (Throwable $e) {
+                if ($message->recipients === []) {
+                    // nothing else was sent: the queue may try again
+                    throw $e;
+                }
+                // The team has been told: a second try would tell them again, as many times as the queue tries (an address that the mailer
+                // refuses is refused every time). The copy is lost, and that is said.
+                $this->logger->error(sprintf('The copy of the submission to %s could not be sent, and is not tried again (the team has been told): %s', $message->replyTo, $e->getMessage()), ['exception' => $e]);
+            }
         }
     }
 

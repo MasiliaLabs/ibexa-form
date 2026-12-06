@@ -20,6 +20,8 @@ use Masilia\IbexaForm\Submission\PermissionAwareSubmissionService;
 use Masilia\IbexaForm\Tests\Support\TestDatabase;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Stringable;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
 final class PermissionAwareSubmissionServiceTest extends TestCase
@@ -235,5 +237,29 @@ final class PermissionAwareSubmissionServiceTest extends TestCase
         self::assertCount(3, $this->dispatched);
         self::assertContainsOnlyInstancesOf(SubmissionDeletedEvent::class, $this->dispatched);
         self::assertSame(0, $this->service()->deleteSubmissionsOf(new ContentInfo(['id' => 999])));
+    }
+
+    public function testAListenerThatFailsDoesNotUndoASubmissionThatIsStored(): void
+    {
+        $this->events->addListener(SubmissionCreatedEvent::class, static function (): never {
+            throw new RuntimeException('a listener of a project is broken');
+        });
+        $logger = new class extends \Psr\Log\AbstractLogger {
+            /** @var list<string> */
+            public array $errors = [];
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->errors[] = $level.': '.$message;
+            }
+        };
+
+        $service = new PermissionAwareSubmissionService($this->db->handler, $this->permissions, $this->contents, $this->events, $logger);
+        $submission = $service->createSubmission(new SubmissionCreateStruct(42, 7, 'eng-GB', 3, 'site', null, [new Answer('f', 'text', 'Name', 'Ada')]));
+
+        self::assertSame($submission->id, $this->db->handler->load($submission->id)?->id, 'the row is there, and the caller is not told of an error');
+        self::assertCount(1, $logger->errors);
+        self::assertStringContainsString('the submission '.$submission->id.' is kept', $logger->errors[0]);
+        self::assertStringContainsString('a listener of a project is broken', $logger->errors[0]);
     }
 }

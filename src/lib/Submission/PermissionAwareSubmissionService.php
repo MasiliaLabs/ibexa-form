@@ -18,7 +18,10 @@ use Masilia\Contracts\IbexaForm\Submission\SubmissionList;
 use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
 use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
 use Masilia\IbexaForm\Persistence\SubmissionHandler;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /**
  * The submissions, for the user who is asking: what the handler keeps, behind the policies of the module "masilia_form" and the right
@@ -42,6 +45,7 @@ final readonly class PermissionAwareSubmissionService implements SubmissionServi
         private PermissionResolver $permissions,
         private ContentService $contents,
         private EventDispatcherInterface $events,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -49,7 +53,13 @@ final readonly class PermissionAwareSubmissionService implements SubmissionServi
     public function createSubmission(SubmissionCreateStruct $struct): Submission
     {
         $submission = $this->handler->create($struct);
-        $this->events->dispatch(new SubmissionCreatedEvent($submission));
+        try {
+            $this->events->dispatch(new SubmissionCreatedEvent($submission));
+        } catch (Throwable $e) {
+            // The event says that the submission exists: a listener that fails cannot undo it. If it did, the caller would delete the files
+            // that were written for it, leave a row that names them, and the visitor, told of an error, would send the form again.
+            $this->logger->error(sprintf('A listener of SubmissionCreatedEvent failed; the submission %d is kept: %s', $submission->id, $e->getMessage()), ['exception' => $e]);
+        }
 
         return $submission;
     }

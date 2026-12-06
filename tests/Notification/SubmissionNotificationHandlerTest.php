@@ -41,6 +41,8 @@ final class SubmissionNotificationHandlerTest extends TestCase
     /** @var list<Email> */
     private array $mails = [];
     private bool $mailFails = false;
+    /** @var string|null the address that the mail server refuses, whoever else it is sent to */
+    private ?string $refuses = null;
     /** @var list<CreateStruct> */
     private array $notifications = [];
     private bool $notificationFails = false;
@@ -73,6 +75,9 @@ final class SubmissionNotificationHandlerTest extends TestCase
                 throw new RuntimeException('the mail server is down');
             }
             \assert($mail instanceof Email);
+            if ($this->refuses !== null && $mail->getTo()[0]->getAddress() === $this->refuses) {
+                throw new RuntimeException('the mail server refuses '.$this->refuses);
+            }
             $this->mails[] = $mail;
         });
 
@@ -310,6 +315,30 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
         self::assertCount(1, $this->mails[0]->getAttachments());
         self::assertFalse($this->files->fileExists('42/a.pdf'));
+    }
+
+    public function testACopyThatFailsDoesNotMakeTheQueueTellTheTeamAgain(): void
+    {
+        $this->refuses = 'ada@example.org';
+
+        // the team is written to first; once it is told, a failure of the copy must not make the queue try the whole message again
+        ($this->handler())($this->message(copy: true, admin: true));
+
+        self::assertCount(1, $this->mails, 'the team was told, once');
+        self::assertSame(['staff@example.org'], array_map(static fn ($address): string => $address->getAddress(), $this->mails[0]->getTo()));
+        self::assertCount(1, $this->notifications, 'and the owner of the form, who comes after the mails');
+        self::assertCount(1, $this->logged);
+        self::assertStringContainsString('The copy of the submission to ada@example.org could not be sent', $this->logged[0]);
+    }
+
+    public function testACopyThatIsTheOnlyMailAndFailsMakesTheQueueTryAgain(): void
+    {
+        $this->refuses = 'ada@example.org';
+
+        $this->expectException(RuntimeException::class);
+
+        // nobody else was told: trying again can only help
+        ($this->handler())($this->message(recipients: [], copy: true));
     }
 
     public function testTheOwnerOfTheFormIsToldInTheAdminWithTheNativeSystemNotification(): void
