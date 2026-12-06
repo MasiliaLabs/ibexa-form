@@ -32,17 +32,35 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
 ## Requirements
 
 - PHP 8.3 or 8.4
-- Ibexa OSS 5.0 (Symfony 7.4) with `ibexa/core-persistence`, `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/doctrine-migrations`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle` (Composer installs them)
+- Ibexa OSS **5.0.10 or later** (Symfony 7.4: `ibexa/doctrine-schema` 5.0.10 is the first with what the migrations use; Composer will not install the package on an earlier 5.0) with `ibexa/core-persistence`, `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/doctrine-migrations`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle` (Composer installs them)
 - MySQL or MariaDB (the migrations are written for them)
-- For the admin pages: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2` and [`masilia/ibexa-sites`](https://github.com/MasiliaLabs/ibexa-sites) `^0.3`
+- For the admin pages: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2.4` and [`masilia/ibexa-sites`](https://github.com/MasiliaLabs/ibexa-sites) `^0.3`: both are required, and both bundles must be enabled and set up (the page of the mails reads the sites of the registry; see their READMEs for their routes and migrations)
 - Optional: `symfony/rate-limiter` (a limit of submissions by visitor), [`masilia/ibexa-ai`](https://github.com/MasiliaLabs/ibexa-ai) (the assistant reads the kinds of question and the submissions), [`masilia/ibexa-mailer`](https://github.com/MasiliaLabs/ibexa-mailer) (the mail transport of each site), [`masilia/ibexa-blocks`](https://github.com/MasiliaLabs/ibexa-blocks)
 
 ## Installation
 
-1. `composer require masilia/ibexa-form:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable `Masilia\Bundle\IbexaForm\MasiliaIbexaFormBundle` (after the admin kit).
-2. Import the routes: `config/routes/masilia_ibexa_form_admin.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'` for the admin, and, to use the anti-spam question, `config/routes/masilia_ibexa_form_front.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_front.yaml'` (the route `GET /masilia-form/challenge`, never cached).
-3. The tables: `ibexa:doctrine:migrations:migrate` (or, to run only this package: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`). A new install gets them from `ibexa:doctrine:schema:dump-sql`. Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
-4. The scripts of the builder: `yarn add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities`, then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
+1. `composer require masilia/ibexa-form:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable the bundles in `config/bundles.php`, the kit and the registry of sites before this one (Symfony Flex does it for a package that has a recipe; this one has none yet):
+
+   ```php
+   Masilia\Bundle\IbexaAdminKit\MasiliaIbexaAdminKitBundle::class => ['all' => true],
+   Masilia\Bundle\IbexaSites\MasiliaIbexaSitesBundle::class => ['all' => true],
+   Masilia\Bundle\IbexaForm\MasiliaIbexaFormBundle::class => ['all' => true],
+   ```
+
+2. Import the routes (`config/routes/masilia_ibexa_form_admin.yaml` and `config/routes/masilia_ibexa_form_front.yaml`):
+
+   ```yaml
+   # the submissions and the page "Form mails", in the admin
+   masilia_ibexa_form_admin:
+       resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'
+
+   # the challenge of the anti-spam question: GET /masilia-form/challenge, never cached (needed only if you use that question)
+   masilia_ibexa_form_front:
+       resource: '@MasiliaIbexaFormBundle/Resources/config/routing_front.yaml'
+   ```
+
+3. The tables: `ibexa:doctrine:migrations:migrate` runs the two migrations of this package (`InstallSchemaMigration`: the submissions; `AddMailSettingsMigration`: the settings of the mails of each site, `masilia_form_mail_settings`). To run only this package, execute **both**: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`, then the same with `AddMailSettingsMigration`. A new install gets the tables from `ibexa:doctrine:schema:dump-sql`. On a platform other than MySQL and MariaDB the migrations are skipped with a message (the SQL is written for those two). Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
+4. The scripts of the builder: `yarn add @dnd-kit/core@^6.3.1 @dnd-kit/sortable@^10 @dnd-kit/utilities@^3.2.2` (without them the build of the admin fails), then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
 5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one: add the field to a content type of your own in the admin (Content types), or with a migration:
 
    ```yaml
@@ -68,7 +86,7 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
                    eng-GB: 'Form'
                required: true
    ```
-6. `cache:clear` and `cache:pool:clear cache.redis`.
+6. `cache:clear` and `cache:pool:clear cache.app`.
 7. **A worker**, or nothing is mailed: `messenger:consume ibexa.messenger.transport --bus=ibexa.messenger.bus`.
 8. Give a role the policies of the module `masilia_form`.
 
@@ -231,7 +249,7 @@ From the common to the rare:
 
    ```twig
    {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}
-   {% block footer %}<div class="footer">The Alliance, Rabat</div>{% endblock %}
+   {% block footer %}<div class="footer">Example Site, 1 Example Street</div>{% endblock %}
    {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
    ```
 
