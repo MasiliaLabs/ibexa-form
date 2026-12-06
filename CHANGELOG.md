@@ -5,6 +5,7 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 ## [Unreleased]
 
 ### Changed
+- **The copy to the visitor is sent only when something stops robots**: the form has the Anti-spam question, or the site says `rate_limit`. The copy writes to an address that the visitor typed, with what the visitor typed in it: without that, a robot could make the site write to any address. Without either, the team is still told and the copy is not sent (a notice is logged); the builder says so under the toggle.
 - **Breaking (answers):** the answer to a question with choices (menu, radio buttons, checkboxes) keeps the **label** the visitor read, not the value of the choice: the list, the CSV and the mails say "Press", not `option_1`. The builder makes the value of a choice once, when the choice is added (`c_k3x9`), and no longer asks the editor for it: a label in any script (Arabic, say) needs no value made from it, and correcting a label does not change a published form. The answers kept before this change keep their value; the form definitions are not changed.
 
 ### Fixed

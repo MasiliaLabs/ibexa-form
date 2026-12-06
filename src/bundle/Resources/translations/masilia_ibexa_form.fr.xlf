@@ -447,6 +447,11 @@
         <target>Envoyer une copie au visiteur</target>
         <note>key: builder.notifications.copy</note>
       </trans-unit>
+      <trans-unit id="builder.notifications.copy_hint" resname="builder.notifications.copy_hint">
+        <source>Sent only if the form has the Anti-spam question or the site limits submissions (rate_limit): otherwise a robot could make the site write to any address.</source>
+        <target>Envoyée seulement si le formulaire a la question Anti-spam ou si le site limite les envois (rate_limit) : sinon un robot pourrait faire écrire le site à n'importe quelle adresse.</target>
+        <note>key: builder.notifications.copy_hint</note>
+      </trans-unit>
       <trans-unit id="builder.notifications.store" resname="builder.notifications.store">
         <source>Keep the submissions</source>
         <target>Garder les réponses</target>

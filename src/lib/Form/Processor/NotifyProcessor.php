@@ -7,8 +7,10 @@ namespace Masilia\IbexaForm\Form\Processor;
 use Ibexa\ContentForms\Event\FormActionEvent;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 use Masilia\Contracts\IbexaForm\Submission\Answer;
 use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\FieldKind\AntispamKind;
 use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
 use Masilia\IbexaForm\Form\SubmissionData;
 use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
@@ -53,7 +55,11 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
         $notifications = $data->definition->notifications;
 
         $replyTo = $this->replyTo($answers, $notifications->replyToField);
-        $copy = $notifications->copyToSubmitter && $replyTo !== null;
+        $copyAsked = $notifications->copyToSubmitter && $replyTo !== null;
+        $copy = $copyAsked && $this->isProtected($data->definition);
+        if ($copyAsked && !$copy) {
+            $this->logger->notice('The copy to the visitor is not sent: the form has no anti-spam question and the site has no rate_limit, so a robot could make the site write to any address.', ['contentId' => $data->context->contentId]);
+        }
         $adminNotification = $this->settings->adminNotification();
         $submission = $event->hasPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) ? $event->getPayload(StoreSubmissionProcessor::PAYLOAD_SUBMISSION) : null;
         if ($notifications->recipients === [] && !$copy && !$adminNotification) {
@@ -132,5 +138,23 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
         }
 
         return true;
+    }
+
+    /**
+     * The copy writes to an address that the visitor typed, with what the visitor typed in it: without something that stops robots, the site
+     * would be a relay of spam. The question of the anti-spam in the form, or a limit of submissions in the site, is that something.
+     */
+    private function isProtected(FormDefinition $definition): bool
+    {
+        if ($this->settings->rateLimit() !== null) {
+            return true;
+        }
+        foreach ($definition->fields as $field) {
+            if ($field->kind === AntispamKind::IDENTIFIER) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

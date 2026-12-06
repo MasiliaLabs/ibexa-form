@@ -39,6 +39,7 @@ export function NotificationsTab({ definition, apply }: NotificationsTabProps): 
             />
             <ToggleField
                 label={t('builder.notifications.copy')}
+                hint={t('builder.notifications.copy_hint')}
                 checked={notifications.copyToSubmitter}
                 disabled={notifications.replyToField === null}
                 onChange={(copyToSubmitter) => apply((current) => setNotifications(current, { copyToSubmitter }))}

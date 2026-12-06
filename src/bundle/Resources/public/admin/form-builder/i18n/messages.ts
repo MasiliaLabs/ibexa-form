@@ -66,6 +66,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'builder.notifications.reply_hint': "The mail is answered to that address. Only e-mail questions are offered.",
     'builder.notifications.reply_none': "None",
     'builder.notifications.copy': "Send a copy to the visitor",
+    'builder.notifications.copy_hint': "Sent only if the form has the Anti-spam question or the site limits submissions (rate_limit): otherwise a robot could make the site write to any address.",
     'builder.notifications.store': "Keep the submissions",
     'builder.notifications.store_hint': "Submissions are listed and exported from the content. Off: they are only mailed.",
     'builder.on': "On",

@@ -90,11 +90,11 @@ final class NotifyProcessorTest extends TestCase
         $this->logged[] = $message;
     }
 
-    private function sent(?Notifications $notifications = null, bool $skip = false): SubmittedForm
+    private function sent(?Notifications $notifications = null, bool $skip = false, bool $antispam = false): SubmittedForm
     {
         $definition = new FormDefinition(
             [new Step('s1')],
-            [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_mail', 'email', 's1', 'E-mail')],
+            [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_mail', 'email', 's1', 'E-mail'), ...($antispam ? [new FormField('f_robot', 'antispam', 's1', 'Anti-spam')] : [])],
             notifications: $notifications ?? new Notifications(['staff@example.org'], 'New message', 'f_mail', true),
         );
         $sent = SubmittedForm::send(new TestForms(), $definition, ['f_name' => 'Ada', 'f_mail' => 'ada@example.org']);
@@ -112,7 +112,7 @@ final class NotifyProcessorTest extends TestCase
 
     public function testTheMessageHasWhatTheWorkerNeeds(): void
     {
-        $this->processor(['from_address' => 'forms@example.org', 'mail.attach_max_size' => 2, 'admin_notification' => true])->onSubmit($this->sent()->event);
+        $this->processor(['from_address' => 'forms@example.org', 'mail.attach_max_size' => 2, 'admin_notification' => true, 'rate_limit.limit' => 5, 'rate_limit.interval' => '1 minute'])->onSubmit($this->sent()->event);
 
         self::assertCount(1, $this->posted);
         $message = $this->posted[0];
@@ -162,11 +162,38 @@ final class NotifyProcessorTest extends TestCase
         self::assertSame([], $this->posted, 'the answer to f_name is "Ada", not an address: nobody to write to');
     }
 
+    public function testTheCopyIsNotSentWithoutSomethingThatStopsRobots(): void
+    {
+        // the copy writes to an address the visitor typed, with what the visitor typed: with nothing against robots, the site is a relay of spam
+        $this->processor()->onSubmit($this->sent()->event);
+
+        self::assertCount(1, $this->posted);
+        self::assertSame(['staff@example.org'], $this->posted[0]->recipients, 'the team is told all the same');
+        self::assertFalse($this->posted[0]->copyToSubmitter);
+        self::assertCount(1, $this->logged);
+        self::assertStringContainsString('The copy to the visitor is not sent', $this->logged[0]);
+    }
+
+    public function testTheCopyIsSentWhenTheFormHasTheAntispamQuestion(): void
+    {
+        $this->processor()->onSubmit($this->sent(antispam: true)->event);
+
+        self::assertTrue($this->posted[0]->copyToSubmitter);
+        self::assertSame([], $this->logged);
+    }
+
+    public function testTheCopyIsSentWhenTheSiteLimitsTheSubmissions(): void
+    {
+        $this->processor(['rate_limit.limit' => 5, 'rate_limit.interval' => '1 minute'])->onSubmit($this->sent()->event);
+
+        self::assertTrue($this->posted[0]->copyToSubmitter);
+    }
+
     public function testAQueueThatIsDownDoesNotFailTheVisitor(): void
     {
         $this->queueIsDown = true;
 
-        $this->processor()->onSubmit($this->sent()->event);
+        $this->processor()->onSubmit($this->sent(antispam: true)->event);
 
         self::assertSame([], $this->posted);
         self::assertCount(1, $this->logged);

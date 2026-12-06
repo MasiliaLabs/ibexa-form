@@ -120,6 +120,8 @@ Every form has a **honeypot** (a field a person does not see; a robot that fills
 - The widget (`altcha 3.8.0`, 122 KB) is in `public/front/altcha/` with its licence and is loaded **only by a form that has the question**. Its texts come from the translation domain `masilia_ibexa_form_front` (`challenge.*`, en and fr). It needs JavaScript: without it the visitor is told, and the server refuses the form.
 - A visitor who fails is told why, beside the widget (the check failed, it expired, it was already used, wait a moment): nothing is lost in silence.
 
+**The copy to the visitor** (the toggle of the Notifications tab) writes to an address that the visitor typed, with what they typed in it. It is sent **only when something stops robots**: the form has the Anti-spam question, or the site says `rate_limit`. Without either the team is still told and the copy is not sent (a notice is logged).
+
 **Checks on the text.** `spam.max_links` and `spam.blocked_words` look at the answers of the questions of the kinds `text` and `textarea` (the address of an `url` question is not counted). They are off until a site says so. A visitor who is stopped is told ("too many links", "a word that is not allowed") and can write the message again; the word is not named.
 
 ```yaml
