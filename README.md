@@ -2,19 +2,49 @@
 
 Forms that editors build in the Ibexa 5 admin, as a field of a content: questions and steps, a confirmation, who is told. Visitors send them on the front office; the submissions are kept, listed, exported and deleted in the admin.
 
-Work in progress: not published yet (install it from a path or a VCS repository).
+**What it does:** a field type **Form** whose value is the whole form (questions, steps, confirmation, who is told), a builder in the content edit page, the form on the front office (steps without JavaScript, honeypot, stateless CSRF token), the submissions kept, listed, exported and purged, mails to the team and to the visitor, and an admin page to set how those mails look for each site.
+
+> **Beta.** `0.1.0-beta.1` is the first version published. The contracts, the configuration, the routes and the tables may still change before 1.0; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
 
 ## Requirements
 
-Ibexa OSS 5.0 (PHP 8.3+, Symfony 7.4) with `ibexa/core-persistence`, `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/doctrine-migrations`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle`; `masilia/ibexa-admin-kit` for the admin scripts. Optional: `symfony/rate-limiter`, `masilia/ibexa-ai`, `masilia/ibexa-blocks`, `masilia/ibexa-mailer`.
+- PHP 8.3 or 8.4
+- Ibexa OSS 5.0 (Symfony 7.4) with `ibexa/core-persistence`, `ibexa/core-search`, `ibexa/doctrine-schema`, `ibexa/doctrine-migrations`, `ibexa/messenger`, `ibexa/cron` and `oneup/flysystem-bundle` (Composer installs them)
+- MySQL or MariaDB (the migrations are written for them)
+- For the admin pages: [`masilia/ibexa-admin-kit`](https://github.com/MasiliaLabs/ibexa-admin-kit) `^0.2` and [`masilia/ibexa-sites`](https://github.com/MasiliaLabs/ibexa-sites) `^0.3`
+- Optional: `symfony/rate-limiter` (a limit of submissions by visitor), [`masilia/ibexa-ai`](https://github.com/MasiliaLabs/ibexa-ai) (the assistant reads the kinds of question and the submissions), [`masilia/ibexa-mailer`](https://github.com/MasiliaLabs/ibexa-mailer) (the mail transport of each site), [`masilia/ibexa-blocks`](https://github.com/MasiliaLabs/ibexa-blocks)
 
 ## Installation
 
-1. `composer require masilia/ibexa-form-builder` and enable `Masilia\Bundle\IbexaFormBuilder\MasiliaIbexaFormBuilderBundle` (after the admin kit).
+1. `composer require masilia/ibexa-form-builder:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable `Masilia\Bundle\IbexaFormBuilder\MasiliaIbexaFormBuilderBundle` (after the admin kit).
 2. Import the routes of the admin: `config/routes/masilia_ibexa_form_builder_admin.yaml` with `resource: '@MasiliaIbexaFormBuilderBundle/Resources/config/routing_admin.yaml'`.
 3. The tables: `ibexa:doctrine:migrations:migrate` (or, to run only this package: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration' --up`). A new install gets them from `ibexa:doctrine:schema:dump-sql`. Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
 4. The scripts of the builder: `yarn add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities`, then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
-5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one; the host of this project has the block `form_builder` (migration `115_create_form_builder_block_content_type.yml`).
+5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one: add the field to a content type of your own in the admin (Content types), or with a migration:
+
+   ```yaml
+   -
+       type: content_type
+       mode: create
+       content_type_group: Content
+       identifier: form
+       name:
+           eng-GB: 'Form'
+       name_pattern: '<title>'
+       attributes:
+           -
+               identifier: title
+               type: ibexa_string
+               name:
+                   eng-GB: 'Title'
+               required: true
+           -
+               identifier: form
+               type: masilia_form
+               name:
+                   eng-GB: 'Form'
+               required: true
+   ```
 6. `cache:clear` and `cache:pool:clear cache.redis`.
 7. **A worker**, or nothing is mailed: `messenger:consume ibexa.messenger.transport --bus=ibexa.messenger.bus`.
 8. Give a role the policies of the module `masilia_form`.
@@ -120,10 +150,10 @@ From the common to the rare:
    ```yaml
    masilia_ibexa_form_builder:
        system:
-           mattcch_group:
+           example_group:
                mail:
                    tokens:
-                       name: MATTCCh              # beside the ring of the logo, and in the footer
+                       name: Example Site         # beside the ring of the logo, and in the footer
                        logo: 'https://example.org/logo.png'   # replaces the ring and the name
                        hero: 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png'   # the image behind the title
                        primary: '#065f46'         # the band, the labels
@@ -188,11 +218,17 @@ With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.subm
 - **A form that does not keep its submissions (`store: false`)** is only mailed. Its files go with the mail and are deleted once it is sent, so only a file up to `mail.attach_max_size` is written at all, and only when the form names someone to write to; a larger one is named in the mail and dropped. A mail that fails is tried again by the queue with its files; a message that fails for good leaves them in `var/masilia_form/` (look in the failed messages of the queue).
 - **The page draws the form inline** (`render(controller())`): it reads what a visitor sent in the main request, so the fragment is not for ESI.
 - **A policy with no limitation** (`masilia_form/read_submissions` without section or subtree) covers every form; the right to read the content of the form is asked on top for a limited policy and in the pages of the admin, not for a user whose policy is unlimited when the service is used directly (the assistant, a command).
-
-- The builder and the pages of the admin were written without being driven in a browser; a first pass by a person is expected.
+- **Beta: not yet proven by use.** The builder and the pages of the admin were written without being driven in a browser; a first pass by a person is expected.
 - A siteaccess that is a registry of its own (`masilia/ibexa-sites`) is read as any other siteaccess.
 - The type of form (simple, or in steps) is not stored: it is the number of steps of the definition (and a title on the only step makes it a form in steps). The steps of the builder move with buttons, the questions with the mouse or the keyboard.
 
+## Support and contributing
+
+- Issues: [github.com/MasiliaLabs/ibexa-form-builder/issues](https://github.com/MasiliaLabs/ibexa-form-builder/issues)
+- Security: see [SECURITY.md](SECURITY.md)
+- Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md)
+- What changed: [CHANGELOG.md](CHANGELOG.md); what to change in a project when a version breaks something: [UPGRADE.md](UPGRADE.md)
+
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

@@ -56,7 +56,7 @@ test('the keys of the page of the mails all start with mails.', () => {
 
 test('the page asks for its texts without the prefix and gets them', () => {
     assert.equal(t('ui.title'), 'Form mails', 'not the key itself');
-    assert.equal(t('list.edit', { name: 'MATTCCh' }), 'Set the mails of MATTCCh', 'with its parameters');
+    assert.equal(t('list.edit', { name: 'Example Site' }), 'Set the mails of Example Site', 'with its parameters');
     assert.equal(t('identity.name'), DEFAULTS['mails.identity.name']);
 });
 

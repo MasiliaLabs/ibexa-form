@@ -26,9 +26,9 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 /** The services that say how the mails of a site look, wired as the container does but on fakes (a test case that uses it). */
 trait BuildsMailLook
 {
-    private function site(string $identifier = 'mattcch_group', string $siteaccess = 'mattcch', string $host = 'mattcch.ddev.site', array $languages = ['eng-GB', 'fre-FR']): Site
+    private function site(string $identifier = 'example_group', string $siteaccess = 'example', string $host = 'example.test', array $languages = ['eng-GB', 'fre-FR']): Site
     {
-        return new Site($identifier, 'MATTCCh', SiteStatus::Active, 795, 'mattcch', [new SiteAccessDefinition($siteaccess, $languages, $host)]);
+        return new Site($identifier, 'Example Site', SiteStatus::Active, 795, 'example', [new SiteAccessDefinition($siteaccess, $languages, $host)]);
     }
 
     private function localeConverter(): LocaleConverterInterface

@@ -60,14 +60,14 @@ final class ConfigurationTest extends TestCase
 
     public function testASiteSaysHowItsMailsLook(): void
     {
-        $config = $this->process(['system' => ['mattcch_group' => ['mail' => ['tokens' => [
-            'name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png', 'heading_font' => "'Playfair Display', Georgia, serif", 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
+        $config = $this->process(['system' => ['example_group' => ['mail' => ['tokens' => [
+            'name' => 'Example Site', 'logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png', 'heading_font' => "'Playfair Display', Georgia, serif", 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
         ]]]]]);
 
-        self::assertSame('#065f46', $config['system']['mattcch_group']['mail']['tokens']['primary']);
-        self::assertSame("'Source Sans 3', Arial, sans-serif", $config['system']['mattcch_group']['mail']['tokens']['font']);
-        self::assertSame("'Playfair Display', Georgia, serif", $config['system']['mattcch_group']['mail']['tokens']['heading_font']);
-        self::assertStringEndsWith('hero-rings.png', $config['system']['mattcch_group']['mail']['tokens']['hero']);
+        self::assertSame('#065f46', $config['system']['example_group']['mail']['tokens']['primary']);
+        self::assertSame("'Source Sans 3', Arial, sans-serif", $config['system']['example_group']['mail']['tokens']['font']);
+        self::assertSame("'Playfair Display', Georgia, serif", $config['system']['example_group']['mail']['tokens']['heading_font']);
+        self::assertStringEndsWith('hero-rings.png', $config['system']['example_group']['mail']['tokens']['hero']);
     }
 
     public function testAnAccentMayBeSaidEmptyToHaveNone(): void

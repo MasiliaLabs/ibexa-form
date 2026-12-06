@@ -44,22 +44,22 @@ final class MailImagesTest extends TestCase
 
     public function testAnAddressOfAFileIsOnTheHostOfTheSiteWhateverHostIbexaGaveIt(): void
     {
-        self::assertSame('https://mattcch.ddev.site/var/site/storage/images/a.png', MailImages::absolute('/var/site/storage/images/a.png', 'https://mattcch.ddev.site'));
-        self::assertSame('https://mattcch.ddev.site/var/a.png?v=2', MailImages::absolute('http://localhost/var/a.png?v=2', 'https://mattcch.ddev.site'), 'the host of a worker or of the admin is not the site\'s');
+        self::assertSame('https://example.test/var/site/storage/images/a.png', MailImages::absolute('/var/site/storage/images/a.png', 'https://example.test'));
+        self::assertSame('https://example.test/var/a.png?v=2', MailImages::absolute('http://localhost/var/a.png?v=2', 'https://example.test'), 'the host of a worker or of the admin is not the site\'s');
         self::assertSame('https://x.org/a.png', MailImages::absolute('a.png', 'https://x.org'));
     }
 
     public function testAFileNameFromAnOldSiteIsWrittenAsAnAddressIsSoItCanGoInAStyle(): void
     {
-        $address = MailImages::absolute("/var/site/storage/images/4/it's (old) logo.png", 'https://mattcch.ddev.site');
+        $address = MailImages::absolute("/var/site/storage/images/4/it's (old) logo.png", 'https://example.test');
 
-        self::assertSame('https://mattcch.ddev.site/var/site/storage/images/4/it%27s%20%28old%29%20logo.png', $address);
-        self::assertSame('https://mattcch.ddev.site/var/a%20b.png?v=2', MailImages::absolute('/var/a%20b.png?v=2', 'https://mattcch.ddev.site'), 'what was encoded is not encoded twice, and the query is kept');
+        self::assertSame('https://example.test/var/site/storage/images/4/it%27s%20%28old%29%20logo.png', $address);
+        self::assertSame('https://example.test/var/a%20b.png?v=2', MailImages::absolute('/var/a%20b.png?v=2', 'https://example.test'), 'what was encoded is not encoded twice, and the query is kept');
     }
 
     public function testTheRingsAreServedByTheBundleOnTheHostOfTheSite(): void
     {
-        self::assertSame('https://mattcch.ddev.site/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $this->mailImages()->rings($this->site()));
+        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $this->mailImages()->rings($this->site()));
         self::assertNull($this->mailImages()->rings($this->site(host: '')), 'a site without a host has no address');
     }
 
@@ -69,8 +69,8 @@ final class MailImagesTest extends TestCase
         $variations->expects(self::once())->method('getVariation')->with(self::anything(), self::anything(), 'large')->willReturn(new ImageVariation(['uri' => 'http://localhost/var/site/storage/images/3/logo_large.png']));
         $images = $this->mailImages($variations, $this->repository([new Field(['fieldDefIdentifier' => 'name', 'fieldTypeIdentifier' => 'ibexa_string', 'value' => 'Logo']), $this->imageField()]));
 
-        self::assertSame('https://mattcch.ddev.site/var/site/storage/images/3/logo_large.png', $images->url($this->site(), 3936, 'large'));
-        self::assertSame('https://mattcch.ddev.site/var/site/storage/images/3/logo_large.png', $images->url($this->site(), 3936, 'large'), 'the second time it is the cache that answers (the handler is called once)');
+        self::assertSame('https://example.test/var/site/storage/images/3/logo_large.png', $images->url($this->site(), 3936, 'large'));
+        self::assertSame('https://example.test/var/site/storage/images/3/logo_large.png', $images->url($this->site(), 3936, 'large'), 'the second time it is the cache that answers (the handler is called once)');
     }
 
     public function testAContentWithoutAnImageHasNoAddress(): void

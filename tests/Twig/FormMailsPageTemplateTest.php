@@ -80,12 +80,12 @@ final class FormMailsPageTemplateTest extends TestCase
     {
         $given = $this->given('edit');
 
-        self::assertSame('MATTCCh', $given['title']);
-        self::assertSame('mails.ui.title(/masilia.form_mails.page)>MATTCCh', $given['crumbs']);
+        self::assertSame('Example Site', $given['title']);
+        self::assertSame('mails.ui.title(/masilia.form_mails.page)>Example Site', $given['crumbs']);
         self::assertSame('no', $given['container']);
         self::assertSame('reset,save', $given['actions']);
         self::assertStringContainsString('view=edit;', $given['data']);
-        self::assertStringContainsString('site=mattcch_group;', $given['data']);
+        self::assertStringContainsString('site=example_group;', $given['data']);
         self::assertStringContainsString('{"config":"image_asset"}', $given['data'], 'the native configuration of the picker of images');
     }
 

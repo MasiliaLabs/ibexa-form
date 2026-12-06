@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-form-builder` are documented here. The for
 
 ## [Unreleased]
 
+## [0.1.0-beta.1] - 2026-12-06
+
+First published version, in beta: the API may still change before 1.0.
+
 ### Added
 - The field type `masilia_form`: the definition of a form (steps, questions, what follows a submission, who is told) is the value of a field, stored as JSON by Ibexa, with the versions, the drafts, the translations and the rights of any content.
 - 14 kinds of question (text, long text, e-mail, phone, address, number, date, menu, radio buttons, checkboxes, checkbox, file, hidden value, text block), each a service tagged `masilia_form.field_kind`: a project adds its own by implementing `FieldKind`.
@@ -24,5 +28,8 @@ All notable changes to `masilia/ibexa-form-builder` are documented here. The for
 - The assistant (with `masilia/ibexa-ai`): `form.kinds.list`, `form.submissions.count`, `form.submissions.list` and a skill.
 - Settings by siteaccess under `masilia_ibexa_form_builder.system.<scope>`.
 
-### Notes
-- The persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
+### Changed
+- Requires `ibexa/core-persistence` and `ibexa/doctrine-migrations` at `~5.0.0`: the persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
+
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-form-builder/compare/0.1.0-beta.1...HEAD
+[0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form-builder/releases/tag/0.1.0-beta.1

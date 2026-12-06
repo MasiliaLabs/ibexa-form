@@ -207,10 +207,10 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheTeamFooterNamesTheSiteWhenItHasAName(): void
     {
-        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']));
+        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site']));
         $without = $this->render($this->twig());
 
-        self::assertStringContainsString('Sent from a form of MATTCCh', $this->text($with));
+        self::assertStringContainsString('Sent from a form of Example Site', $this->text($with));
         self::assertStringNotContainsString('class="footer"', $without);
     }
 
@@ -234,9 +234,9 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheRecapFooterSaysWhyTheVisitorReceivesIt(): void
     {
-        $html = $this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'MATTCCh']));
+        $html = $this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'Example Site']));
 
-        self::assertStringContainsString('You receive this mail because you sent a form on MATTCCh', $this->text($html));
+        self::assertStringContainsString('You receive this mail because you sent a form on Example Site', $this->text($html));
         self::assertStringNotContainsString('Sent from a form of', $this->text($html));
     }
 
@@ -272,7 +272,7 @@ final class MailTemplatesTest extends TestCase
             $page = $this->tag($html, 'page');
             self::assertStringContainsString('dir="rtl"', $page, 'Gmail drops the html element');
             self::assertStringContainsString('lang="ar"', $page);
-            self::assertMatchesRegularExpression('/<span class="brand" style="[^"]*margin-right: 16px/', $this->render($this->twig(), $template, extra: ['message' => $this->message(language: 'ara-MA')] + $this->tokens(['name' => 'IMAL'])), 'the space of the name is on the side where the text starts');
+            self::assertMatchesRegularExpression('/<span class="brand" style="[^"]*margin-right: 16px/', $this->render($this->twig(), $template, extra: ['message' => $this->message(language: 'ara-MA')] + $this->tokens(['name' => 'Acme'])), 'the space of the name is on the side where the text starts');
         }
     }
 
@@ -306,25 +306,25 @@ final class MailTemplatesTest extends TestCase
 
     public function testANameGivesTheBrandRowAndIsEscaped(): void
     {
-        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh <b>']));
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site <b>']));
 
         self::assertStringContainsString('class="brandrow"', $html);
-        self::assertStringContainsString('MATTCCh &lt;b&gt;', $html);
-        self::assertStringNotContainsString('MATTCCh <b>', $html);
+        self::assertStringContainsString('Example Site &lt;b&gt;', $html);
+        self::assertStringNotContainsString('Example Site <b>', $html);
     }
 
     public function testALogoReplacesTheNameAndTheNameStaysItsAlternativeText(): void
     {
-        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh', 'logo' => 'https://example.org/logo.png']));
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site', 'logo' => 'https://example.org/logo.png']));
 
-        self::assertStringContainsString('<img class="logo" src="https://example.org/logo.png" alt="MATTCCh"', $html);
+        self::assertStringContainsString('<img class="logo" src="https://example.org/logo.png" alt="Example Site"', $html);
         self::assertStringNotContainsString('class="mark"', $html);
     }
 
     public function testTheAccentIsTheRingOfTheLogoAndTheRuleOfTheFooter(): void
     {
-        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL', 'accent' => '#D5C28D']));
-        $without = $this->render($this->twig(), extra: $this->tokens(['name' => 'IMAL']));
+        $with = $this->render($this->twig(), extra: $this->tokens(['name' => 'Acme', 'accent' => '#D5C28D']));
+        $without = $this->render($this->twig(), extra: $this->tokens(['name' => 'Acme']));
 
         self::assertMatchesRegularExpression('/<span class="mark" style="[^"]*border: 2px solid #D5C28D/', $with);
         self::assertStringContainsString('class="rule"', $with);
@@ -346,24 +346,24 @@ final class MailTemplatesTest extends TestCase
 
     public function testADesignThatGivesTheBrandOrTheTitleChangesItForBothMails(): void
     {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+        $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
             {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block brand %}<div data-brand="own">{{ mail.name }} / own</div>{% endblock %}
             TWIG);
-        $this->inDesign('fossil', 'masilia_form_submission.html.twig', <<<'TWIG'
+        $this->inDesign('other', 'masilia_form_submission.html.twig', <<<'TWIG'
             {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
             {% block title %}<h1>OWN TITLE</h1>{% endblock %}
             TWIG);
-        $twig = $this->twig(['mattcch', 'fossil']);
+        $twig = $this->twig(['example', 'other']);
 
         foreach ([self::TEAM, self::RECAP] as $template) {
-            $html = $this->render($twig, $template, 'mattcch', $this->tokens(['name' => 'MATTCCh']));
+            $html = $this->render($twig, $template, 'example', $this->tokens(['name' => 'Example Site']));
 
-            self::assertStringContainsString('<div data-brand="own">MATTCCh / own</div>', $html, $template);
+            self::assertStringContainsString('<div data-brand="own">Example Site / own</div>', $html, $template);
             self::assertStringNotContainsString('class="mark"', $html);
         }
-        self::assertMatchesRegularExpression('#<h1[^>]*>OWN TITLE</h1>#', $this->render($twig, self::TEAM, 'fossil'));
-        self::assertStringNotContainsString('OWN TITLE', $this->render($twig, self::RECAP, 'fossil'), 'the recap of the package keeps its own title');
+        self::assertMatchesRegularExpression('#<h1[^>]*>OWN TITLE</h1>#', $this->render($twig, self::TEAM, 'other'));
+        self::assertStringNotContainsString('OWN TITLE', $this->render($twig, self::RECAP, 'other'), 'the recap of the package keeps its own title');
     }
 
     // ---- the answers, compact
@@ -460,7 +460,7 @@ final class MailTemplatesTest extends TestCase
     public function testTheRealMailsHaveNeitherPartsToClickNorPlaces(): void
     {
         foreach ([self::TEAM, self::RECAP] as $template) {
-            foreach ([[], $this->tokens(['name' => 'MATTCCh', 'accent' => '#D5C28D']) + ['texts' => ['tagline' => 'T', 'copyright' => 'C']]] as $extra) {
+            foreach ([[], $this->tokens(['name' => 'Example Site', 'accent' => '#D5C28D']) + ['texts' => ['tagline' => 'T', 'copyright' => 'C']]] as $extra) {
                 $html = $this->render($this->twig(), $template, extra: $extra);
 
                 self::assertStringNotContainsString('data-slot', $html, $template);
@@ -471,7 +471,7 @@ final class MailTemplatesTest extends TestCase
 
     public function testThePreviewHasAPartForEachThingThatCanBeEdited(): void
     {
-        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026'], 'preview' => true]);
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026'], 'preview' => true]);
 
         self::assertSame(['page', 'card', 'band', 'brand', 'tagline', 'title', 'content', 'footer', 'copyright'], $this->slots($html));
     }
@@ -492,7 +492,7 @@ final class MailTemplatesTest extends TestCase
 
     public function testInThePreviewWhatTheSiteWroteIsNotAPlace(): void
     {
-        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh', 'logo' => 'https://example.org/l.png']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026', 'team_footer' => 'Sent from here'], 'preview' => true]);
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site', 'logo' => 'https://example.org/l.png']) + ['texts' => ['tagline' => 'Together', 'copyright' => '© 2026', 'team_footer' => 'Sent from here'], 'preview' => true]);
 
         self::assertStringNotContainsString('placeholder', preg_replace('#<style.*?</style>#s', '', $html) ?? '');
         self::assertStringContainsString('Sent from here', $html);
@@ -502,10 +502,10 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheTaglineIsUnderTheNameInTheBand(): void
     {
-        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['tagline' => 'Together <b>for energy</b>']]);
+        $html = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site']) + ['texts' => ['tagline' => 'Together <b>for energy</b>']]);
 
-        self::assertMatchesRegularExpression('#class="brand"[^>]*>MATTCCh</span>.*class="tagline"[^>]*>Together &lt;b&gt;for energy&lt;/b&gt;</div>#s', $html, 'after the name, and escaped');
-        self::assertStringNotContainsString('class="tagline"', $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh'])));
+        self::assertMatchesRegularExpression('#class="brand"[^>]*>Example Site</span>.*class="tagline"[^>]*>Together &lt;b&gt;for energy&lt;/b&gt;</div>#s', $html, 'after the name, and escaped');
+        self::assertStringNotContainsString('class="tagline"', $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site'])));
     }
 
     public function testATaglineAloneHasItsBrandRowEvenWithoutANameOrALogo(): void
@@ -518,19 +518,19 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheCopyrightIsALineOfTheFooterWithOrWithoutAName(): void
     {
-        $withName = $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['copyright' => '© 2026 MATTCCh <i>Rabat</i>']]);
+        $withName = $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site']) + ['texts' => ['copyright' => '© 2026 Example Site <i>Rabat</i>']]);
         $alone = $this->render($this->twig(), extra: ['texts' => ['copyright' => '© 2026']]);
 
-        self::assertMatchesRegularExpression('#class="footer"[^>]*>.*Sent from a form of MATTCCh.*class="copyright"[^>]*>© 2026 MATTCCh &lt;i&gt;Rabat&lt;/i&gt;</div>#s', $withName);
+        self::assertMatchesRegularExpression('#class="footer"[^>]*>.*Sent from a form of Example Site.*class="copyright"[^>]*>© 2026 Example Site &lt;i&gt;Rabat&lt;/i&gt;</div>#s', $withName);
         self::assertStringContainsString('class="copyright"', $alone, 'the footer exists for the copyright alone');
         self::assertStringNotContainsString('Sent from', $alone);
-        self::assertStringNotContainsString('class="copyright"', $this->render($this->twig(), extra: $this->tokens(['name' => 'MATTCCh'])));
+        self::assertStringNotContainsString('class="copyright"', $this->render($this->twig(), extra: $this->tokens(['name' => 'Example Site'])));
     }
 
     public function testTheTextsOfTheSiteReplaceTheTranslationsOfThePackage(): void
     {
         $texts = ['team_footer' => 'Sent from the contact page', 'recap_footer' => 'You wrote to us', 'recap_intro' => 'Thank you, here is what we received.'];
-        $tokens = $this->tokens(['name' => 'MATTCCh']);
+        $tokens = $this->tokens(['name' => 'Example Site']);
 
         $team = $this->text($this->render($this->twig(), extra: $tokens + ['texts' => $texts]));
         $recap = $this->text($this->render($this->twig(), self::RECAP, extra: $tokens + ['texts' => $texts]));
@@ -545,10 +545,10 @@ final class MailTemplatesTest extends TestCase
 
     public function testWhatTheSiteDidNotWriteKeepsTheTranslation(): void
     {
-        $recap = $this->text($this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'MATTCCh']) + ['texts' => ['copyright' => '© 2026']]));
+        $recap = $this->text($this->render($this->twig(), self::RECAP, extra: $this->tokens(['name' => 'Example Site']) + ['texts' => ['copyright' => '© 2026']]));
 
         self::assertStringContainsString('Here is a copy of what you sent us.', $recap);
-        self::assertStringContainsString('You receive this mail because you sent a form on MATTCCh', $recap);
+        self::assertStringContainsString('You receive this mail because you sent a form on Example Site', $recap);
     }
 
     public function testATextOfTheSiteIsEscapedInTheIntroOfTheRecap(): void
@@ -582,15 +582,15 @@ final class MailTemplatesTest extends TestCase
 
     public function testADesignThatGivesABlockToTheLayoutChangesBothMails(): void
     {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+        $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
             {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block footer %}<div data-footer="alliance">The Alliance</div>{% endblock %}
             {% block header %}{{ parent() }}<div data-rule="gold"></div>{% endblock %}
             TWIG);
-        $twig = $this->twig(['mattcch']);
+        $twig = $this->twig(['example']);
 
         foreach ([self::TEAM, self::RECAP] as $template) {
-            $html = $this->render($twig, $template, 'mattcch', $this->tokens(['name' => 'MATTCCh']));
+            $html = $this->render($twig, $template, 'example', $this->tokens(['name' => 'Example Site']));
 
             self::assertStringContainsString('<div data-footer="alliance">The Alliance</div>', $html, $template);
             self::assertStringContainsString('class="brand"', $html, 'the band of the layout, kept by parent()');
@@ -598,18 +598,18 @@ final class MailTemplatesTest extends TestCase
             self::assertStringContainsString('Ada', $html, 'the answers are those of the package');
         }
         // the mails still say what only they say
-        self::assertStringContainsString('Submission 42', $this->text($this->render($twig, self::TEAM, 'mattcch')));
-        self::assertStringContainsString('Here is a copy', $this->text($this->render($twig, self::RECAP, 'mattcch')));
+        self::assertStringContainsString('Submission 42', $this->text($this->render($twig, self::TEAM, 'example')));
+        self::assertStringContainsString('Here is a copy', $this->text($this->render($twig, self::RECAP, 'example')));
     }
 
     public function testADesignThatAddsToTheStyleKeepsTheRest(): void
     {
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', <<<'TWIG'
+        $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
             {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
             TWIG);
 
-        $html = $this->render($this->twig(['mattcch']), self::TEAM, 'mattcch');
+        $html = $this->render($this->twig(['example']), self::TEAM, 'example');
 
         self::assertMatchesRegularExpression('/<h1 style="[^"]*text-transform: uppercase/', $html);
         self::assertStringContainsString('border-bottom: 1px solid #f3f4f6', $html, 'the style of the package is still there');
@@ -627,12 +627,12 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheMessagesOfSeveralSitesInTheSameProcessEachHaveTheirOwnDesign(): void
     {
-        $this->inDesign('fossil', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>FOSSIL FOOTER</div>{% endblock %}");
-        $this->inDesign('mattcch', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>MATTCCH FOOTER</div>{% endblock %}");
-        $twig = $this->twig(['fossil', 'mattcch']);
+        $this->inDesign('other', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>OTHER FOOTER</div>{% endblock %}");
+        $this->inDesign('example', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>EXAMPLE FOOTER</div>{% endblock %}");
+        $twig = $this->twig(['other', 'example']);
 
         // as a worker does: the messages of the sites, one after another, in the same Twig, always through @ibexadesign
-        foreach ([['fossil', 'FOSSIL FOOTER'], ['mattcch', 'MATTCCH FOOTER'], ['standard', ''], ['fossil', 'FOSSIL FOOTER'], ['mattcch', 'MATTCCH FOOTER']] as [$design, $footer]) {
+        foreach ([['other', 'OTHER FOOTER'], ['example', 'EXAMPLE FOOTER'], ['standard', ''], ['other', 'OTHER FOOTER'], ['example', 'EXAMPLE FOOTER']] as [$design, $footer]) {
             foreach ([self::TEAM, self::RECAP] as $template) {
                 $html = $this->render($twig, $template, $design);
 

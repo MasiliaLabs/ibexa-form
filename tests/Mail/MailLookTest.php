@@ -32,7 +32,7 @@ final class MailLookTest extends TestCase
 
     public function testWhatTheAdminSetIsBeforeTheConfig(): void
     {
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', ['primary' => '#111111', 'name' => 'Admin']));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', ['primary' => '#111111', 'name' => 'Admin']));
 
         $view = $this->mailLook($store, ['mail.tokens.primary' => '#065f46', 'mail.tokens.accent' => '#D5C28D', 'mail.tokens.name' => 'Config'])->view($this->site(), 'eng-GB');
 
@@ -50,7 +50,7 @@ final class MailLookTest extends TestCase
 
     public function testAValueThatIsNotSafeInAStyleIsNotUsed(): void
     {
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', ['primary' => '#fff;background:url(x)', 'font' => "Arial'", 'radius' => '12px', 'bogus' => 'x']));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', ['primary' => '#fff;background:url(x)', 'font' => "Arial'", 'radius' => '12px', 'bogus' => 'x']));
 
         $view = $this->mailLook($store, ['mail.tokens.primary' => '#065f46'])->view($this->site(), 'eng-GB');
 
@@ -62,7 +62,7 @@ final class MailLookTest extends TestCase
 
     public function testAnEmptyValueDoesNotEmptyAColourButMayRemoveTheNameOrTheAccent(): void
     {
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', ['primary' => '', 'name' => '', 'accent' => '']));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', ['primary' => '', 'name' => '', 'accent' => '']));
 
         $view = $this->mailLook($store, ['mail.tokens.primary' => '#065f46', 'mail.tokens.name' => 'Config', 'mail.tokens.accent' => '#D5C28D'])->view($this->site(), 'eng-GB');
 
@@ -73,7 +73,7 @@ final class MailLookTest extends TestCase
 
     public function testTheTextsAreThoseOfTheLanguageOfTheMail(): void
     {
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', [], ['en' => ['copyright' => 'EN'], 'fr' => ['copyright' => 'FR']]));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', [], ['en' => ['copyright' => 'EN'], 'fr' => ['copyright' => 'FR']]));
 
         self::assertSame(['copyright' => 'FR'], $this->mailLook($store)->view($this->site(), 'fre-FR')->texts);
         self::assertSame(['copyright' => 'EN'], $this->mailLook($store)->view($this->site(), 'eng-GB')->texts);
@@ -84,10 +84,10 @@ final class MailLookTest extends TestCase
         $config = ['mail.tokens.hero' => 'https://config.example/hero.png'];
         $look = fn (MailSettings $set) => $this->mailLook(new InMemoryMailSettingsStore($set), $config)->view($this->site(), 'eng-GB')->tokens['hero'];
 
-        self::assertSame('', $look(new MailSettings('mattcch_group', [], [], null, MailSettings::HERO_NONE)));
-        self::assertSame('https://mattcch.ddev.site/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $look(new MailSettings('mattcch_group', [], [], null, MailSettings::HERO_RINGS)));
-        self::assertSame('https://config.example/hero.png', $look(new MailSettings('mattcch_group', ['primary' => '#111111'])), 'no source said: the config');
-        self::assertSame('https://config.example/hero.png', $look(new MailSettings('mattcch_group', [], [], null, MailSettings::HERO_CONTENT, 7)), 'an image that cannot be found: the config');
+        self::assertSame('', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_NONE)));
+        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_RINGS)));
+        self::assertSame('https://config.example/hero.png', $look(new MailSettings('example_group', ['primary' => '#111111'])), 'no source said: the config');
+        self::assertSame('https://config.example/hero.png', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_CONTENT, 7)), 'an image that cannot be found: the config');
     }
 
     public function testTheImagesOfAContentAreFoundInTheVariationsOfTheConfig(): void
@@ -107,12 +107,12 @@ final class MailLookTest extends TestCase
 
             return new ImageVariation(['uri' => '/var/site/'.$name.'.png']);
         });
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', [], [], 10, MailSettings::HERO_CONTENT, 11));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', [], [], 10, MailSettings::HERO_CONTENT, 11));
 
         $view = $this->mailLook($store, ['mail.hero_variation' => 'mail_hero'], $this->mailImages($variations, $repository))->view($this->site(), 'eng-GB');
 
-        self::assertSame('https://mattcch.ddev.site/var/site/large.png', $view->tokens['logo'], 'the logo, large by default');
-        self::assertSame('https://mattcch.ddev.site/var/site/mail_hero.png', $view->tokens['hero'], 'the image behind the title, in the variation of the config');
+        self::assertSame('https://example.test/var/site/large.png', $view->tokens['logo'], 'the logo, large by default');
+        self::assertSame('https://example.test/var/site/mail_hero.png', $view->tokens['hero'], 'the image behind the title, in the variation of the config');
         self::assertSame(['large', 'mail_hero'], $asked);
     }
 
@@ -147,9 +147,9 @@ final class MailLookTest extends TestCase
 
     public function testADraftIsUsedInPlaceOfWhatIsSaved(): void
     {
-        $store = new InMemoryMailSettingsStore(new MailSettings('mattcch_group', ['primary' => '#111111']));
+        $store = new InMemoryMailSettingsStore(new MailSettings('example_group', ['primary' => '#111111']));
 
-        $view = $this->mailLook($store)->view($this->site(), 'eng-GB', null, new MailSettings('mattcch_group', ['primary' => '#222222']));
+        $view = $this->mailLook($store)->view($this->site(), 'eng-GB', null, new MailSettings('example_group', ['primary' => '#222222']));
 
         self::assertSame('#222222', $view->tokens['primary'], 'a preview shows what is not saved yet');
     }

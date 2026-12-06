@@ -48,7 +48,7 @@ final class MailTokenRulesTest extends TestCase
     {
         foreach ([
             ['primary', '#065f46'], ['accent', ''], ['logo', ''], ['hero', 'https://example.org/bundles/a/hero-rings.png'], ['font', "'Source Sans 3', Arial, sans-serif"],
-            ['heading_font', 'Georgia, serif'], ['radius', '0.5rem'], ['name', 'IMAL Initiative'],
+            ['heading_font', 'Georgia, serif'], ['radius', '0.5rem'], ['name', 'Acme Initiative'],
         ] as [$key, $value]) {
             self::assertTrue(MailTokenRules::valid($key, $value), $key.' '.$value);
         }

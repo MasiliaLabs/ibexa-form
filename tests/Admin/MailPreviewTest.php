@@ -44,7 +44,7 @@ final class MailPreviewTest extends TestCase
 
     public function testTheRecapIsDrawnInTheLanguageAskedWithItsOwnTexts(): void
     {
-        $settings = ['tokens' => ['name' => 'MATTCCh'], 'texts' => ['fr' => ['copyright' => '© texte'], 'en' => ['copyright' => '© text']]];
+        $settings = ['tokens' => ['name' => 'Example Site'], 'texts' => ['fr' => ['copyright' => '© texte'], 'en' => ['copyright' => '© text']]];
 
         $fr = $this->preview()->html($this->site(), $settings, MailPreview::RECAP, 'fre-FR');
         $en = $this->preview()->html($this->site(), $settings, MailPreview::RECAP, 'eng-GB');
@@ -59,7 +59,7 @@ final class MailPreviewTest extends TestCase
 
     public function testWhatIsSavedIsReplacedByTheDraftNotMixedWithIt(): void
     {
-        $store = new InMemoryMailSettingsStore(new \Masilia\IbexaFormBuilder\Settings\MailSettings('mattcch_group', ['primary' => '#111111', 'accent' => '#D5C28D']));
+        $store = new InMemoryMailSettingsStore(new \Masilia\IbexaFormBuilder\Settings\MailSettings('example_group', ['primary' => '#111111', 'accent' => '#D5C28D']));
 
         $html = $this->preview($store)->html($this->site(), ['tokens' => ['primary' => '#222222']], MailPreview::TEAM, 'eng-GB');
 

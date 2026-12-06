@@ -44,12 +44,12 @@ final class MailSettingsEditorTest extends TestCase
         $document = $this->editor()->document($this->site());
 
         self::assertFalse($document['saved']);
-        self::assertSame('mattcch_group', $document['site']['identifier']);
+        self::assertSame('example_group', $document['site']['identifier']);
         self::assertSame('#065f46', $document['base']['primary'], 'what the mails are without the admin: the config');
         self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $document['base']['text']);
         self::assertSame([], $document['tokens']);
         self::assertSame([['code' => 'en', 'ibexa' => 'eng-GB'], ['code' => 'fr', 'ibexa' => 'fre-FR']], $document['languages']);
-        self::assertSame('https://mattcch.ddev.site/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $document['rings']);
+        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $document['rings']);
         self::assertStringStartsWith('Voici une copie', $document['textDefaults']['fr']['recap_intro'], 'what a text is when it is empty: the translation in that language');
         self::assertNull($document['logo']);
         self::assertNull($document['hero']['source']);
@@ -59,7 +59,7 @@ final class MailSettingsEditorTest extends TestCase
     {
         $this->editor()->save($this->site(), [
             'tokens' => ['primary' => '#111111'],
-            'texts' => ['fr' => ['copyright' => '© MATTCCh']],
+            'texts' => ['fr' => ['copyright' => '© Example Site']],
             'logo' => 3936,
             'hero' => ['source' => 'content', 'contentId' => 4001],
         ], 14);
@@ -68,11 +68,11 @@ final class MailSettingsEditorTest extends TestCase
 
         self::assertTrue($document['saved']);
         self::assertSame(['primary' => '#111111'], $document['tokens']);
-        self::assertSame('© MATTCCh', $document['texts']['fr']['copyright']);
+        self::assertSame('© Example Site', $document['texts']['fr']['copyright']);
         self::assertSame(['contentId' => 3936, 'name' => 'Image 3936', 'thumbnail' => '/var/site/thumb.png', 'unavailable' => false], $document['logo']);
         self::assertSame('content', $document['hero']['source']);
         self::assertSame(4001, $document['hero']['image']['contentId']);
-        self::assertSame(14, $this->store->find('mattcch_group')?->updatedBy);
+        self::assertSame(14, $this->store->find('example_group')?->updatedBy);
     }
 
     public function testNothingWrittenIsNotKept(): void
@@ -115,7 +115,7 @@ final class MailSettingsEditorTest extends TestCase
 
     public function testAnImageThatWasSavedIsAcceptedAsItIsEvenWhenItCannotBeReadAnyMore(): void
     {
-        $this->store->save(new MailSettings('mattcch_group', [], [], 3936, MailSettings::HERO_CONTENT, 4001));
+        $this->store->save(new MailSettings('example_group', [], [], 3936, MailSettings::HERO_CONTENT, 4001));
 
         // a person who changes a colour, with the images of the colleague that they cannot read (or that are gone)
         $editor = $this->mailEditor($this->store, [], $this->mailImageInfo([]));
@@ -147,7 +147,7 @@ final class MailSettingsEditorTest extends TestCase
         } catch (InvalidMailSettings) {
         }
 
-        self::assertNull($this->store->find('mattcch_group'));
+        self::assertNull($this->store->find('example_group'));
     }
 
     public function testASiteGoesBackToItsConfigAndTheDefaults(): void
@@ -158,7 +158,7 @@ final class MailSettingsEditorTest extends TestCase
         $this->editor()->reset($this->site());
 
         self::assertFalse($this->editor()->hasSettings($this->site()));
-        self::assertNull($this->store->find('mattcch_group'));
+        self::assertNull($this->store->find('example_group'));
     }
 
     public function testASiteWithNoLanguageIsInEnglish(): void

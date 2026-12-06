@@ -28,12 +28,12 @@ final class DesignScopedTemplateNameResolverTest extends TestCase
     {
         $this->root = sys_get_temp_dir().'/masilia_design_resolver_'.bin2hex(random_bytes(4));
         $this->siteaccess = new stdClass();
-        $this->siteaccess->design = 'mattcch';
+        $this->siteaccess->design = 'example';
         // the folder of the package (the design standard) and the folder of two designs that restyle the layout
         $this->file('standard/layout.twig', 'STANDARD[{% block c %}{% endblock %}]');
         $this->file('standard/child.twig', "{% extends '@ibexadesign/layout.twig' %}{% block c %}child{% endblock %}");
-        $this->file('mattcch/layout.twig', 'MATTCCH[{% block c %}{% endblock %}]');
-        $this->file('fossil/layout.twig', 'FOSSIL[{% block c %}{% endblock %}]');
+        $this->file('example/layout.twig', 'EXAMPLE[{% block c %}{% endblock %}]');
+        $this->file('other/layout.twig', 'OTHER[{% block c %}{% endblock %}]');
     }
 
     protected function tearDown(): void
@@ -71,7 +71,7 @@ final class DesignScopedTemplateNameResolverTest extends TestCase
     private function twig(TemplateNameResolverInterface $resolver): Environment
     {
         $files = new FilesystemLoader();
-        foreach (['mattcch', 'fossil'] as $design) {
+        foreach (['example', 'other'] as $design) {
             $files->addPath($this->root.'/'.$design, $design);
             $files->addPath($this->root.'/standard', $design);
         }
@@ -92,15 +92,15 @@ final class DesignScopedTemplateNameResolverTest extends TestCase
     {
         $twig = $this->twig($this->ibexa());
 
-        self::assertSame('MATTCCH[child]', $this->renderFor($twig, 'mattcch'));
-        self::assertSame('MATTCCH[child]', $this->renderFor($twig, 'fossil'), 'the mail of the second site has the design of the first: what the decorator is for');
+        self::assertSame('EXAMPLE[child]', $this->renderFor($twig, 'example'));
+        self::assertSame('EXAMPLE[child]', $this->renderFor($twig, 'other'), 'the mail of the second site has the design of the first: what the decorator is for');
     }
 
     public function testTheMessagesOfSeveralSitesInTheSameProcessEachHaveTheirDesign(): void
     {
         $twig = $this->twig(new DesignScopedTemplateNameResolver($this->ibexa()));
 
-        foreach ([['mattcch', 'MATTCCH[child]'], ['fossil', 'FOSSIL[child]'], ['mattcch', 'MATTCCH[child]'], ['fossil', 'FOSSIL[child]']] as [$design, $expected]) {
+        foreach ([['example', 'EXAMPLE[child]'], ['other', 'OTHER[child]'], ['example', 'EXAMPLE[child]'], ['other', 'OTHER[child]']] as [$design, $expected]) {
             self::assertSame($expected, $this->renderFor($twig, $design), $design);
         }
     }
@@ -108,22 +108,22 @@ final class DesignScopedTemplateNameResolverTest extends TestCase
     public function testADesignWithoutAFileOfItsOwnFallsBackToThePackage(): void
     {
         $twig = $this->twig(new DesignScopedTemplateNameResolver($this->ibexa()));
-        unlink($this->root.'/fossil/layout.twig');
+        unlink($this->root.'/other/layout.twig');
 
-        self::assertSame('STANDARD[child]', $this->renderFor($twig, 'fossil'));
-        self::assertSame('MATTCCH[child]', $this->renderFor($twig, 'mattcch'));
+        self::assertSame('STANDARD[child]', $this->renderFor($twig, 'other'));
+        self::assertSame('EXAMPLE[child]', $this->renderFor($twig, 'example'));
     }
 
     public function testANameOfADesignOrAPathWithoutTheNamespaceIsLeftAlone(): void
     {
         $resolver = new DesignScopedTemplateNameResolver($this->ibexa());
 
-        self::assertSame('@fossil/layout.twig', $resolver->resolveTemplateName('@fossil/layout.twig'));
+        self::assertSame('@other/layout.twig', $resolver->resolveTemplateName('@other/layout.twig'));
         self::assertSame('plain/page.twig', $resolver->resolveTemplateName('plain/page.twig'));
-        self::assertSame('@mattcch/layout.twig', $resolver->resolveTemplateName('@ibexadesign/layout.twig'));
+        self::assertSame('@example/layout.twig', $resolver->resolveTemplateName('@ibexadesign/layout.twig'));
         self::assertTrue($resolver->isTemplateDesignNamespaced('@ibexadesign/layout.twig'));
         self::assertFalse($resolver->isTemplateDesignNamespaced('plain/page.twig'));
-        self::assertSame('mattcch', $resolver->getCurrentDesign());
+        self::assertSame('example', $resolver->getCurrentDesign());
     }
 
     public function testASiteaccessWithoutADesignDoesNotBreak(): void

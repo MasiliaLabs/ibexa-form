@@ -29,15 +29,15 @@ final class DbalMailSettingsStoreTest extends TestCase
 
     public function testASiteThatSetNothingHasNothing(): void
     {
-        self::assertNull($this->store->find('mattcch_group'));
+        self::assertNull($this->store->find('example_group'));
     }
 
     public function testWhatASiteSetComesBackAsItWasWritten(): void
     {
         $this->store->save(new MailSettings(
-            'mattcch_group',
-            ['primary' => '#065f46', 'name' => 'MATTCCh'],
-            ['en' => ['copyright' => '© 2026 MATTCCh'], 'fr' => ['copyright' => '© 2026 MATTCCh — Rabat', 'tagline' => 'Café « été »']],
+            'example_group',
+            ['primary' => '#065f46', 'name' => 'Example Site'],
+            ['en' => ['copyright' => '© 2026 Example Site'], 'fr' => ['copyright' => '© 2026 Example Site — Rabat', 'tagline' => 'Café « été »']],
             3936,
             MailSettings::HERO_CONTENT,
             4001,
@@ -45,10 +45,10 @@ final class DbalMailSettingsStoreTest extends TestCase
             14,
         ));
 
-        $found = $this->store->find('mattcch_group');
+        $found = $this->store->find('example_group');
 
         self::assertNotNull($found);
-        self::assertSame(['primary' => '#065f46', 'name' => 'MATTCCh'], $found->tokens);
+        self::assertSame(['primary' => '#065f46', 'name' => 'Example Site'], $found->tokens);
         self::assertSame('Café « été »', $found->texts['fr']['tagline']);
         self::assertSame(3936, $found->logo);
         self::assertSame(MailSettings::HERO_CONTENT, $found->heroSource);

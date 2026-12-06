@@ -8,12 +8,12 @@ const BASE = { primary: '#1f4e79', contrast: '#ffffff', text: '#1c2430', muted: 
 
 function document(overrides: Partial<SiteDocument> = {}): SiteDocument {
     return {
-        site: { identifier: 'mattcch_group', name: 'MATTCCh', design: 'mattcch' },
+        site: { identifier: 'example_group', name: 'Example Site', design: 'example' },
         languages: [{ code: 'en', ibexa: 'eng-GB' }, { code: 'fr', ibexa: 'fre-FR' }],
         saved: false,
         updatedAt: null,
         base: BASE,
-        rings: 'https://mattcch.ddev.site/bundles/x/hero-rings.png',
+        rings: 'https://example.test/bundles/x/hero-rings.png',
         tokens: {},
         texts: {},
         textDefaults: {},

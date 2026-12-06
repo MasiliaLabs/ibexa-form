@@ -63,7 +63,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
     /**
      * @param array<string, string> $tokens the `mail.tokens` of the site in the config
-     * @param MailSettings|null     $stored what the admin set: the form is then sent on the site of these settings (mattcch_group, siteaccess mattcch)
+     * @param MailSettings|null     $stored what the admin set: the form is then sent on the site of these settings (example_group, siteaccess example)
      */
     private function handler(array $tokens = [], ?MailSettings $stored = null): SubmissionNotificationHandler
     {
@@ -142,7 +142,7 @@ final class SubmissionNotificationHandlerTest extends TestCase
             $logger,
             ArrayConfigResolver::settings($config),
             $this->mailLook(new InMemoryMailSettingsStore(...($stored === null ? [] : [$stored])), $config),
-            $this->siteLocator($site === null ? [] : [$site], $site === null ? null : 'mattcch'),
+            $this->siteLocator($site === null ? [] : [$site], $site === null ? null : 'example'),
             new MailTexts($this->localeConverter()),
             new LocaleSwitcher('en', [$recorder]),
         );
@@ -366,10 +366,10 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
     public function testTheMailsAreRenderedThroughTheDesignEngineWithTheTokensOfTheSite(): void
     {
-        ($this->handler(['name' => 'MATTCCh']))($this->message(copy: true));
+        ($this->handler(['name' => 'Example Site']))($this->message(copy: true));
 
-        self::assertStringStartsWith('NAME=MATTCCh TO STAFF', (string) $this->mails[0]->getHtmlBody());
-        self::assertStringStartsWith('NAME=MATTCCh RECAP', (string) $this->mails[1]->getHtmlBody());
+        self::assertStringStartsWith('NAME=Example Site TO STAFF', (string) $this->mails[0]->getHtmlBody());
+        self::assertStringStartsWith('NAME=Example Site RECAP', (string) $this->mails[1]->getHtmlBody());
     }
 
     public function testTheMailsAreWrittenInTheLanguageOfTheFormAndTheWorkerIsLeftAsItWas(): void
@@ -388,11 +388,11 @@ final class SubmissionNotificationHandlerTest extends TestCase
 
     public function testWhatTheAdminSetForTheSiteOfTheFormIsInTheMails(): void
     {
-        $stored = new MailSettings('mattcch_group', ['name' => 'From the admin'], ['en' => ['copyright' => '© MATTCCh', 'tagline' => 'Together'], 'fr' => ['copyright' => '© MATTCCh — Rabat']]);
+        $stored = new MailSettings('example_group', ['name' => 'From the admin'], ['en' => ['copyright' => '© Example Site', 'tagline' => 'Together'], 'fr' => ['copyright' => '© Example Site — Rabat']]);
 
         ($this->handler(['name' => 'From the config'], $stored))($this->message(language: 'fre-FR', copy: true));
 
-        self::assertSame('NAME=From the admin TO STAFF New message: Name=Ada; TEXTS=Together|© MATTCCh — Rabat', $this->mails[0]->getHtmlBody(), 'the admin before the config, the language of the form before English');
+        self::assertSame('NAME=From the admin TO STAFF New message: Name=Ada; TEXTS=Together|© Example Site — Rabat', $this->mails[0]->getHtmlBody(), 'the admin before the config, the language of the form before English');
         self::assertStringStartsWith('NAME=From the admin RECAP', (string) $this->mails[1]->getHtmlBody());
     }
 

@@ -56,7 +56,7 @@ final class FormMailsControllerTest extends TestCase
     public function testTheListAndTheEditorAreDrawnForTheSite(): void
     {
         self::assertSame('list:-', $this->pages()->page()->getContent());
-        self::assertSame('edit:mattcch_group', $this->pages()->edit('mattcch_group')->getContent());
+        self::assertSame('edit:example_group', $this->pages()->edit('example_group')->getContent());
     }
 
     public function testASiteThatDoesNotExistIs404(): void
