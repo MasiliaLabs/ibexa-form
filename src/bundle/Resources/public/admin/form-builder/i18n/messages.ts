@@ -41,7 +41,6 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'builder.field.off': "Optional",
     'builder.field.new': "New question",
     'builder.options.title': "Choices",
-    'builder.options.value': "Value kept",
     'builder.options.label': "Label shown",
     'builder.options.add': "Add a choice",
     'builder.options.remove': "Delete the choice",

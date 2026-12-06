@@ -11,6 +11,7 @@ import { SegmentedField } from '@masilia-admin-kit/Segmented';
 import { useBuilder } from '../hooks/useBuilder';
 import { kindLabel } from '../lib/labels';
 import { kindOf } from '../lib/catalog';
+import { uniqueId } from '../lib/ids';
 import type { KindInfo } from '../types/catalog';
 import { parseDragId, resolveDrop } from '../lib/drop';
 import type { Mode } from '../types/mode';
@@ -49,7 +50,10 @@ export function QuestionsTab({ definition, apply, mode, onModeChange, selectedSt
     const add = (kind: KindInfo, step: string, index: number | null): void => {
         const seed = {
             label: kindLabel(t, kind.id),
-            options: [1, 2].map((number) => ({ value: `option_${number}`, label: t('builder.options.default', { number }) })),
+            options: [1, 2].reduce<{ value: string; label: string }[]>(
+                (made, number) => [...made, { value: uniqueId('c', made.map((option) => option.value)), label: t('builder.options.default', { number }) }],
+                [],
+            ),
         };
         let created = '';
         apply((current) => {

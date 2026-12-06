@@ -20,13 +20,3 @@ export function uniqueId(prefix: string, taken: readonly string[], random: () =>
 
     return `${prefix}_${number}`;
 }
-
-/** A label as a value: letters and digits, the rest an underscore (`Yes please!` gives `yes_please`). */
-export function slug(label: string): string {
-    return label
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '_')
-        .replace(/^_+|_+$/g, '');
-}

@@ -322,11 +322,6 @@
         <target>Choix</target>
         <note>key: builder.options.title</note>
       </trans-unit>
-      <trans-unit id="builder.options.value" resname="builder.options.value">
-        <source>Value kept</source>
-        <target>Valeur gardée</target>
-        <note>key: builder.options.value</note>
-      </trans-unit>
       <trans-unit id="builder.options.label" resname="builder.options.label">
         <source>Label shown</source>
         <target>Libellé affiché</target>

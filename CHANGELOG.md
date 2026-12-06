@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+### Changed
+- **Breaking (answers):** the answer to a question with choices (menu, radio buttons, checkboxes) keeps the **label** the visitor read, not the value of the choice: the list, the CSV and the mails say "Press", not `option_1`. The builder makes the value of a choice once, when the choice is added (`c_k3x9`), and no longer asks the editor for it: a label in any script (Arabic, say) needs no value made from it, and correcting a label does not change a published form. The answers kept before this change keep their value; the form definitions are not changed.
+
 ### Fixed
 - A form that is refused (a message that is too long, too many submissions by the same visitor) is drawn again with a message and what the visitor typed, instead of making the form disappear from the page (in production Symfony swallows an error thrown by a fragment; in debug it is a 500). A line break sent as CRLF now counts for one character, and a question that allows more than `limits.max_length` is let through up to its own limit.
 

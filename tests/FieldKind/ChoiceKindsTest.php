@@ -18,15 +18,15 @@ final class ChoiceKindsTest extends KindTestCase
         return [['value' => 'fr', 'label' => 'France'], ['value' => 'ma', 'label' => 'Maroc'], ['value' => '3', 'label' => 'Three']];
     }
 
-    public function testASelectKeepsTheValueOfTheChoice(): void
+    public function testASelectKeepsTheLabelTheVisitorRead(): void
     {
         $kind = new SelectKind();
         $field = new FormField('f', 'select', 's', 'Country', options: $this->options());
 
         $form = $this->submit($kind, $field, 'ma');
         self::assertTrue($form->isValid());
-        self::assertSame('ma', $kind->toAnswer($form->get('f')->getData(), $field)->value);
-        self::assertSame('3', $kind->toAnswer($this->submit($kind, $field, '3')->get('f')->getData(), $field)->value);
+        self::assertSame('Maroc', $kind->toAnswer($form->get('f')->getData(), $field)->value, 'the label, not the value of the choice');
+        self::assertSame('Three', $kind->toAnswer($this->submit($kind, $field, '3')->get('f')->getData(), $field)->value);
         self::assertFalse($this->submit($kind, $field, 'xx')->isValid());
         self::assertTrue($kind->describe()['options']);
     }
@@ -40,14 +40,14 @@ final class ChoiceKindsTest extends KindTestCase
         self::assertFalse($this->submit($kind, new FormField('f', 'radio', 's', 'C', options: $this->options()), 'xx')->isValid());
     }
 
-    public function testCheckboxesKeepAListOfValuesBetweenTheirBounds(): void
+    public function testCheckboxesKeepAListOfLabelsBetweenTheirBounds(): void
     {
         $kind = new CheckboxesKind();
         $field = new FormField('f', 'checkboxes', 's', 'Countries', options: $this->options(), settings: ['min' => 1, 'max' => 2]);
 
         $form = $this->submit($kind, $field, ['fr', 'ma']);
         self::assertTrue($form->isValid());
-        self::assertSame(['fr', 'ma'], $kind->toAnswer($form->get('f')->getData(), $field)->value);
+        self::assertSame(['France', 'Maroc'], $kind->toAnswer($form->get('f')->getData(), $field)->value);
         self::assertFalse($this->submit($kind, $field, ['fr', 'ma', '3'])->isValid());
         self::assertFalse($this->submit($kind, $field, [])->isValid());
         self::assertFalse($this->submit($kind, $field, ['xx'])->isValid());
@@ -72,5 +72,26 @@ final class ChoiceKindsTest extends KindTestCase
         $form = $this->submit($kind, $optional, null);
         self::assertTrue($form->isValid());
         self::assertFalse($kind->toAnswer($form->get('f')->getData(), $optional)->value);
+    }
+
+    public function testAnAnswerKeepsTheLabelOfThatTimeWhateverTheEditorChangesLater(): void
+    {
+        $kind = new RadioKind();
+        $field = new FormField('f', 'radio', 's', 'Topic', options: [['value' => 'c_k3x9', 'label' => 'Press']]);
+        $answer = $kind->toAnswer($this->submit($kind, $field, 'c_k3x9')->get('f')->getData(), $field);
+
+        // the choice is corrected afterwards: the answer already kept says what the visitor read
+        $corrected = new FormField('f', 'radio', 's', 'Topic', options: [['value' => 'c_k3x9', 'label' => 'Media']]);
+
+        self::assertSame('Press', $answer->value);
+        self::assertSame('Media', $kind->toAnswer('c_k3x9', $corrected)->value);
+    }
+
+    public function testAnArabicLabelNeedsNoValueMadeFromIt(): void
+    {
+        $kind = new SelectKind();
+        $field = new FormField('f', 'select', 's', 'اللغة', options: [['value' => 'c_ab12', 'label' => 'العربية']]);
+
+        self::assertSame('العربية', $kind->toAnswer($this->submit($kind, $field, 'c_ab12')->get('f')->getData(), $field)->value);
     }
 }

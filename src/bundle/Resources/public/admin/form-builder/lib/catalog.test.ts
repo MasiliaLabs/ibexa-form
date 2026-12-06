@@ -51,11 +51,13 @@ test('the rule for an id is the one of the PHP side', () => {
     }
 });
 
-test('a label becomes a value: letters and digits, the rest an underscore', async () => {
-    const { slug } = await import('./ids');
+test('each choice gets a value of its own that nothing derives from its label', async () => {
+    const { uniqueId } = await import('./ids');
 
-    assert.equal(slug('Yes please!'), 'yes_please');
-    assert.equal(slug('  Café  été '), 'cafe_ete');
-    assert.equal(slug('日本語'), '');
-    assert.equal(slug('A--B__C'), 'a_b_c');
+    const first = uniqueId('c', [], () => 0.5);
+    const second = uniqueId('c', [first], () => 0.5);
+
+    assert.match(first, /^c_[0-9a-z]{4}$/);
+    assert.notEqual(second, first, 'the same draw does not give the same value twice');
+    assert.equal(isValidId(first), true, 'a value is a valid id, whatever the language of the label');
 });
