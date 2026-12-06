@@ -6,6 +6,23 @@ Forms that editors build in the Ibexa 5 admin, as a field of a content: question
 
 > **Beta.** `0.1.0-beta.1` is the first version published. The contracts, the configuration, the routes and the tables may still change before 1.0; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
 
+## Screenshots
+
+Taken on a demo site with made-up data. Click a picture to see it full size.
+
+<table>
+  <tr>
+    <td width="33%"><a href="docs/images/builder-questions.png"><img src="docs/images/builder-questions.png" alt="The form builder in the content edit page: the questions on the left, the kinds of question to add on the right"></a><br><sub>The builder: questions, and the palette to add more.</sub></td>
+    <td width="33%"><a href="docs/images/builder-settings.png"><img src="docs/images/builder-settings.png" alt="The Notifications tab of the form: who receives each submission, the subject, the visitor's address"></a><br><sub>Confirmation and notifications of a form.</sub></td>
+    <td width="33%"><a href="docs/images/form-front.png"><img src="docs/images/form-front.png" alt="The contact form on the public page of the site"></a><br><sub>The form on the front office.</sub></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="docs/images/submissions.png"><img src="docs/images/submissions.png" alt="The list of the submissions of a form in the admin, with filters, export and delete"></a><br><sub>The submissions of a form, in the admin.</sub></td>
+    <td width="33%"><a href="docs/images/mails-page.png"><img src="docs/images/mails-page.png" alt="The Form mails page: language, mail and width choices, the parts to edit, and a preview of the mail"></a><br><sub>Form mails: how the mails of a site look.</sub></td>
+    <td width="33%"><a href="docs/images/mails-editor.png"><img src="docs/images/mails-editor.png" alt="The editor of the band of the mail open beside the preview, with colour choices"></a><br><sub>A part of the mail opened for editing.</sub></td>
+  </tr>
+</table>
+
 ## Requirements
 
 - PHP 8.3 or 8.4
