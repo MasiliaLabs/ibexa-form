@@ -18,7 +18,7 @@ final class RedirectAfterSubmissionListenerTest extends TestCase
 {
     private function event(Request $request, int $type = HttpKernelInterface::MAIN_REQUEST): ResponseEvent
     {
-        return new ResponseEvent($this->createMock(HttpKernelInterface::class), $request, $type, new Response('the page'));
+        return new ResponseEvent($this->createStub(HttpKernelInterface::class), $request, $type, new Response('the page'));
     }
 
     public function testAPageWhoseFormWasSentBecomesTheRedirection(): void

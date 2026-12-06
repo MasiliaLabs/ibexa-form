@@ -49,8 +49,8 @@ final class NotifyProcessorTest extends TestCase
 
     private function processor(array $settings = []): NotifyProcessor
     {
-        $bus = new class($this) implements MessageBusInterface {
-            public function __construct(private readonly NotifyProcessorTest $test)
+        $bus = new readonly class($this) implements MessageBusInterface {
+            public function __construct(private NotifyProcessorTest $test)
             {
             }
 

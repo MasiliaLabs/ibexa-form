@@ -100,7 +100,7 @@ final class PreviewControllerTest extends TestCase
     public function testThePageOfTheConfirmationIsGivenToTheTemplateWhenTheUserMayRead(): void
     {
         $this->content('masilia_form', $this->definition(new Confirmation(Confirmation::LOCATION, '', 99)));
-        $location = $this->createMock(Location::class);
+        $location = $this->createStub(Location::class);
         $this->locations->method('loadLocation')->with(99)->willReturn($location);
         $twig = new Environment(new ArrayLoader([PreviewController::TEMPLATE => '{{ confirmation_target is null ? "none" : "page" }}|{{ submissions_fragment }}']));
 

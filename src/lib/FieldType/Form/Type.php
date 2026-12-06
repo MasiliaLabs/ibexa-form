@@ -73,15 +73,15 @@ final class Type extends GenericType
         $text = static fn (int $max): array => [new Assert\Type('string'), new Assert\Length(max: $max)];
         $id = [new Assert\NotBlank(), new Assert\Type('string'), new Assert\Regex(self::ID_PATTERN, message: 'An id starts with a letter and holds letters, digits, "_" and "-" only (64 characters at most).')];
 
-        return new Assert\Collection([
+        return new Assert\Collection(fields: [
             'schema' => [new Assert\Type('int'), new Assert\Range(min: 1, max: FormDefinition::SCHEMA)],
             'steps' => [
                 new Assert\Count(min: 1, max: 50),
-                new Assert\All([new Assert\Collection(['id' => $id, 'title' => $text(255)])]),
+                new Assert\All([new Assert\Collection(fields: ['id' => $id, 'title' => $text(255)])]),
             ],
             'fields' => [
                 new Assert\Count(min: 1, max: 200),
-                new Assert\All([new Assert\Collection([
+                new Assert\All([new Assert\Collection(fields: [
                     'id' => $id,
                     'kind' => [new Assert\NotBlank(), new Assert\Type('string')],
                     'step' => [new Assert\NotBlank(), new Assert\Type('string')],
@@ -89,7 +89,7 @@ final class Type extends GenericType
                     'help' => $text(1000),
                     'placeholder' => $text(255),
                     'required' => new Assert\Type('bool'),
-                    'options' => new Assert\All([new Assert\Collection([
+                    'options' => new Assert\All([new Assert\Collection(fields: [
                         'value' => [new Assert\NotBlank(), ...$text(255)],
                         'label' => [new Assert\NotBlank(), ...$text(255)],
                     ])]),
@@ -97,12 +97,12 @@ final class Type extends GenericType
                 ])]),
             ],
             'submitLabel' => $text(255),
-            'confirmation' => new Assert\Collection([
-                'type' => new Assert\Choice([Confirmation::MESSAGE, Confirmation::LOCATION]),
+            'confirmation' => new Assert\Collection(fields: [
+                'type' => new Assert\Choice(choices: [Confirmation::MESSAGE, Confirmation::LOCATION]),
                 'message' => $text(5000),
                 'locationId' => [new Assert\Type('int'), new Assert\Positive()],
             ]),
-            'notifications' => new Assert\Collection([
+            'notifications' => new Assert\Collection(fields: [
                 'recipients' => [new Assert\Count(max: 20), new Assert\All([new Assert\Email()])],
                 'subject' => $text(255),
                 'replyToField' => new Assert\Type('string'),

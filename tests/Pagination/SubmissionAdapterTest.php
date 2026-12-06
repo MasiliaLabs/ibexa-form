@@ -23,7 +23,7 @@ final class SubmissionAdapterTest extends TestCase
         $permissions = $this->createMock(PermissionResolver::class);
         $permissions->method('hasAccess')->willReturn(true);
 
-        return new PermissionAwareSubmissionService($db->handler, $permissions, $this->createMock(ContentService::class), new EventDispatcher());
+        return new PermissionAwareSubmissionService($db->handler, $permissions, $this->createStub(ContentService::class), new EventDispatcher());
     }
 
     public function testThePagerWalksTheWholeListOnePageAtATime(): void

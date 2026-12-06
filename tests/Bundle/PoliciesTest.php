@@ -9,7 +9,7 @@ use Symfony\Component\Yaml\Yaml;
 
 final class PoliciesTest extends TestCase
 {
-    private const ROOT = __DIR__.'/../../src/bundle/Resources/';
+    private const string ROOT = __DIR__.'/../../src/bundle/Resources/';
 
     public function testTheMailsHaveTheirFunctionWithoutLimitation(): void
     {

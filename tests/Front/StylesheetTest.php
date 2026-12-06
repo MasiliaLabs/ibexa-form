@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /** The stylesheet of the front office is plain CSS: nothing compiles it, so what it says is checked against what it is written for. */
 final class StylesheetTest extends TestCase
 {
-    private const ROOT = __DIR__.'/../../src/bundle/Resources/';
+    private const string ROOT = __DIR__.'/../../src/bundle/Resources/';
 
     /** The name as a whole: `.masilia-form__choice` is not found in `.masilia-form__choices`. */
     private static function whole(string $name): string

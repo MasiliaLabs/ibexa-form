@@ -30,15 +30,15 @@ use Twig\Environment;
  *
  * @internal
  */
-final class PreviewController
+final readonly class PreviewController
 {
     public const string TEMPLATE = '@ibexadesign/masilia_form/preview_form.html.twig';
 
     public function __construct(
-        private readonly ContentService $contents,
-        private readonly LocationService $locations,
-        private readonly FormFactory $forms,
-        private readonly Environment $twig,
+        private ContentService $contents,
+        private LocationService $locations,
+        private FormFactory $forms,
+        private Environment $twig,
     ) {
     }
 

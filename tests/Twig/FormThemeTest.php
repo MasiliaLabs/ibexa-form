@@ -31,7 +31,7 @@ use Twig\TwigFunction;
  */
 final class FormThemeTest extends TestCase
 {
-    private const VIEWS = __DIR__.'/../../src/bundle/Resources/views/themes/standard/masilia_form/';
+    private const string VIEWS = __DIR__.'/../../src/bundle/Resources/views/themes/standard/masilia_form/';
 
     private function definition(): FormDefinition
     {

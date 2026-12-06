@@ -30,12 +30,12 @@ use Symfony\Component\Security\Csrf\TokenGenerator\UriSafeTokenGenerator;
 use Symfony\Component\Validator\Validation;
 
 /** The forms of the package as the application builds them: every kind, the validator, the CSRF protection, the events. */
-final class TestForms
+final readonly class TestForms
 {
-    public readonly FormFactory $factory;
-    private readonly TaggedFieldKindRegistry $kinds;
-    public readonly EventDispatcher $events;
-    public readonly CsrfTokenManager $tokens;
+    public FormFactory $factory;
+    private TaggedFieldKindRegistry $kinds;
+    public EventDispatcher $events;
+    public CsrfTokenManager $tokens;
 
     public function __construct()
     {

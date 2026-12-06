@@ -27,9 +27,9 @@ final class PurgeSubmissionsCommandTest extends TestCase
         $siteAccesses->method('getAll')->willReturn(array_map(static fn (string $name): SiteAccess => new SiteAccess($name), array_keys($retention)));
 
         // what each siteaccess says, as the config resolver gives it for a scope
-        $config = new class($retention) implements ConfigResolverInterface {
+        $config = new readonly class($retention) implements ConfigResolverInterface {
             /** @param array<string, int|null> $retention */
-            public function __construct(private readonly array $retention)
+            public function __construct(private array $retention)
             {
             }
 

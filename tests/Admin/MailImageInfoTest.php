@@ -39,7 +39,7 @@ final class MailImageInfoTest extends TestCase
         $content = $this->createMock(Content::class);
         $content->method('getFields')->willReturn($fields);
         $content->method('getName')->willReturn($name);
-        $content->method('getVersionInfo')->willReturn($this->createMock(VersionInfo::class));
+        $content->method('getVersionInfo')->willReturn($this->createStub(VersionInfo::class));
         $this->contents->method('loadContent')->willReturn($content);
     }
 

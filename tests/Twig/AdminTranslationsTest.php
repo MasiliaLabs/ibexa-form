@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 /** The texts of the admin pages of the package: every key a template asks for is in both languages, and no text is left that none asks for. */
 final class AdminTranslationsTest extends TestCase
 {
-    private const VIEWS = __DIR__.'/../../src/bundle/Resources/views/themes/admin/masilia_form/';
-    private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
+    private const string VIEWS = __DIR__.'/../../src/bundle/Resources/views/themes/admin/masilia_form/';
+    private const string TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
 
     /** @return list<string> the keys of the domain of the package that the templates of the admin ask for */
     private function used(): array

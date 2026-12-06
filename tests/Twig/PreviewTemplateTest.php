@@ -130,7 +130,7 @@ final class PreviewTemplateTest extends TestCase
         self::assertStringContainsString('We reply here.', $html);
         self::assertStringContainsString('Tell us more.', $html);
         self::assertMatchesRegularExpression('/<input[^>]*type="text"[^>]*class="ibexa-input"/', $html, 'the inputs have the class of the admin theme');
-        self::assertSame(0, preg_match('/<input(?![^>]*disabled)[^>]*name="mf_42_7\[f_/', $html), 'every question is disabled');
+        self::assertDoesNotMatchRegularExpression('/<input(?![^>]*disabled)[^>]*name="mf_42_7\[f_/', $html, 'every question is disabled');
         self::assertStringNotContainsString('_token', $html);
         self::assertStringNotContainsString('_website', $html, 'a preview has no honeypot');
         self::assertMatchesRegularExpression('/<button[^>]*type="button"[^>]*disabled/', $html);

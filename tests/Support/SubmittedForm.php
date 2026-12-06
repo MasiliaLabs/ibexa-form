@@ -14,12 +14,12 @@ use Masilia\IbexaForm\Form\SubmissionData;
 use Symfony\Component\Form\FormInterface;
 
 /** A form of the package that a visitor has filled and sent, with the event the processors are given for it. */
-final class SubmittedForm
+final readonly class SubmittedForm
 {
     public function __construct(
-        public readonly FormInterface $form,
-        public readonly SubmissionData $data,
-        public readonly FormActionEvent $event,
+        public FormInterface $form,
+        public SubmissionData $data,
+        public FormActionEvent $event,
     ) {
     }
 

@@ -26,7 +26,7 @@ final class ArchitectureTest extends TestCase
         'Symfony\\Component\\HttpKernel\\',
         'Symfony\\Bundle\\',
         'Symfony\\Component\\Config\\',
-        'Symfony\\Component\\DependencyInjection\\ContainerBuilder',
+        \Symfony\Component\DependencyInjection\ContainerBuilder::class,
         'Symfony\\Component\\DependencyInjection\\Extension\\',
         'Symfony\\Component\\DependencyInjection\\Compiler\\',
         'Symfony\\Component\\DependencyInjection\\Loader\\',

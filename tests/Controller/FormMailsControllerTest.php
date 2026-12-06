@@ -71,7 +71,7 @@ final class FormMailsControllerTest extends TestCase
         foreach ([$this->pages(false), $this->api(false)] as $controller) {
             try {
                 $controller->performAccessCheck();
-                self::fail(get_class($controller).' lets anyone in');
+                self::fail($controller::class.' lets anyone in');
             } catch (AccessDeniedException) {
                 self::assertTrue(true);
             }

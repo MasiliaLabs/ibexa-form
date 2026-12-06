@@ -19,7 +19,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class IconsTest extends TestCase
 {
-    private const ALIASES = __DIR__.'/../../vendor/ibexa/admin-ui/src/bundle/Resources/config/icons_aliases.yaml';
+    private const string ALIASES = __DIR__.'/../../vendor/ibexa/admin-ui/src/bundle/Resources/config/icons_aliases.yaml';
 
     /** @return list<string> the ids of the icons of the set */
     private function iconSet(): array

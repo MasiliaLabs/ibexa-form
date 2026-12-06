@@ -49,8 +49,8 @@ final class FormDefinitionType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->addModelTransformer(new class($this->normalizer) implements DataTransformerInterface {
-            public function __construct(private readonly FormDefinitionNormalizer $normalizer)
+        $builder->addModelTransformer(new readonly class($this->normalizer) implements DataTransformerInterface {
+            public function __construct(private FormDefinitionNormalizer $normalizer)
             {
             }
 

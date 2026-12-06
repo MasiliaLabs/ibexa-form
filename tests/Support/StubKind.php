@@ -11,9 +11,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /** A kind for the tests: it only has a name, and settings when asked for. */
-final class StubKind implements FieldKind
+final readonly class StubKind implements FieldKind
 {
-    public function __construct(private readonly string $identifier, private readonly ?Assert\Collection $settings = null, private readonly bool $options = false)
+    public function __construct(private string $identifier, private ?Assert\Collection $settings = null, private bool $options = false)
     {
     }
 

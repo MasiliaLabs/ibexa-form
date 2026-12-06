@@ -27,11 +27,11 @@ use Twig\Loader\FilesystemLoader;
  */
 final class MailTemplatesTest extends TestCase
 {
-    private const PACKAGE = __DIR__.'/../../src/bundle/Resources/views';
-    private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
-    private const TEAM = '@ibexadesign/emails/masilia_form_submission.html.twig';
-    private const RECAP = '@ibexadesign/emails/masilia_form_recap.html.twig';
-    private const LAYOUT = '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig';
+    private const string PACKAGE = __DIR__.'/../../src/bundle/Resources/views';
+    private const string TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
+    private const string TEAM = '@ibexadesign/emails/masilia_form_submission.html.twig';
+    private const string RECAP = '@ibexadesign/emails/masilia_form_recap.html.twig';
+    private const string LAYOUT = '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig';
 
     private string $root;
     private stdClass $siteaccess;

@@ -26,9 +26,9 @@ use Twig\TwigTest;
  */
 final class AdminTemplates
 {
-    private const ADMIN_UI = __DIR__.'/../../vendor/ibexa/admin-ui/src/bundle/Resources/views/themes/admin';
-    private const PACKAGE = __DIR__.'/../../src/bundle/Resources/views/themes/admin';
-    private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
+    private const string ADMIN_UI = __DIR__.'/../../vendor/ibexa/admin-ui/src/bundle/Resources/views/themes/admin';
+    private const string PACKAGE = __DIR__.'/../../src/bundle/Resources/views/themes/admin';
+    private const string TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
 
     public static function twig(): Environment
     {

@@ -69,7 +69,7 @@ trait BuildsMailLook
 
     private function mailImages(?VariationHandler $variations = null, ?Repository $repository = null): MailImages
     {
-        return new MailImages($repository ?? $this->createMock(Repository::class), $variations ?? $this->createMock(VariationHandler::class), $this->siteScope(), new ArrayAdapter(), new NullLogger());
+        return new MailImages($repository ?? $this->createStub(Repository::class), $variations ?? $this->createStub(VariationHandler::class), $this->siteScope(), new ArrayAdapter(), new NullLogger());
     }
 
     /** @param array<string, mixed> $config the parameters of the config resolver (`mail.tokens.primary` => …) */

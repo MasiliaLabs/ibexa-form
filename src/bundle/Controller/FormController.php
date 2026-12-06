@@ -36,17 +36,17 @@ use Twig\Environment;
  *
  * @internal
  */
-final class FormController
+final readonly class FormController
 {
     public const string TEMPLATE = '@ibexadesign/masilia_form/form.html.twig';
 
     public function __construct(
-        private readonly ContentService $contents,
-        private readonly FormFactory $forms,
-        private readonly FormSettings $settings,
-        private readonly RequestStack $requests,
-        private readonly Environment $twig,
-        private readonly SubmissionDispatcher $dispatcher,
+        private ContentService $contents,
+        private FormFactory $forms,
+        private FormSettings $settings,
+        private RequestStack $requests,
+        private Environment $twig,
+        private SubmissionDispatcher $dispatcher,
     ) {
     }
 

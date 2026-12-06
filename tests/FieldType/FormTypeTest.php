@@ -30,7 +30,7 @@ final class FormTypeTest extends TestCase
     {
         $serializer = new Serializer([new FormDefinitionNormalizer()], [new JsonEncoder()]);
         $kinds = new TaggedFieldKindRegistry([
-            new StubKind('text', new Assert\Collection(['maxLength' => new Assert\Range(min: 1, max: 1000)], allowMissingFields: true)),
+            new StubKind('text', new Assert\Collection(fields: ['maxLength' => new Assert\Range(min: 1, max: 1000)], allowMissingFields: true)),
             new StubKind('email'),
             new StubKind('radio', options: true),
         ]);

@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /** The image behind the title of the mails is served by the bundle (`/bundles/masiliaibexaform/mail/hero-rings.png`): it must be a real PNG, with alpha. */
 final class MailAssetsTest extends TestCase
 {
-    private const PNG = __DIR__.'/../../src/bundle/Resources/public/mail/hero-rings.png';
+    private const string PNG = __DIR__.'/../../src/bundle/Resources/public/mail/hero-rings.png';
 
     public function testTheRingsAreAPngOfTheSizeOfTheMailWithAnAlphaChannel(): void
     {

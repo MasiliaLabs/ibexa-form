@@ -23,12 +23,12 @@ use Masilia\IbexaForm\Persistence\SubmissionMapper;
  * The tables of the package in a SQLite database in memory, made from the very `schema.yaml` that a new install uses, with the
  * handler on top of them wired as the container does.
  */
-final class TestDatabase
+final readonly class TestDatabase
 {
-    public readonly Connection $connection;
-    public readonly SubmissionHandler $handler;
-    public readonly SubmissionGateway $submissions;
-    public readonly AnswerGateway $answers;
+    public Connection $connection;
+    public SubmissionHandler $handler;
+    public SubmissionGateway $submissions;
+    public AnswerGateway $answers;
     private FixedClock $clock;
 
     public function __construct()

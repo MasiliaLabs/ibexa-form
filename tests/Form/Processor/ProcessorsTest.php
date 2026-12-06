@@ -264,7 +264,7 @@ final class ProcessorsTest extends TestCase
 
     private function confirmation(?UrlGeneratorInterface $urls = null): ConfirmationProcessor
     {
-        return new ConfirmationProcessor($this->requests, $urls ?? $this->createMock(UrlGeneratorInterface::class));
+        return new ConfirmationProcessor($this->requests, $urls ?? $this->createStub(UrlGeneratorInterface::class));
     }
 
     private function sentWith(Confirmation $confirmation): SubmittedForm

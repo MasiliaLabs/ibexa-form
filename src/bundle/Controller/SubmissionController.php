@@ -109,7 +109,7 @@ final class SubmissionController extends Controller
 
         $pages = fn (): Generator => $this->every($contentId, $field->id);
         $columns = $this->export->columns($definition, $pages());
-        $base = array_map(fn (string $key): string => $this->translate($key), ['export.id', 'export.created', 'export.language', 'export.user']);
+        $base = array_map($this->translate(...), ['export.id', 'export.created', 'export.language', 'export.user']);
 
         $response = new StreamedResponse(function () use ($pages, $columns, $base): void {
             echo CsvExporter::BOM;
@@ -140,7 +140,7 @@ final class SubmissionController extends Controller
 
         $deleted = 0;
         $refused = 0;
-        foreach (array_unique(array_map('intval', $request->request->all('ids'))) as $id) {
+        foreach (array_unique(array_map(intval(...), $request->request->all('ids'))) as $id) {
             try {
                 $this->submissions->deleteSubmission($this->submission($contentId, $id));
                 ++$deleted;

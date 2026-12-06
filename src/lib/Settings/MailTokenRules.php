@@ -13,11 +13,11 @@ namespace Masilia\IbexaForm\Settings;
  */
 final class MailTokenRules
 {
-    private const COLOUR = '/^#(?:[0-9a-fA-F]{3}){1,2}$/';
-    private const FONT = '/^(?:[A-Za-z0-9 ,._-]|\'[A-Za-z0-9 ,._-]*\'|"[A-Za-z0-9 ,._-]*")+$/';
+    private const string COLOUR = '/^#(?:[0-9a-fA-F]{3}){1,2}$/';
+    private const string FONT = '/^(?:[A-Za-z0-9 ,._-]|\'[A-Za-z0-9 ,._-]*\'|"[A-Za-z0-9 ,._-]*")+$/';
 
     /** @var array<string, array{string, string}> the pattern (an empty value is checked apart) and the message of each key */
-    private const RULES = [
+    private const array RULES = [
         'name' => ['/^.{0,100}$/u', 'The name of the site is a text of 100 characters at most.'],
         'logo' => ['/^(?:https?:\/\/[^\s"\'<>]+)?$/', 'The logo is the address (http or https) of an image.'],
         'hero' => ['/^(?:https?:\/\/[A-Za-z0-9._~:\/?#\[\]@!$&*+,=%-]+)?$/', 'The hero is the address (http or https) of an image.'],

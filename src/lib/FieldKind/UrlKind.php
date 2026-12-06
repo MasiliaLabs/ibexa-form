@@ -28,7 +28,7 @@ final class UrlKind extends AbstractKind
 
     protected function constraints(FormField $field): array
     {
-        return [new Assert\Url(protocols: ['http', 'https']), new Assert\Length(max: 2048)];
+        return [new Assert\Url(protocols: ['http', 'https'], requireTld: false), new Assert\Length(max: 2048)];
     }
 
     public function describe(): array
