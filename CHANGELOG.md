@@ -5,7 +5,7 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 ## [Unreleased]
 
 ### Changed
-- The box of the anti-spam question is a card in the style of the form (rounded, a light shadow, a round-cornered box with a tick, an accent ring while it checks, a red card when it fails), made from the `--masilia-form-*` tokens: a theme that dresses the form dresses it. Light whatever the system's theme is; right-to-left, `prefers-reduced-motion` and `forced-colors` are handled.
+- The box of the anti-spam question is a card in the style of the form (rounded, a light shadow, a round-cornered box with a centred tick on a soft tint of the accent, an accent ring while it checks, a red card when it fails), made from the `--masilia-form-*` tokens: a theme that dresses the form dresses it. Light whatever the system's theme is; right-to-left, `prefers-reduced-motion` and `forced-colors` are handled.
 
 ### Added
 - The **anti-spam question** (kind `antispam`): a proof of work that the visitor's browser solves, with the widget of ALTCHA (MIT) served by the package: no third party, no cookie, no consent to ask. It is not an answer (not kept, exported or mailed), has the setting `invisible`, and can be added once to a form. The challenge is signed with the secret of the site, expires, is used once and has a minimum delay before the form may be sent (`spam.*`); it comes from the route `GET /masilia-form/challenge` (`routing_front.yaml`, to import in the application), which is never cached.

@@ -322,8 +322,7 @@
 /*
  * The anti-spam question: the widget of ALTCHA (altcha/altcha.min.js) dressed as a card, in the tokens of the form. The widget reads its own
  * custom properties (--altcha-*): they are given here, under the question only (a widget of another package is not touched), from the
- * --masilia-form-* tokens above, so that a theme that dresses the form dresses the box. The tick is the widget's own, in the colour of
- * "success", which is the accent here. Light on purpose: the form has no dark mode, and the widget would follow the system's.
+ * --masilia-form-* tokens above, so that a theme that dresses the form dresses the box. The tick is the widget's own, centred, in the accent. Light on purpose: the form has no dark mode, and the widget would follow the system's.
  */
 .masilia-form__challenge {
     --altcha-color-primary: var(--masilia-form-accent);
@@ -388,8 +387,29 @@
     user-select: none;
 }
 
+/* the sheet gives the boxes of the form 1.125rem: the box of the widget keeps its own size, which its tick is laid out for */
 .masilia-form__challenge .altcha-checkbox input {
+    inline-size: var(--altcha-checkbox-size);
+    block-size: var(--altcha-checkbox-size);
     transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+/* checked: a soft tint of the accent, and the tick in the accent (not a solid box) */
+.masilia-form__challenge .altcha-checkbox input:checked {
+    background-color: color-mix(in srgb, var(--masilia-form-accent) 14%, var(--masilia-form-surface));
+    border-color: color-mix(in srgb, var(--masilia-form-accent) 40%, var(--masilia-form-surface));
+}
+
+/* the tick is centred in the box whatever the size of the box is */
+.masilia-form__challenge .altcha-checkbox svg {
+    inset: 0;
+    margin: auto;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+}
+
+.masilia-form__challenge .altcha-checkbox input:checked + svg {
+    color: var(--masilia-form-accent);
 }
 
 .masilia-form__challenge .altcha-checkbox input:hover:not(:checked) {

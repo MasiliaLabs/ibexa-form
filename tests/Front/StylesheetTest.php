@@ -160,4 +160,14 @@ final class StylesheetTest extends TestCase
         // the tick of the widget has its own rules; here the box is laid out with logical properties only
         self::assertDoesNotMatchRegularExpression('/(?<![\w-])(?:left|right|margin-left|margin-right|padding-left|padding-right|border-left[\w-]*|border-right[\w-]*|border-(?:top|bottom)-(?:left|right)-radius)\s*:|(?:text-align|float|clear)\s*:\s*(?:left|right)\b/', $this->challenge());
     }
+
+    public function testTheBoxOfTheWidgetKeepsItsSizeAndItsTickIsCentredInIt(): void
+    {
+        $block = $this->challenge();
+
+        // the boxes of the form are 1.125rem; the box of the widget is 22px wide and its tick is laid out for that
+        self::assertMatchesRegularExpression('/\.masilia-form__challenge \.altcha-checkbox input\s*\{[^}]*inline-size:\s*var\(--altcha-checkbox-size\)[^}]*block-size:\s*var\(--altcha-checkbox-size\)/s', $block);
+        // a tick that is placed by an offset from a corner is off centre as soon as the box is not the size the offset was made for
+        self::assertMatchesRegularExpression('/\.masilia-form__challenge \.altcha-checkbox svg\s*\{[^}]*inset:\s*0;[^}]*margin:\s*auto;/s', $block);
+    }
 }
