@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Notification;
+namespace Masilia\IbexaForm\Notification;
 
 use Ibexa\Contracts\Messenger\Transport\MessageProviderInterface;
 

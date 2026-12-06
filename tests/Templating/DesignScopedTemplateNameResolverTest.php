@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Templating;
+namespace Masilia\IbexaForm\Tests\Templating;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignEngine\Templating\TemplateNameResolverInterface;
 use Ibexa\DesignEngine\Templating\TemplatePathRegistry;
 use Ibexa\DesignEngine\Templating\ThemeTemplateNameResolver;
 use Ibexa\DesignEngine\Templating\Twig\TwigThemeLoader;
-use Masilia\IbexaFormBuilder\Templating\DesignScopedTemplateNameResolver;
+use Masilia\IbexaForm\Templating\DesignScopedTemplateNameResolver;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Twig\Environment;

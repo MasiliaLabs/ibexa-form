@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Submission;
+namespace Masilia\IbexaForm\Tests\Submission;
 
-use Masilia\IbexaFormBuilder\Submission\DayFilter;
+use Masilia\IbexaForm\Submission\DayFilter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

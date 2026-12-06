@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\EventListener;
+namespace Masilia\Bundle\IbexaForm\EventListener;
 
 use Ibexa\AdminUi\Menu\Event\ConfigureMenuEvent;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Knp\Menu\ItemInterface;
-use Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsController;
+use Masilia\Bundle\IbexaForm\Controller\FormMailsController;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
@@ -38,7 +38,7 @@ final readonly class MainMenuBuilderListener implements EventSubscriberInterface
 
         $admin->addChild(self::ITEM, ['route' => FormMailsController::ROUTE_LIST])
             ->setLabel('mails.menu')
-            ->setExtra('translation_domain', 'masilia_ibexa_form_builder')
+            ->setExtra('translation_domain', 'masilia_ibexa_form')
             ->setExtra('icon', 'message-email')
             ->setExtra('orderNumber', 157);
     }

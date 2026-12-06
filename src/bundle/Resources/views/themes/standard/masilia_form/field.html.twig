@@ -14,7 +14,7 @@ It extends the base template of the fields of Ibexa, which has the block `field_
 {% block masilia_form_field %}
     {% if parameters.enabled|default(false) %}
         <div {{ block('field_attributes') }}>
-            {{ render(controller('Masilia\\Bundle\\IbexaFormBuilder\\Controller\\FormController::viewAction', {
+            {{ render(controller('Masilia\\Bundle\\IbexaForm\\Controller\\FormController::viewAction', {
                 contentId: contentInfo.id,
                 versionNo: versionInfo.versionNo,
                 fieldIdentifier: field.fieldDefIdentifier,

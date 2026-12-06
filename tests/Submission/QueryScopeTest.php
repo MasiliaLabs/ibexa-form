@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Submission;
+namespace Masilia\IbexaForm\Tests\Submission;
 
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\FieldValueCriterion;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalAnd;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalOr;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Submission\QueryScope;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Submission\QueryScope;
 use PHPUnit\Framework\TestCase;
 
 final class QueryScopeTest extends TestCase

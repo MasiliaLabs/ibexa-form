@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Tests\Support\AdminTemplates;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Notifications;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Tests\Support\AdminTemplates;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\FormExtension;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
@@ -62,7 +62,7 @@ final class PreviewTemplateTest extends TestCase
 
         $translator = new Translator('en');
         $translator->addLoader('xlf', new XliffFileLoader());
-        $translator->addResource('xlf', __DIR__.'/../../src/bundle/Resources/translations/masilia_ibexa_form_builder.en.xlf', 'en', 'masilia_ibexa_form_builder');
+        $translator->addResource('xlf', __DIR__.'/../../src/bundle/Resources/translations/masilia_ibexa_form.en.xlf', 'en', 'masilia_ibexa_form');
         $twig->addExtension(new TranslationExtension($translator));
         $twig->addFunction(new TwigFunction('path', static fn (string $name, array $parameters = []): string => '/'.$name.'/'.implode('/', $parameters)));
         $twig->addFunction(new TwigFunction('ibexa_icon_path', static fn (string $name): string => '/icons.svg#'.$name));

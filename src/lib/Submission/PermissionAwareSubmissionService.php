@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Submission;
+namespace Masilia\IbexaForm\Submission;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException as RepositoryNotFoundException;
@@ -10,14 +10,14 @@ use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionCreatedEvent;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionDeletedEvent;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionList;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Persistence\SubmissionHandler;
+use Masilia\Contracts\IbexaForm\Event\SubmissionCreatedEvent;
+use Masilia\Contracts\IbexaForm\Event\SubmissionDeletedEvent;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionList;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Persistence\SubmissionHandler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**

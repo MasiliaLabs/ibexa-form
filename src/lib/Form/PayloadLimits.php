@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form;
+namespace Masilia\IbexaForm\Form;
 
 /**
  * What a visitor may send, whatever the form says: at most so many values, none longer than so many characters. It stops a request

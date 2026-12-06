@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests;
+namespace Masilia\IbexaForm\Tests;
 
 use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +18,7 @@ final class ArchitectureTest extends TestCase
     private const string SRC = __DIR__.'/../src';
 
     /** What a bundle may hold: the integration, nothing else. */
-    private const array BUNDLE_MAY_HOLD = ['Command', 'Controller', 'DependencyInjection', 'EventListener', 'Migrations', 'Resources', 'Security', 'MasiliaIbexaFormBuilderBundle.php'];
+    private const array BUNDLE_MAY_HOLD = ['Command', 'Controller', 'DependencyInjection', 'EventListener', 'Migrations', 'Resources', 'Security', 'MasiliaIbexaFormBundle.php'];
 
     /** What the lib may not name: the bundle, and the parts of Symfony that wire or serve an application. */
     private const array LIB_MAY_NOT_USE = [
@@ -33,7 +33,7 @@ final class ArchitectureTest extends TestCase
     ];
 
     /** What the contracts may not name: an implementation. */
-    private const array CONTRACTS_MAY_NOT_USE = ['Masilia\\Bundle\\', 'Masilia\\IbexaFormBuilder\\'];
+    private const array CONTRACTS_MAY_NOT_USE = ['Masilia\\Bundle\\', 'Masilia\\IbexaForm\\'];
 
     /** @return list<string> */
     private function files(string $directory): array

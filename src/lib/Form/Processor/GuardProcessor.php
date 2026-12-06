@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\Processor;
+namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\FormFactory;
-use Masilia\IbexaFormBuilder\Form\SubmissionRateLimiter;
-use Masilia\IbexaFormBuilder\Form\TooManySubmissions;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\FormFactory;
+use Masilia\IbexaForm\Form\SubmissionRateLimiter;
+use Masilia\IbexaForm\Form\TooManySubmissions;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 

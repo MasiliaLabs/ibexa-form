@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\EventListener;
+namespace Masilia\Bundle\IbexaForm\EventListener;
 
-use Masilia\IbexaFormBuilder\Form\RedirectAfterSubmission;
+use Masilia\IbexaForm\Form\RedirectAfterSubmission;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;

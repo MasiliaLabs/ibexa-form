@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Submission;
+namespace Masilia\IbexaForm\Submission;
 
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\CriterionInterface;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\FieldValueCriterion;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalAnd;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalOr;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
 
 /**
  * The contents a query reads the submissions of, found in its criteria and nowhere else. A query can be changed after it is made

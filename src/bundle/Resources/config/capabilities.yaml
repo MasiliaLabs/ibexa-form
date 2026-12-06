@@ -5,7 +5,7 @@ services:
         autowire: true
         autoconfigure: true
 
-    Masilia\IbexaFormBuilder\Capability\:
+    Masilia\IbexaForm\Capability\:
         resource: '../../../lib/Capability/'
-    Masilia\IbexaFormBuilder\Skill\:
+    Masilia\IbexaForm\Skill\:
         resource: '../../../lib/Skill/'

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Contracts;
+namespace Masilia\IbexaForm\Tests\Contracts;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
 use PHPUnit\Framework\TestCase;
 
 final class FormDefinitionTest extends TestCase

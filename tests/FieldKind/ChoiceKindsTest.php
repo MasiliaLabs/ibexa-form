@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldKind;
+namespace Masilia\IbexaForm\Tests\FieldKind;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\IbexaFormBuilder\FieldKind\CheckboxesKind;
-use Masilia\IbexaFormBuilder\FieldKind\CheckboxKind;
-use Masilia\IbexaFormBuilder\FieldKind\RadioKind;
-use Masilia\IbexaFormBuilder\FieldKind\SelectKind;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\IbexaForm\FieldKind\CheckboxesKind;
+use Masilia\IbexaForm\FieldKind\CheckboxKind;
+use Masilia\IbexaForm\FieldKind\RadioKind;
+use Masilia\IbexaForm\FieldKind\SelectKind;
 
 final class ChoiceKindsTest extends KindTestCase
 {

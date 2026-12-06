@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Admin;
+namespace Masilia\IbexaForm\Admin;
 
 use RuntimeException;
 

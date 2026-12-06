@@ -6,14 +6,14 @@ services:
 
     # The field type. It is generic: Ibexa stores its hash with `SerializableConverter`, which is registered for it by
     # GenericFieldTypeConverterPass, so no converter is declared here. Not the legacy `parent: Ibexa\Core\FieldType\FieldType`.
-    Masilia\IbexaFormBuilder\FieldType\Form\Type:
+    Masilia\IbexaForm\FieldType\Form\Type:
         public: true
         autoconfigure: false
         tags:
             - { name: ibexa.field_type, alias: masilia_form }
 
     # The hash of the value goes through the serializer of Symfony (autoconfigured as `serializer.normalizer`).
-    Masilia\IbexaFormBuilder\FieldType\Form\Serializer\FormDefinitionNormalizer: ~
+    Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer: ~
 
     # A definition is not searched: nothing of it goes to the index.
     ibexa.masilia_form.not_indexable:
@@ -21,5 +21,5 @@ services:
         tags:
             - { name: ibexa.field_type.indexable, alias: masilia_form }
 
-    Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry: ~
-    Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKindRegistry: '@Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry'
+    Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry: ~
+    Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry: '@Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry'

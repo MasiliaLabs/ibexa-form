@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldKind;
+namespace Masilia\IbexaForm\FieldKind;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKind;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKind;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;

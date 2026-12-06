@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Mail;
+namespace Masilia\IbexaForm\Mail;
 
 use Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
+use Masilia\IbexaForm\Settings\MailSettings;
 
 /**
  * The texts that a site wrote for its mails, in the language of the mail. The texts are by language (`en`, `fr`); a key that the language

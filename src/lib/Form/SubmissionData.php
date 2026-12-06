@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form;
+namespace Masilia\IbexaForm\Form;
 
 use Ibexa\Contracts\Core\Repository\Values\ValueObject;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 
 /**
  * What the processors of a submission are given beside the form: the place of the form and the definition it was built from.

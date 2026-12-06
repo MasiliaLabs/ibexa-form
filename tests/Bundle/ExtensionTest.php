@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
-use Masilia\Bundle\IbexaFormBuilder\DependencyInjection\MasiliaIbexaFormBuilderExtension;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKind;
-use Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry;
-use Masilia\IbexaFormBuilder\FieldKind\TextKind;
-use Masilia\IbexaFormBuilder\Tests\Support\StubKind;
+use Masilia\Bundle\IbexaForm\DependencyInjection\MasiliaIbexaFormExtension;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKind;
+use Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry;
+use Masilia\IbexaForm\FieldKind\TextKind;
+use Masilia\IbexaForm\Tests\Support\StubKind;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -20,7 +20,7 @@ final class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.debug', false);
-        (new MasiliaIbexaFormBuilderExtension())->load([], $container);
+        (new MasiliaIbexaFormExtension())->load([], $container);
 
         return $container;
     }
@@ -46,10 +46,10 @@ final class ExtensionTest extends TestCase
     public function testTheSettingsOfASiteBecomeParametersOfItsScope(): void
     {
         $container = new ContainerBuilder();
-        (new MasiliaIbexaFormBuilderExtension())->load([['system' => ['site' => ['uploads' => ['max_size' => 8], 'admin_notification' => true]]]], $container);
+        (new MasiliaIbexaFormExtension())->load([['system' => ['site' => ['uploads' => ['max_size' => 8], 'admin_notification' => true]]]], $container);
 
-        self::assertSame(8, $container->getParameter('masilia_ibexa_form_builder.site.uploads.max_size'));
-        self::assertTrue($container->getParameter('masilia_ibexa_form_builder.site.admin_notification'));
+        self::assertSame(8, $container->getParameter('masilia_ibexa_form.site.uploads.max_size'));
+        self::assertTrue($container->getParameter('masilia_ibexa_form.site.admin_notification'));
     }
 
     public function testTheBlocksLeaveTheDefinitionOfAFormAlone(): void
@@ -66,7 +66,7 @@ final class ExtensionTest extends TestCase
             }
         });
 
-        (new MasiliaIbexaFormBuilderExtension())->prepend($container);
+        (new MasiliaIbexaFormExtension())->prepend($container);
 
         self::assertSame(
             [['system' => ['default' => ['fields' => ['ignored_types' => ['masilia_form']]]]]],
@@ -78,7 +78,7 @@ final class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new MasiliaIbexaFormBuilderExtension())->prepend($container);
+        (new MasiliaIbexaFormExtension())->prepend($container);
 
         self::assertFalse($container->hasExtension('masilia_ibexa_blocks'));
         self::assertSame([], $container->getExtensionConfig('masilia_ibexa_blocks'));
@@ -86,14 +86,14 @@ final class ExtensionTest extends TestCase
 
     public function testTheFieldTypeHasItsViewParameterProvider(): void
     {
-        $definition = $this->container()->getDefinition(\Masilia\IbexaFormBuilder\FieldType\Form\ViewParameterProvider::class);
+        $definition = $this->container()->getDefinition(\Masilia\IbexaForm\FieldType\Form\ViewParameterProvider::class);
 
         self::assertSame([['alias' => 'masilia_form']], $definition->getTag('ibexa.field_type.view.parameter.provider'));
     }
 
     public function testTheFormIsDrawnByAControllerThePageCanCall(): void
     {
-        $definition = $this->container()->getDefinition(\Masilia\Bundle\IbexaFormBuilder\Controller\FormController::class);
+        $definition = $this->container()->getDefinition(\Masilia\Bundle\IbexaForm\Controller\FormController::class);
 
         self::assertTrue($definition->isPublic());
         self::assertTrue($definition->hasTag('controller.service_arguments'));
@@ -103,7 +103,7 @@ final class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new MasiliaIbexaFormBuilderExtension())->prepend($container);
+        (new MasiliaIbexaFormExtension())->prepend($container);
 
         self::assertSame(
             [['template' => '@ibexadesign/masilia_form/field.html.twig', 'priority' => 0]],
@@ -118,11 +118,11 @@ final class ExtensionTest extends TestCase
 
         self::assertSame(
             [['fieldType' => 'masilia_form']],
-            $container->getDefinition(\Masilia\IbexaFormBuilder\FieldType\Form\Mapper\FormValueFormMapper::class)->getTag('ibexa.admin_ui.field_type.form.mapper.value'),
+            $container->getDefinition(\Masilia\IbexaForm\FieldType\Form\Mapper\FormValueFormMapper::class)->getTag('ibexa.admin_ui.field_type.form.mapper.value'),
         );
         self::assertSame(
             [['key' => 'masiliaFormBuilder']],
-            $container->getDefinition(\Masilia\IbexaFormBuilder\Admin\BuilderConfigProvider::class)->getTag('ibexa.admin_ui.config.provider'),
+            $container->getDefinition(\Masilia\IbexaForm\Admin\BuilderConfigProvider::class)->getTag('ibexa.admin_ui.config.provider'),
         );
     }
 
@@ -130,7 +130,7 @@ final class ExtensionTest extends TestCase
     {
         $container = new ContainerBuilder();
 
-        (new MasiliaIbexaFormBuilderExtension())->prepend($container);
+        (new MasiliaIbexaFormExtension())->prepend($container);
 
         $ibexa = $container->getExtensionConfig('ibexa')[0]['system'];
         self::assertSame(

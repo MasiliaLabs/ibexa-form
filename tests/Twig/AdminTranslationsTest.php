@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use PHPUnit\Framework\TestCase;
 
@@ -17,7 +17,7 @@ final class AdminTranslationsTest extends TestCase
     {
         $keys = [];
         foreach (glob(self::VIEWS.'*.twig') ?: [] as $template) {
-            preg_match_all("/'([a-z_]+(?:\\.[a-z_]+)+)'\\|trans(?!\\(\\{\\}, '(?!masilia_ibexa_form_builder'))/", (string) file_get_contents($template), $found);
+            preg_match_all("/'([a-z_]+(?:\\.[a-z_]+)+)'\\|trans(?!\\(\\{\\}, '(?!masilia_ibexa_form'))/", (string) file_get_contents($template), $found);
             $keys = [...$keys, ...$found[1]];
         }
 
@@ -27,7 +27,7 @@ final class AdminTranslationsTest extends TestCase
     /** @return list<string> */
     private function declared(string $language): array
     {
-        preg_match_all('/<trans-unit id="([^"]+)"/', (string) file_get_contents(self::TRANSLATIONS.'masilia_ibexa_form_builder.'.$language.'.xlf'), $found);
+        preg_match_all('/<trans-unit id="([^"]+)"/', (string) file_get_contents(self::TRANSLATIONS.'masilia_ibexa_form.'.$language.'.xlf'), $found);
 
         return $found[1];
     }

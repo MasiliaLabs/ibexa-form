@@ -3,7 +3,7 @@ The recap to the visitor who asked for one: an intro as the title of the band an
 texts are the ones of the front, in the language of the form.
 #}
 {% extends '@ibexadesign/emails/masilia_form_layout.html.twig' %}
-{% set domain = 'masilia_ibexa_form_builder_front' %}
+{% set domain = 'masilia_ibexa_form_front' %}
 {% set footer_text = texts.recap_footer|default(mail.name != '' ? 'mail.copy.footer'|trans({'%site%': mail.name}, domain) : '') %}
 
 {% block title %}<p class="lead">{{ texts.recap_intro|default('mail.copy.intro'|trans({}, domain)) }}</p>{% endblock %}

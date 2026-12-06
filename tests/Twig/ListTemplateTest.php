@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use DateTimeImmutable;
 use DOMXPath;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Tests\Support\AdminTemplates;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Tests\Support\AdminTemplates;
 use Pagerfanta\Adapter\ArrayAdapter;
 use Pagerfanta\Pagerfanta;
 use PHPUnit\Framework\TestCase;
@@ -202,7 +202,7 @@ final class ListTemplateTest extends TestCase
     {
         [$html, $dom] = $this->render();
 
-        self::assertSame(1, $dom->query('//tbody//td//a[contains(@href,"/masilia.form_builder.submission.view?contentId=42&id=1")][contains(.,"2026-06-15 10:01")]')->length);
+        self::assertSame(1, $dom->query('//tbody//td//a[contains(@href,"/masilia.form.submission.view?contentId=42&id=1")][contains(.,"2026-06-15 10:01")]')->length);
         self::assertStringContainsString('Name: Ada &lt;b&gt;1 · Topic: press', $html);
         self::assertStringNotContainsString('Ada <b>', $html);
     }

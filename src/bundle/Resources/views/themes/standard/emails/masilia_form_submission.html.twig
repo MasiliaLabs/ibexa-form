@@ -3,7 +3,7 @@ The mail to the people the form names: the subject as a title in the band, the a
 submission. A design that wants another one writes a file of this name in its folder; one that only restyles gives blocks to the layout.
 #}
 {% extends '@ibexadesign/emails/masilia_form_layout.html.twig' %}
-{% set domain = 'masilia_ibexa_form_builder' %}
+{% set domain = 'masilia_ibexa_form' %}
 {% set with_sizes = true %}
 {% set footer_text = texts.team_footer|default(mail.name != '' ? 'mail.footer'|trans({'%site%': mail.name}, domain) : '') %}
 

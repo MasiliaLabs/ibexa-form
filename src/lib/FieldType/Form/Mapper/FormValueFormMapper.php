@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldType\Form\Mapper;
+namespace Masilia\IbexaForm\FieldType\Form\Mapper;
 
 use Ibexa\Contracts\ContentForms\Data\Content\FieldData;
 use Ibexa\Contracts\ContentForms\FieldType\FieldValueFormMapperInterface;
-use Masilia\IbexaFormBuilder\Form\Type\FormDefinitionType;
+use Masilia\IbexaForm\Form\Type\FormDefinitionType;
 use Symfony\Component\Form\FormInterface;
 
 /**

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use DateTimeImmutable;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use LogicException;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionList;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionList;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
 use RuntimeException;
 
 /** The submissions in an array, with no right asked: what the processors keep is what the tests read. */

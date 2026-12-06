@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\DependencyInjection;
+namespace Masilia\Bundle\IbexaForm\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware;
-use Masilia\IbexaFormBuilder\Settings\MailTokenRules;
+use Masilia\IbexaForm\Settings\MailTokenRules;
 use Symfony\Component\Config\Definition\Builder\ScalarNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 
@@ -14,11 +14,11 @@ final class Configuration extends SiteAccessAware\Configuration
 {
     public function getConfigTreeBuilder(): TreeBuilder
     {
-        $tree = new TreeBuilder('masilia_ibexa_form_builder');
+        $tree = new TreeBuilder('masilia_ibexa_form');
 
         // What changes from one site to the next (under `system`: a siteaccess or a siteaccess group). No default in these nodes: a
         // scope that does not say a setting leaves it to the scope below (siteaccess, group, default), and the defaults are the ones of
-        // `Masilia\IbexaFormBuilder\Settings\FormBuilderSettings`. The admin builds and reads the forms in its own scope: what it
+        // `Masilia\IbexaForm\Settings\FormSettings`. The admin builds and reads the forms in its own scope: what it
         // needs to know of a site (the size of the files) is read there, so it goes in `default` or in the admin group.
         $this->generateScopeBaseNode($tree->getRootNode())
             ->booleanNode('enabled')

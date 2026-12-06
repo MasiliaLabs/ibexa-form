@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Controller;
+namespace Masilia\IbexaForm\Tests\Controller;
 
-use Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsApiController;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailAdmin;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
+use Masilia\Bundle\IbexaForm\Controller\FormMailsApiController;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Tests\Support\BuildsMailAdmin;
+use Masilia\IbexaForm\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Container;

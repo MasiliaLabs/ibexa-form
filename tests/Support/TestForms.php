@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
-use Masilia\IbexaFormBuilder\FieldKind\CheckboxesKind;
-use Masilia\IbexaFormBuilder\FieldKind\CheckboxKind;
-use Masilia\IbexaFormBuilder\FieldKind\DateKind;
-use Masilia\IbexaFormBuilder\FieldKind\EmailKind;
-use Masilia\IbexaFormBuilder\FieldKind\FileKind;
-use Masilia\IbexaFormBuilder\FieldKind\HiddenKind;
-use Masilia\IbexaFormBuilder\FieldKind\NumberKind;
-use Masilia\IbexaFormBuilder\FieldKind\ParagraphKind;
-use Masilia\IbexaFormBuilder\FieldKind\RadioKind;
-use Masilia\IbexaFormBuilder\FieldKind\SelectKind;
-use Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry;
-use Masilia\IbexaFormBuilder\FieldKind\TelKind;
-use Masilia\IbexaFormBuilder\FieldKind\TextareaKind;
-use Masilia\IbexaFormBuilder\FieldKind\TextKind;
-use Masilia\IbexaFormBuilder\FieldKind\UrlKind;
-use Masilia\IbexaFormBuilder\Form\FormFactory;
+use Masilia\IbexaForm\FieldKind\CheckboxesKind;
+use Masilia\IbexaForm\FieldKind\CheckboxKind;
+use Masilia\IbexaForm\FieldKind\DateKind;
+use Masilia\IbexaForm\FieldKind\EmailKind;
+use Masilia\IbexaForm\FieldKind\FileKind;
+use Masilia\IbexaForm\FieldKind\HiddenKind;
+use Masilia\IbexaForm\FieldKind\NumberKind;
+use Masilia\IbexaForm\FieldKind\ParagraphKind;
+use Masilia\IbexaForm\FieldKind\RadioKind;
+use Masilia\IbexaForm\FieldKind\SelectKind;
+use Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry;
+use Masilia\IbexaForm\FieldKind\TelKind;
+use Masilia\IbexaForm\FieldKind\TextareaKind;
+use Masilia\IbexaForm\FieldKind\TextKind;
+use Masilia\IbexaForm\FieldKind\UrlKind;
+use Masilia\IbexaForm\Form\FormFactory;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;

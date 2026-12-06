@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Controller;
+namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use Ibexa\Core\MVC\Symfony\Security\UserInterface as IbexaUser;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Admin\InvalidMailSettings;
-use Masilia\IbexaFormBuilder\Admin\MailImageInfo;
-use Masilia\IbexaFormBuilder\Admin\MailImageProblem;
-use Masilia\IbexaFormBuilder\Admin\MailPreview;
-use Masilia\IbexaFormBuilder\Admin\MailSettingsEditor;
-use Masilia\IbexaFormBuilder\Site\SiteLocator;
+use Masilia\IbexaForm\Admin\InvalidMailSettings;
+use Masilia\IbexaForm\Admin\MailImageInfo;
+use Masilia\IbexaForm\Admin\MailImageProblem;
+use Masilia\IbexaForm\Admin\MailPreview;
+use Masilia\IbexaForm\Admin\MailSettingsEditor;
+use Masilia\IbexaForm\Site\SiteLocator;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

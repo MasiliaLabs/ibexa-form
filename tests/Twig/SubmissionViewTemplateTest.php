@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use DateTimeImmutable;
 use DOMXPath;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Tests\Support\AdminTemplates;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Tests\Support\AdminTemplates;
 use PHPUnit\Framework\TestCase;
 
 /** One submission in the admin, rendered with the real components of Ibexa: its details, then its answers in a table. */

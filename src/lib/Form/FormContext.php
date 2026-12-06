@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form;
+namespace Masilia\IbexaForm\Form;
 
 /**
  * Where a form is: the content that holds it, the field of that content, the language and the version it is shown in. A submission is

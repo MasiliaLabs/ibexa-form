@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Submission;
+namespace Masilia\Contracts\IbexaForm\Submission;
 
 /** A page of submissions, and how many there are in all. */
 final readonly class SubmissionList

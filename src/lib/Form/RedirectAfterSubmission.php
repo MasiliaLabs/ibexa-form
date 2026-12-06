@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form;
+namespace Masilia\IbexaForm\Form;
 
 /**
  * Where the visitor goes once a form is sent. A form is drawn by a fragment, and a fragment cannot redirect: the processor leaves

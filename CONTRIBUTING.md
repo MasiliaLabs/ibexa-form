@@ -1,16 +1,16 @@
-# Contributing to masilia/ibexa-form-builder
+# Contributing to masilia/ibexa-form
 
 Thank you for taking the time to contribute. Bug reports, ideas and pull requests are welcome.
 
 ## Reporting a bug or asking for a feature
 
-Open an [issue](https://github.com/MasiliaLabs/ibexa-form-builder/issues/new). For a bug, give the versions of the package, PHP and Ibexa, what you did, what you expected and what happened. Security problems go through the [security policy](SECURITY.md), never through a public issue.
+Open an [issue](https://github.com/MasiliaLabs/ibexa-form/issues/new). For a bug, give the versions of the package, PHP and Ibexa, what you did, what you expected and what happened. Security problems go through the [security policy](SECURITY.md), never through a public issue.
 
 ## Working on the code
 
 ```bash
-git clone https://github.com/MasiliaLabs/ibexa-form-builder.git
-cd ibexa-form-builder
+git clone https://github.com/MasiliaLabs/ibexa-form.git
+cd ibexa-form
 composer install
 ```
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form;
+namespace Masilia\IbexaForm\Form;
 
 use LogicException;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaForm\Settings\FormSettings;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
@@ -22,7 +22,7 @@ final class SubmissionRateLimiter
     /** @var array<string, RateLimiterFactory> */
     private array $built = [];
 
-    public function __construct(private readonly FormBuilderSettings $settings, private readonly ?CacheItemPoolInterface $cache = null)
+    public function __construct(private readonly FormSettings $settings, private readonly ?CacheItemPoolInterface $cache = null)
     {
     }
 
@@ -34,7 +34,7 @@ final class SubmissionRateLimiter
             return null;
         }
         if (!class_exists(RateLimiterFactory::class) || $this->cache === null) {
-            throw new LogicException('masilia_ibexa_form_builder rate_limit needs symfony/rate-limiter: composer require symfony/rate-limiter');
+            throw new LogicException('masilia_ibexa_form rate_limit needs symfony/rate-limiter: composer require symfony/rate-limiter');
         }
 
         $factory = $this->built[$rate['limit'].'|'.$rate['interval']] ??= new RateLimiterFactory(

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Persistence;
+namespace Masilia\IbexaForm\Persistence;
 
 use DateTimeImmutable;
 use JsonException;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
 
 /**
  * The rows of the two tables, as the values of the contracts, and the other way round for the value of an answer (JSON).

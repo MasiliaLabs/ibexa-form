@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldKind;
+namespace Masilia\IbexaForm\FieldKind;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\IbexaForm\Settings\FormSettings;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -38,7 +38,7 @@ final class FileKind extends AbstractKind
         'application/vnd.oasis.opendocument.spreadsheet',
     ];
 
-    public function __construct(private readonly FormBuilderSettings $settings)
+    public function __construct(private readonly FormSettings $settings)
     {
     }
 

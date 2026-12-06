@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Submission;
+namespace Masilia\IbexaForm\Submission;
 
 use DateTimeImmutable;
 use DateTimeZone;

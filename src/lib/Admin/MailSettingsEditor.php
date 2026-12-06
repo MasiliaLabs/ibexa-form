@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Admin;
+namespace Masilia\IbexaForm\Admin;
 
 use Doctrine\DBAL\Exception as DbalException;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Mail\MailImages;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettingsStore;
-use Masilia\IbexaFormBuilder\Settings\MailTokenRules;
-use Masilia\IbexaFormBuilder\Site\SiteScope;
+use Masilia\IbexaForm\Mail\MailImages;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Settings\MailSettingsStore;
+use Masilia\IbexaForm\Settings\MailTokenRules;
+use Masilia\IbexaForm\Site\SiteScope;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -28,7 +28,7 @@ final readonly class MailSettingsEditor
     public function __construct(
         private MailSettingsStore $store,
         private MailImageInfo $images,
-        private FormBuilderSettings $settings,
+        private FormSettings $settings,
         private MailTexts $texts,
         private MailImages $mailImages,
         private TranslatorInterface $translator,
@@ -275,9 +275,9 @@ final readonly class MailSettingsEditor
             $defaults[$language['code']] = [
                 'tagline' => '',
                 'copyright' => '',
-                'team_footer' => $this->translator->trans('mail.footer', ['%site%' => $site->name], 'masilia_ibexa_form_builder', $locale),
-                'recap_intro' => $this->translator->trans('mail.copy.intro', [], 'masilia_ibexa_form_builder_front', $locale),
-                'recap_footer' => $this->translator->trans('mail.copy.footer', ['%site%' => $site->name], 'masilia_ibexa_form_builder_front', $locale),
+                'team_footer' => $this->translator->trans('mail.footer', ['%site%' => $site->name], 'masilia_ibexa_form', $locale),
+                'recap_intro' => $this->translator->trans('mail.copy.intro', [], 'masilia_ibexa_form_front', $locale),
+                'recap_footer' => $this->translator->trans('mail.copy.footer', ['%site%' => $site->name], 'masilia_ibexa_form_front', $locale),
             ];
         }
 

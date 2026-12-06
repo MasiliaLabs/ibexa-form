@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\Processor;
+namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
 use Ibexa\Core\MVC\Symfony\Routing\UrlAliasRouter;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\RedirectAfterSubmission;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\RedirectAfterSubmission;
+use Masilia\IbexaForm\Form\SubmissionData;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

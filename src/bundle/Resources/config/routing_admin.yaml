@@ -1,23 +1,23 @@
 # The submissions of the forms, in the admin. Import them from the routes of the application:
 #
-#     masilia_ibexa_form_builder_admin:
-#         resource: '@MasiliaIbexaFormBuilderBundle/Resources/config/routing_admin.yaml'
+#     masilia_ibexa_form_admin:
+#         resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'
 #
 # No /admin prefix here (the siteaccess gives it), and only the siteaccesses of the admin group match.
-masilia_ibexa_form_builder_admin:
+masilia_ibexa_form_admin:
     resource: '../../Controller/SubmissionController.php'
     type: attribute
     defaults:
         siteaccess_group_whitelist: '%admin_group_name%'
 
 # The page "Form mails" (how the mails of the forms look and what they say, for each site) and its JSON API.
-masilia_ibexa_form_builder_mails_admin:
+masilia_ibexa_form_mails_admin:
     resource: '../../Controller/FormMailsApiController.php'
     type: attribute
     defaults:
         siteaccess_group_whitelist: '%admin_group_name%'
 
-masilia_ibexa_form_builder_mails_page:
+masilia_ibexa_form_mails_page:
     resource: '../../Controller/FormMailsController.php'
     type: attribute
     defaults:

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
-use Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsApiController;
-use Masilia\Bundle\IbexaFormBuilder\EventListener\CsrfTokenSubscriber;
+use Masilia\Bundle\IbexaForm\Controller\FormMailsApiController;
+use Masilia\Bundle\IbexaForm\EventListener\CsrfTokenSubscriber;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\HttpFoundation\JsonResponse;

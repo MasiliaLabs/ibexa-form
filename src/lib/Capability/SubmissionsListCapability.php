@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Capability;
+namespace Masilia\IbexaForm\Capability;
 
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Masilia\Contracts\IbexaAi\Os\AbstractCapability;
 use Masilia\Contracts\IbexaAi\Os\CapabilityResult;
 use Masilia\Contracts\IbexaAi\Os\Preview;
 use Masilia\Contracts\IbexaAi\Os\Risk;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Export\SubmissionExport;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Export\SubmissionExport;
 
 /**
  * What visitors typed: personal data, so it is the card of an access that says so, and the policy of the module `masilia_form` is asked.

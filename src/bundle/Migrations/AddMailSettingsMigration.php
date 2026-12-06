@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Migrations;
+namespace Masilia\Bundle\IbexaForm\Migrations;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Schema\Schema;
@@ -22,7 +22,7 @@ final class AddMailSettingsMigration extends AbstractSqlMigration implements Ibe
 
     public function getDescription(): string
     {
-        return 'Creates the table of the settings of the mails of the sites (masilia/ibexa-form-builder)';
+        return 'Creates the table of the settings of the mails of the sites (masilia/ibexa-form)';
     }
 
     public static function getTargetVersion(): string

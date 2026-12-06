@@ -1,4 +1,4 @@
-{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{% trans_default_domain 'masilia_ibexa_form' %}
 {#
 The tab "Submissions" of the view of a content that holds a form (SubmissionsTab), in the table of the admin of Ibexa.
 - submissions  the latest ones
@@ -17,7 +17,7 @@ The tab "Submissions" of the view of a content that holds a form (SubmissionsTab
     {% else %}
         {% set body_rows = [] %}
         {% for submission in submissions %}
-            {% set col_raw %}<a href="{{ path('masilia.form_builder.submission.view', {contentId: submission.contentId, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
+            {% set col_raw %}<a href="{{ path('masilia.form.submission.view', {contentId: submission.contentId, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
             {% set summary_raw %}
                 {%- for answer in submission.answers|slice(0, 2) -%}
                     {{ answer.label }}: {{ answer.value is same as(true) ? 'list.yes'|trans : (answer.value is same as(false) ? 'list.no'|trans : (answer.value is iterable ? (answer.value.name is defined ? answer.value.name : answer.value|join(', ')) : answer.value)) }}{{ not loop.last ? ' · ' : '' }}
@@ -45,12 +45,12 @@ The tab "Submissions" of the view of a content that holds a form (SubmissionsTab
                     {# the blocks of an embed are compiled apart: they do not have the default domain of this template #}
                     {% block actions %}
                         {% if total > 0 %}
-                            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ list_url }}"><span class="ibexa-btn__label">{{ 'tab.view_all'|trans({}, 'masilia_ibexa_form_builder') }}</span></a>
+                            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ list_url }}"><span class="ibexa-btn__label">{{ 'tab.view_all'|trans({}, 'masilia_ibexa_form') }}</span></a>
                             <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ export_url }}">
                                 <svg class="ibexa-icon ibexa-icon--small-medium ibexa-icon--download">
                                     <use xlink:href="{{ ibexa_icon_path('download') }}"></use>
                                 </svg>
-                                <span class="ibexa-btn__label">{{ 'list.export'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                                <span class="ibexa-btn__label">{{ 'list.export'|trans({}, 'masilia_ibexa_form') }}</span>
                             </a>
                         {% endif %}
                     {% endblock %}

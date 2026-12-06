@@ -1,5 +1,5 @@
 /*
- * The forms of masilia/ibexa-form-builder on the front office.
+ * The forms of masilia/ibexa-form on the front office.
  *
  * A theme dresses them by giving values to the custom properties below (on `.masilia-form-wrapper`), not by rewriting the rules. The
  * defaults are in :where(), which has no specificity: a rule of a theme wins whatever is loaded first (this sheet is linked from the

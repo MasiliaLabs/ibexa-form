@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldKind;
+namespace Masilia\IbexaForm\FieldKind;
 
 /** One choice among radio buttons. @internal */
 final class RadioKind extends AbstractChoiceKind

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldType\Form;
+namespace Masilia\IbexaForm\FieldType\Form;
 
 use Ibexa\Contracts\Core\FieldType\Value as ValueInterface;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 
 /** The value of a field of the type `masilia_form`: the form the editor built, or nothing yet. */
 final readonly class Value implements ValueInterface

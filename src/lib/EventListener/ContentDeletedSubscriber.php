@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\EventListener;
+namespace Masilia\IbexaForm\EventListener;
 
 use Ibexa\Contracts\Core\Repository\Events\Content\DeleteContentEvent;
 use Ibexa\Contracts\Core\Repository\Events\Trash\DeleteTrashItemEvent;
 use Ibexa\Contracts\Core\Repository\Events\Trash\EmptyTrashEvent;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**

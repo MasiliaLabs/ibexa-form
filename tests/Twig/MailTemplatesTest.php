@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\DesignEngine\Templating\TemplatePathRegistry;
 use Ibexa\DesignEngine\Templating\ThemeTemplateNameResolver;
 use Ibexa\DesignEngine\Templating\Twig\TwigThemeLoader;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Templating\DesignScopedTemplateNameResolver;
+use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Templating\DesignScopedTemplateNameResolver;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
@@ -31,7 +31,7 @@ final class MailTemplatesTest extends TestCase
     private const TRANSLATIONS = __DIR__.'/../../src/bundle/Resources/translations/';
     private const TEAM = '@ibexadesign/emails/masilia_form_submission.html.twig';
     private const RECAP = '@ibexadesign/emails/masilia_form_recap.html.twig';
-    private const LAYOUT = '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig';
+    private const LAYOUT = '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig';
 
     private string $root;
     private stdClass $siteaccess;
@@ -71,7 +71,7 @@ final class MailTemplatesTest extends TestCase
     private function twig(array $designs = []): Environment
     {
         $files = new FilesystemLoader();
-        $files->addPath(self::PACKAGE, 'MasiliaIbexaFormBuilder');
+        $files->addPath(self::PACKAGE, 'MasiliaIbexaForm');
         // the chain of a design: its folder, then the package (the design `standard` of the package)
         foreach (['standard', ...$designs] as $design) {
             if (is_dir($this->root.'/'.$design)) {
@@ -88,7 +88,7 @@ final class MailTemplatesTest extends TestCase
         $twig = new Environment(new TwigThemeLoader($resolver, new TemplatePathRegistry($this->root), $files), ['autoescape' => 'html', 'strict_variables' => true]);
         $translator = new Translator('en');
         $translator->addLoader('xlf', new XliffFileLoader());
-        foreach (['masilia_ibexa_form_builder', 'masilia_ibexa_form_builder_front'] as $domain) {
+        foreach (['masilia_ibexa_form', 'masilia_ibexa_form_front'] as $domain) {
             $translator->addResource('xlf', self::TRANSLATIONS.$domain.'.en.xlf', 'en', $domain);
         }
         $twig->addExtension(new TranslationExtension($translator));
@@ -146,7 +146,7 @@ final class MailTemplatesTest extends TestCase
             'message' => $message,
             'answers' => $message->answers,
             'subject' => 'New message',
-            'mail' => FormBuilderSettings::MAIL_TOKENS,
+            'mail' => FormSettings::MAIL_TOKENS,
         ]);
     }
 
@@ -157,7 +157,7 @@ final class MailTemplatesTest extends TestCase
      */
     private function tokens(array $tokens): array
     {
-        return ['mail' => $tokens + FormBuilderSettings::MAIL_TOKENS];
+        return ['mail' => $tokens + FormSettings::MAIL_TOKENS];
     }
 
     private function text(string $html): string
@@ -334,7 +334,7 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheHeroImageIsBehindTheTitleAndTheColourStaysBehindTheImage(): void
     {
-        $url = 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png';
+        $url = 'https://example.org/bundles/masiliaibexaform/mail/hero-rings.png';
         $with = $this->render($this->twig(), extra: $this->tokens(['hero' => $url]));
         $without = $this->render($this->twig());
 
@@ -347,11 +347,11 @@ final class MailTemplatesTest extends TestCase
     public function testADesignThatGivesTheBrandOrTheTitleChangesItForBothMails(): void
     {
         $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block brand %}<div data-brand="own">{{ mail.name }} / own</div>{% endblock %}
             TWIG);
         $this->inDesign('other', 'masilia_form_submission.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_submission.html.twig' %}
+            {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_submission.html.twig' %}
             {% block title %}<h1>OWN TITLE</h1>{% endblock %}
             TWIG);
         $twig = $this->twig(['example', 'other']);
@@ -583,7 +583,7 @@ final class MailTemplatesTest extends TestCase
     public function testADesignThatGivesABlockToTheLayoutChangesBothMails(): void
     {
         $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block footer %}<div data-footer="alliance">The Alliance</div>{% endblock %}
             {% block header %}{{ parent() }}<div data-rule="gold"></div>{% endblock %}
             TWIG);
@@ -605,7 +605,7 @@ final class MailTemplatesTest extends TestCase
     public function testADesignThatAddsToTheStyleKeepsTheRest(): void
     {
         $this->inDesign('example', 'masilia_form_layout.html.twig', <<<'TWIG'
-            {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+            {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}
             {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
             TWIG);
 
@@ -627,8 +627,8 @@ final class MailTemplatesTest extends TestCase
 
     public function testTheMessagesOfSeveralSitesInTheSameProcessEachHaveTheirOwnDesign(): void
     {
-        $this->inDesign('other', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>OTHER FOOTER</div>{% endblock %}");
-        $this->inDesign('example', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>EXAMPLE FOOTER</div>{% endblock %}");
+        $this->inDesign('other', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>OTHER FOOTER</div>{% endblock %}");
+        $this->inDesign('example', 'masilia_form_layout.html.twig', "{% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}{% block footer %}<div>EXAMPLE FOOTER</div>{% endblock %}");
         $twig = $this->twig(['other', 'example']);
 
         // as a worker does: the messages of the sites, one after another, in the same Twig, always through @ibexadesign

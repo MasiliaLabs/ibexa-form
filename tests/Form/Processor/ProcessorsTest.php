@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form\Processor;
+namespace Masilia\IbexaForm\Tests\Form\Processor;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
@@ -10,22 +10,22 @@ use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use Ibexa\Core\Repository\Values\User\UserReference;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\Processor\ConfirmationProcessor;
-use Masilia\IbexaFormBuilder\Form\Processor\GuardProcessor;
-use Masilia\IbexaFormBuilder\Form\Processor\StoreSubmissionProcessor;
-use Masilia\IbexaFormBuilder\Form\RedirectAfterSubmission;
-use Masilia\IbexaFormBuilder\Form\SubmissionRateLimiter;
-use Masilia\IbexaFormBuilder\Form\TooManySubmissions;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemorySubmissionService;
-use Masilia\IbexaFormBuilder\Tests\Support\SubmittedForm;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\Processor\ConfirmationProcessor;
+use Masilia\IbexaForm\Form\Processor\GuardProcessor;
+use Masilia\IbexaForm\Form\Processor\StoreSubmissionProcessor;
+use Masilia\IbexaForm\Form\RedirectAfterSubmission;
+use Masilia\IbexaForm\Form\SubmissionRateLimiter;
+use Masilia\IbexaForm\Form\TooManySubmissions;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\Tests\Support\InMemorySubmissionService;
+use Masilia\IbexaForm\Tests\Support\SubmittedForm;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -215,7 +215,7 @@ final class ProcessorsTest extends TestCase
             [new Step('s1')],
             [new FormField('f_name', 'text', 's1', 'Name'), new FormField('f_cv', 'file', 's1', 'CV')],
             store: false,
-            notifications: new \Masilia\Contracts\IbexaFormBuilder\Definition\Notifications($recipients),
+            notifications: new \Masilia\Contracts\IbexaForm\Definition\Notifications($recipients),
         );
     }
 

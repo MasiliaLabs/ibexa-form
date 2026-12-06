@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldKind;
+namespace Masilia\IbexaForm\FieldKind;
 
 /** One choice in a menu. @internal */
 final class SelectKind extends AbstractChoiceKind

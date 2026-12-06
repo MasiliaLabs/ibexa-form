@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
 use Ibexa\AdminUi\Menu\Event\ConfigureMenuEvent;
 use Knp\Menu\ItemInterface;
 use Knp\Menu\MenuFactory;
-use Masilia\Bundle\IbexaFormBuilder\EventListener\MainMenuBuilderListener;
+use Masilia\Bundle\IbexaForm\EventListener\MainMenuBuilderListener;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
@@ -35,7 +35,7 @@ final class MainMenuBuilderListenerTest extends TestCase
         self::assertNotNull($item);
         self::assertSame('message-email', $item->getExtra('icon'));
         self::assertSame('mails.menu', $item->getLabel());
-        self::assertSame('masilia_ibexa_form_builder', $item->getExtra('translation_domain'));
+        self::assertSame('masilia_ibexa_form', $item->getExtra('translation_domain'));
     }
 
     public function testNobodyElseSeesIt(): void

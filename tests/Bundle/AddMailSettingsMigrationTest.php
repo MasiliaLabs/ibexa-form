@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Ibexa\Contracts\DoctrineMigrations\Migrations\MigrationRunContext;
-use Masilia\Bundle\IbexaFormBuilder\Migrations\AddMailSettingsMigration;
+use Masilia\Bundle\IbexaForm\Migrations\AddMailSettingsMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 

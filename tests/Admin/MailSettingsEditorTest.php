@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Admin;
+namespace Masilia\IbexaForm\Tests\Admin;
 
-use Masilia\IbexaFormBuilder\Admin\InvalidMailSettings;
-use Masilia\IbexaFormBuilder\Admin\MailSettingsEditor;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailAdmin;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
+use Masilia\IbexaForm\Admin\InvalidMailSettings;
+use Masilia\IbexaForm\Admin\MailSettingsEditor;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Tests\Support\BuildsMailAdmin;
+use Masilia\IbexaForm\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 
 final class MailSettingsEditorTest extends TestCase
@@ -46,10 +46,10 @@ final class MailSettingsEditorTest extends TestCase
         self::assertFalse($document['saved']);
         self::assertSame('example_group', $document['site']['identifier']);
         self::assertSame('#065f46', $document['base']['primary'], 'what the mails are without the admin: the config');
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $document['base']['text']);
+        self::assertSame(FormSettings::MAIL_TOKENS['text'], $document['base']['text']);
         self::assertSame([], $document['tokens']);
         self::assertSame([['code' => 'en', 'ibexa' => 'eng-GB'], ['code' => 'fr', 'ibexa' => 'fre-FR']], $document['languages']);
-        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $document['rings']);
+        self::assertSame('https://example.test/bundles/masiliaibexaform/mail/hero-rings.png', $document['rings']);
         self::assertStringStartsWith('Voici une copie', $document['textDefaults']['fr']['recap_intro'], 'what a text is when it is empty: the translation in that language');
         self::assertNull($document['logo']);
         self::assertNull($document['hero']['source']);

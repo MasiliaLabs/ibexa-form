@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Form\SubmissionData;
 use Symfony\Component\Form\FormInterface;
 
 /** A form of the package that a visitor has filled and sent, with the event the processors are given for it. */

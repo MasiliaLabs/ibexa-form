@@ -5,4 +5,4 @@ services:
         public: false
 
     # The settings of the forms for the site being served (ConfigResolverInterface is the autowired `ibexa.config.resolver`).
-    Masilia\IbexaFormBuilder\Settings\FormBuilderSettings: ~
+    Masilia\IbexaForm\Settings\FormSettings: ~

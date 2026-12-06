@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\EventListener;
+namespace Masilia\IbexaForm\Tests\EventListener;
 
-use Masilia\Bundle\IbexaFormBuilder\EventListener\RedirectAfterSubmissionListener;
-use Masilia\IbexaFormBuilder\Form\RedirectAfterSubmission;
+use Masilia\Bundle\IbexaForm\EventListener\RedirectAfterSubmissionListener;
+use Masilia\IbexaForm\Form\RedirectAfterSubmission;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

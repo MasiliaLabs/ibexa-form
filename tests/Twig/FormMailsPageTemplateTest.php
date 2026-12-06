@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use DOMDocument;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
+use Masilia\IbexaForm\Tests\Support\BuildsMailLook;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\IdentityTranslator;

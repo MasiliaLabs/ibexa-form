@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Controller;
+namespace Masilia\IbexaForm\Tests\Controller;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
@@ -12,14 +12,14 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
-use Masilia\Bundle\IbexaFormBuilder\Controller\PreviewController;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Bundle\IbexaForm\Controller\PreviewController;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Tab\SubmissionsTab;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;

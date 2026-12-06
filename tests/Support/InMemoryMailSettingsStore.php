@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettingsStore;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Settings\MailSettingsStore;
 
 /** The settings of the mails kept in an array, for the tests that do not need a database. */
 final class InMemoryMailSettingsStore implements MailSettingsStore

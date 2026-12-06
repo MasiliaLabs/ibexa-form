@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Controller;
+namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Form\FormFactory;
-use Masilia\IbexaFormBuilder\Form\PayloadLimits;
-use Masilia\IbexaFormBuilder\Form\RedirectAfterSubmission;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
-use Masilia\IbexaFormBuilder\Form\TooManySubmissions;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\IbexaForm\FieldType\Form\Type;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Form\FormFactory;
+use Masilia\IbexaForm\Form\PayloadLimits;
+use Masilia\IbexaForm\Form\RedirectAfterSubmission;
+use Masilia\IbexaForm\Form\SubmissionData;
+use Masilia\IbexaForm\Form\TooManySubmissions;
+use Masilia\IbexaForm\Settings\FormSettings;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -43,7 +43,7 @@ final class FormController
     public function __construct(
         private readonly ContentService $contents,
         private readonly FormFactory $forms,
-        private readonly FormBuilderSettings $settings,
+        private readonly FormSettings $settings,
         private readonly RequestStack $requests,
         private readonly Environment $twig,
         private readonly SubmissionDispatcher $dispatcher,

@@ -14,7 +14,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
 
 {% from '@ibexadesign/ui/component/macros.html.twig' import results_headline %}
 
-{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{% trans_default_domain 'masilia_ibexa_form' %}
 
 {% block body_class %}masilia-form-submissions{% endblock %}
 
@@ -75,7 +75,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
             <div class="masilia-form-filters__actions">
                 <button type="submit" class="btn ibexa-btn ibexa-btn--primary"><span class="ibexa-btn__label">{{ 'list.filter'|trans }}</span></button>
                 {% if has_filters %}
-                    <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}"><span class="ibexa-btn__label">{{ 'list.reset'|trans }}</span></a>
+                    <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form.submission.list', {contentId: content.id, field: field.id}) }}"><span class="ibexa-btn__label">{{ 'list.reset'|trans }}</span></a>
                 {% endif %}
             </div>
         </form>
@@ -97,7 +97,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
                 {% set cols = cols|merge([{has_checkbox: true, content: col_raw, raw: true}]) %}
             {% endif %}
 
-            {% set col_raw %}<a href="{{ path('masilia.form_builder.submission.view', {contentId: content.id, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
+            {% set col_raw %}<a href="{{ path('masilia.form.submission.view', {contentId: content.id, id: submission.id}) }}">{{ submission.created|date('Y-m-d H:i') }}</a>{% endset %}
             {% set cols = cols|merge([{content: col_raw, raw: true}]) %}
 
             {% set col_raw %}
@@ -125,11 +125,11 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
                     {# the blocks of an embed are compiled apart: they do not have the default domain of this template #}
                     {% block actions %}
                         {% if can_export %}
-                            <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form_builder.submission.export', {contentId: content.id, field: field.id}) }}">
+                            <a class="btn ibexa-btn ibexa-btn--ghost" href="{{ path('masilia.form.submission.export', {contentId: content.id, field: field.id}) }}">
                                 <svg class="ibexa-icon ibexa-icon--small-medium ibexa-icon--download">
                                     <use xlink:href="{{ ibexa_icon_path('download') }}"></use>
                                 </svg>
-                                <span class="ibexa-btn__label">{{ 'list.export'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                                <span class="ibexa-btn__label">{{ 'list.export'|trans({}, 'masilia_ibexa_form') }}</span>
                             </a>
                         {% endif %}
                         {% if can_delete %}
@@ -137,11 +137,11 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
                                 <svg class="ibexa-icon ibexa-icon--small-medium ibexa-icon--trash">
                                     <use xlink:href="{{ ibexa_icon_path('trash') }}"></use>
                                 </svg>
-                                <span class="ibexa-btn__label">{{ 'list.delete'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                                <span class="ibexa-btn__label">{{ 'list.delete'|trans({}, 'masilia_ibexa_form') }}</span>
                             </button>
                             {% include '@ibexadesign/ui/modal/bulk_delete_confirmation.html.twig' with {
                                 id: 'masilia-form-delete-modal',
-                                message: 'list.delete_modal'|trans({}, 'masilia_ibexa_form_builder'),
+                                message: 'list.delete_modal'|trans({}, 'masilia_ibexa_form'),
                                 data_click: '#masilia-form-delete-submit',
                             } %}
                         {% endif %}
@@ -151,7 +151,7 @@ and its select-all box, the bulk delete (a button that a checked line enables, a
 
             {% block between_header_and_table %}
                 {% if can_delete %}
-                    <form method="post" action="{{ path('masilia.form_builder.submission.delete', {contentId: content.id}) }}" class="ibexa-toggle-btn-state" data-toggle-button-id="#masilia-form-delete">
+                    <form method="post" action="{{ path('masilia.form.submission.delete', {contentId: content.id}) }}" class="ibexa-toggle-btn-state" data-toggle-button-id="#masilia-form-delete">
                         <input type="hidden" name="_token" value="{{ csrf_token(delete_token) }}">
                         <input type="hidden" name="field" value="{{ field.id }}">
                         <button type="submit" id="masilia-form-delete-submit" hidden></button>

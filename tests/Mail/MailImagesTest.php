@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Mail;
+namespace Masilia\IbexaForm\Tests\Mail;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Repository;
@@ -12,8 +12,8 @@ use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Repository\Values\Content\Content;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
-use Masilia\IbexaFormBuilder\Mail\MailImages;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
+use Masilia\IbexaForm\Mail\MailImages;
+use Masilia\IbexaForm\Tests\Support\BuildsMailLook;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -59,7 +59,7 @@ final class MailImagesTest extends TestCase
 
     public function testTheRingsAreServedByTheBundleOnTheHostOfTheSite(): void
     {
-        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $this->mailImages()->rings($this->site()));
+        self::assertSame('https://example.test/bundles/masiliaibexaform/mail/hero-rings.png', $this->mailImages()->rings($this->site()));
         self::assertNull($this->mailImages()->rings($this->site(host: '')), 'a site without a host has no address');
     }
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\ActionDispatcher;
+namespace Masilia\IbexaForm\Form\ActionDispatcher;
 
 use Ibexa\ContentForms\Form\ActionDispatcher\AbstractActionDispatcher;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
+use Masilia\IbexaForm\Form\SubmissionData;
 use Symfony\Component\Form\FormInterface;
 
 /**

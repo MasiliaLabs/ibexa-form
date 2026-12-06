@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;

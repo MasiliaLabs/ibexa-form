@@ -1,7 +1,7 @@
 {# The page of the mails of the forms: the list of the sites, and the editor of the mails of one site. The skeleton is the admin kit's. #}
 {% extends '@ibexadesign/masilia_kit/page.html.twig' %}
 
-{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{% trans_default_domain 'masilia_ibexa_form' %}
 
 {% set kit_title = site is not null ? site.name : 'mails.ui.title'|trans %}
 {% set kit_breadcrumbs = view == 'edit'

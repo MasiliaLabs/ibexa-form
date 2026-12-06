@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form;
+namespace Masilia\IbexaForm\Tests\Form;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Tests\Support\SubmittedForm;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Tests\Support\SubmittedForm;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 

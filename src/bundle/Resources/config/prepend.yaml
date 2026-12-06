@@ -1,6 +1,6 @@
 # The texts of the pages of the admin (React) come from the translation domain of this bundle, published to the scripts of the admin.
 bazinga_js_translation:
-    active_domains: [masilia_ibexa_form_builder]
+    active_domains: [masilia_ibexa_form]
 
 # The block of a field of the type masilia_form, for ibexa_render_field.
 ibexa:

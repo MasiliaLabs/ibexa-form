@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Admin;
+namespace Masilia\IbexaForm\Admin;
 
 use Ibexa\Contracts\AdminUi\UI\Config\ProviderInterface;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
 
 /**
  * What the builder knows of the kinds of question, from the kinds themselves: it reads it in the page as
  * `window.ibexa.adminUiConfig.masiliaFormBuilder`. A kind that a project adds shows in the builder with no work on the script.
  *
- * The labels are translation keys (the domain `masilia_ibexa_form_builder`, published to the scripts): the script translates them.
+ * The labels are translation keys (the domain `masilia_ibexa_form`, published to the scripts): the script translates them.
  *
  * @internal
  */

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Export;
+namespace Masilia\IbexaForm\Tests\Export;
 
 use DateTimeImmutable;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Export\CsvExporter;
-use Masilia\IbexaFormBuilder\Export\SubmissionExport;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Export\CsvExporter;
+use Masilia\IbexaForm\Export\SubmissionExport;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 

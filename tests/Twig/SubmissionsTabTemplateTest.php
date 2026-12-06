@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
 use DateTimeImmutable;
 use DOMXPath;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Tests\Support\AdminTemplates;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Tests\Support\AdminTemplates;
 use PHPUnit\Framework\TestCase;
 
 /** The tab "Submissions" of the view of a content, rendered with the real components of the admin of Ibexa. */
@@ -48,7 +48,7 @@ final class SubmissionsTabTemplateTest extends TestCase
         self::assertSame(1, $dom->query('//table[contains(@class,"ibexa-table")]')->length);
         self::assertStringContainsString('12 submissions', $html);
         self::assertSame(2, $dom->query('//tbody//tr[contains(@class,"ibexa-table__row")]')->length);
-        self::assertSame(1, $dom->query('//tbody//a[contains(@href,"/masilia.form_builder.submission.view?contentId=42&id=5")][contains(.,"2026-06-15 10:30")]')->length, 'the date is the link to the submission');
+        self::assertSame(1, $dom->query('//tbody//a[contains(@href,"/masilia.form.submission.view?contentId=42&id=5")][contains(.,"2026-06-15 10:30")]')->length, 'the date is the link to the submission');
         self::assertStringContainsString('Name: Ada &lt;i&gt; · E-mail: ada@example.org', $html);
         self::assertStringNotContainsString('never shown', $html);
         self::assertStringNotContainsString('Ada <i>', $html);

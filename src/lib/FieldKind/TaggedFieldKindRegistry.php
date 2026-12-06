@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldKind;
+namespace Masilia\IbexaForm\FieldKind;
 
 use InvalidArgumentException;
 use LogicException;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKind;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKind;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 /**

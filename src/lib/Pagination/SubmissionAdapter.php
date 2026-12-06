@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Pagination;
+namespace Masilia\IbexaForm\Pagination;
 
 use Closure;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
 use Pagerfanta\Adapter\AdapterInterface;
 
 /**

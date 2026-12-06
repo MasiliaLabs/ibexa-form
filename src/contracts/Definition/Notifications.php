@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Definition;
+namespace Masilia\Contracts\IbexaForm\Definition;
 
 /** Who is told of a submission, and how. */
 final readonly class Notifications

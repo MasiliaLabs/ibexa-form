@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form;
+namespace Masilia\IbexaForm\Tests\Form;
 
-use Masilia\IbexaFormBuilder\Form\PayloadLimits;
+use Masilia\IbexaForm\Form\PayloadLimits;
 use PHPUnit\Framework\TestCase;
 
 final class PayloadLimitsTest extends TestCase

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Event;
+namespace Masilia\Contracts\IbexaForm\Event;
 
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /** A submission has been kept. */

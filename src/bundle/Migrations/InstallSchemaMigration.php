@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Migrations;
+namespace Masilia\Bundle\IbexaForm\Migrations;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Schema\Schema;
@@ -23,7 +23,7 @@ final class InstallSchemaMigration extends AbstractSqlMigration implements Ibexa
 
     public function getDescription(): string
     {
-        return 'Creates the tables of the submissions of the forms (masilia/ibexa-form-builder)';
+        return 'Creates the tables of the submissions of the forms (masilia/ibexa-form)';
     }
 
     public static function getTargetVersion(): string

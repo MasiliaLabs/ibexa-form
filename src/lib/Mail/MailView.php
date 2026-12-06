@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Mail;
+namespace Masilia\IbexaForm\Mail;
 
 /**
  * What the layout of a mail is given for a site: the tokens (all of them, ready to be written in the style) and the texts that the site

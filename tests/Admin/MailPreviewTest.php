@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Admin;
+namespace Masilia\IbexaForm\Tests\Admin;
 
-use Masilia\IbexaFormBuilder\Admin\InvalidMailSettings;
-use Masilia\IbexaFormBuilder\Admin\MailPreview;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailAdmin;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
+use Masilia\IbexaForm\Admin\InvalidMailSettings;
+use Masilia\IbexaForm\Admin\MailPreview;
+use Masilia\IbexaForm\Tests\Support\BuildsMailAdmin;
+use Masilia\IbexaForm\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 
 /** The preview draws the real mails of the package, with settings that are not saved, in the language asked. */
@@ -59,7 +59,7 @@ final class MailPreviewTest extends TestCase
 
     public function testWhatIsSavedIsReplacedByTheDraftNotMixedWithIt(): void
     {
-        $store = new InMemoryMailSettingsStore(new \Masilia\IbexaFormBuilder\Settings\MailSettings('example_group', ['primary' => '#111111', 'accent' => '#D5C28D']));
+        $store = new InMemoryMailSettingsStore(new \Masilia\IbexaForm\Settings\MailSettings('example_group', ['primary' => '#111111', 'accent' => '#D5C28D']));
 
         $html = $this->preview($store)->html($this->site(), ['tokens' => ['primary' => '#222222']], MailPreview::TEAM, 'eng-GB');
 

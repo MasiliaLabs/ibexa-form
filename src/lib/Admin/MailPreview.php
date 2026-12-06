@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Admin;
+namespace Masilia\IbexaForm\Admin;
 
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Mail\MailLook;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationHandler;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
-use Masilia\IbexaFormBuilder\Site\SiteScope;
+use Masilia\IbexaForm\Mail\MailLook;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Notification\SubmissionNotificationHandler;
+use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaForm\Site\SiteScope;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Twig\Environment;
 

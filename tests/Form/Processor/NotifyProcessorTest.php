@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form\Processor;
+namespace Masilia\IbexaForm\Tests\Form\Processor;
 
 use DateTimeImmutable;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Form\Processor\GuardProcessor;
-use Masilia\IbexaFormBuilder\Form\Processor\NotifyProcessor;
-use Masilia\IbexaFormBuilder\Form\Processor\StoreSubmissionProcessor;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
-use Masilia\IbexaFormBuilder\Tests\Support\SubmittedForm;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Notifications;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Form\Processor\GuardProcessor;
+use Masilia\IbexaForm\Form\Processor\NotifyProcessor;
+use Masilia\IbexaForm\Form\Processor\StoreSubmissionProcessor;
+use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\Tests\Support\SubmittedForm;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;

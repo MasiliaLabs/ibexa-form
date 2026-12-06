@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Controller;
+namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Generator;
 use Ibexa\Contracts\AdminUi\Controller\Controller;
@@ -15,17 +15,17 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
 use League\Flysystem\FilesystemOperator;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Export\CsvExporter;
-use Masilia\IbexaFormBuilder\Export\SubmissionExport;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Pagination\SubmissionAdapter;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Submission\DayFilter;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Export\CsvExporter;
+use Masilia\IbexaForm\Export\SubmissionExport;
+use Masilia\IbexaForm\FieldType\Form\Type;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Pagination\SubmissionAdapter;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Submission\DayFilter;
 use Pagerfanta\Pagerfanta;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,13 +45,13 @@ final class SubmissionController extends Controller
 {
     private const int BATCH = 200;
     private const string DELETE_TOKEN = 'masilia_form_delete';
-    public const string DOMAIN = 'masilia_ibexa_form_builder';
+    public const string DOMAIN = 'masilia_ibexa_form';
 
     public function __construct(
         private readonly SubmissionService $submissions,
         private readonly ContentService $contents,
         private readonly PermissionResolver $permissions,
-        private readonly FormBuilderSettings $settings,
+        private readonly FormSettings $settings,
         private readonly FilesystemOperator $files,
         private readonly TranslatableNotificationHandlerInterface $notifications,
         private readonly SubmissionExport $export,
@@ -59,7 +59,7 @@ final class SubmissionController extends Controller
     ) {
     }
 
-    #[Route('/form-submissions/{contentId}', name: 'masilia.form_builder.submission.list', requirements: ['contentId' => '\d+'], methods: ['GET'])]
+    #[Route('/form-submissions/{contentId}', name: 'masilia.form.submission.list', requirements: ['contentId' => '\d+'], methods: ['GET'])]
     public function listAction(int $contentId, Request $request): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_form', 'read_submissions'));
@@ -88,7 +88,7 @@ final class SubmissionController extends Controller
         ]);
     }
 
-    #[Route('/form-submissions/{contentId}/{id}', name: 'masilia.form_builder.submission.view', requirements: ['contentId' => '\d+', 'id' => '\d+'], methods: ['GET'])]
+    #[Route('/form-submissions/{contentId}/{id}', name: 'masilia.form.submission.view', requirements: ['contentId' => '\d+', 'id' => '\d+'], methods: ['GET'])]
     public function viewAction(int $contentId, int $id): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_form', 'read_submissions'));
@@ -98,7 +98,7 @@ final class SubmissionController extends Controller
         return $this->render('@ibexadesign/masilia_form/view.html.twig', ['content' => $content, 'field' => $field, 'submission' => $submission]);
     }
 
-    #[Route('/form-submissions/{contentId}/export', name: 'masilia.form_builder.submission.export', requirements: ['contentId' => '\d+'], methods: ['GET'])]
+    #[Route('/form-submissions/{contentId}/export', name: 'masilia.form.submission.export', requirements: ['contentId' => '\d+'], methods: ['GET'])]
     public function exportAction(int $contentId, Request $request): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_form', 'export_submissions'));
@@ -129,7 +129,7 @@ final class SubmissionController extends Controller
         return $response;
     }
 
-    #[Route('/form-submissions/{contentId}/delete', name: 'masilia.form_builder.submission.delete', requirements: ['contentId' => '\d+'], methods: ['POST'])]
+    #[Route('/form-submissions/{contentId}/delete', name: 'masilia.form.submission.delete', requirements: ['contentId' => '\d+'], methods: ['POST'])]
     public function deleteAction(int $contentId, Request $request): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_form', 'delete_submissions'));
@@ -156,10 +156,10 @@ final class SubmissionController extends Controller
             $this->notifications->warning('flash.not_deleted', ['%count%' => $refused], self::DOMAIN);
         }
 
-        return $this->redirectToRoute('masilia.form_builder.submission.list', ['contentId' => $contentId] + ($field > 0 ? ['field' => $field] : []));
+        return $this->redirectToRoute('masilia.form.submission.list', ['contentId' => $contentId] + ($field > 0 ? ['field' => $field] : []));
     }
 
-    #[Route('/form-submissions/{contentId}/{id}/file/{fieldId}', name: 'masilia.form_builder.submission.file', requirements: ['contentId' => '\d+', 'id' => '\d+'], methods: ['GET'])]
+    #[Route('/form-submissions/{contentId}/{id}/file/{fieldId}', name: 'masilia.form.submission.file', requirements: ['contentId' => '\d+', 'id' => '\d+'], methods: ['GET'])]
     public function fileAction(int $contentId, int $id, string $fieldId): Response
     {
         $this->denyAccessUnlessGranted(new Attribute('masilia_form', 'read_submissions'));

@@ -15,9 +15,9 @@ says so.
     {% set definition = field.value.definition %}
     <div {{ block('field_attributes') }}>
         {% if definition is null or definition.isEmpty %}
-            <p>{{ 'preview.empty'|trans({}, 'masilia_ibexa_form_builder') }}</p>
+            <p>{{ 'preview.empty'|trans({}, 'masilia_ibexa_form') }}</p>
         {% else %}
-            {{ render(controller('Masilia\\Bundle\\IbexaFormBuilder\\Controller\\PreviewController::previewAction', {
+            {{ render(controller('Masilia\\Bundle\\IbexaForm\\Controller\\PreviewController::previewAction', {
                 contentId: contentInfo.id,
                 versionNo: versionInfo.versionNo,
                 fieldIdentifier: field.fieldDefIdentifier,

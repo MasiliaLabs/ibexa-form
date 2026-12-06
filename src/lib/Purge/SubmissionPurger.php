@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Purge;
+namespace Masilia\IbexaForm\Purge;
 
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\FieldValueCriterion;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalAnd;
 use Ibexa\Contracts\CoreSearch\Values\Query\SortClause\FieldValueSortClause;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionDeletedEvent;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Persistence\SubmissionHandler;
+use Masilia\Contracts\IbexaForm\Event\SubmissionDeletedEvent;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Persistence\SubmissionHandler;
 use Psr\Clock\ClockInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 

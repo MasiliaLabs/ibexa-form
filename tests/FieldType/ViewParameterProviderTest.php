@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldType;
+namespace Masilia\IbexaForm\Tests\FieldType;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\FieldType\Form\ViewParameterProvider;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\FieldType\Form\ViewParameterProvider;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
 use PHPUnit\Framework\TestCase;
 
 final class ViewParameterProviderTest extends TestCase

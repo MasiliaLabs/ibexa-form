@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Definition;
+namespace Masilia\Contracts\IbexaForm\Definition;
 
 /** A page of the form: the questions of a step are shown together, a form with one step shows it as a single page. */
 final readonly class Step

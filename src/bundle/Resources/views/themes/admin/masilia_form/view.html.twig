@@ -6,14 +6,14 @@ One submission (SubmissionController::viewAction), in the components of the admi
 #}
 {% extends '@ibexadesign/ui/layout.html.twig' %}
 
-{% trans_default_domain 'masilia_ibexa_form_builder' %}
+{% trans_default_domain 'masilia_ibexa_form' %}
 
 {% block body_class %}masilia-form-submission{% endblock %}
 
 {% block breadcrumbs %}
     {% include '@ibexadesign/ui/breadcrumbs.html.twig' with { items: [
         { value: content.name, url: path('ibexa.content.view', {contentId: content.id, locationId: content.contentInfo.mainLocationId}) },
-        { value: 'list.title'|trans, url: path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) },
+        { value: 'list.title'|trans, url: path('masilia.form.submission.list', {contentId: content.id, field: field.id}) },
         { value: 'view.title'|trans({'%id%': submission.id}) }
     ]} %}
 {% endblock %}
@@ -25,7 +25,7 @@ One submission (SubmissionController::viewAction), in the components of the admi
 {% block context_menu %}
     {% set menu_items %}
         <li class="ibexa-context-menu__item ibexa-adaptive-items__item">
-            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ path('masilia.form_builder.submission.list', {contentId: content.id, field: field.id}) }}">
+            <a class="btn ibexa-btn ibexa-btn--secondary" href="{{ path('masilia.form.submission.list', {contentId: content.id, field: field.id}) }}">
                 <span class="ibexa-btn__label">{{ 'view.back'|trans }}</span>
             </a>
         </li>
@@ -49,7 +49,7 @@ One submission (SubmissionController::viewAction), in the components of the admi
                 {{ 'list.no'|trans }}
             {%- elseif value is iterable and value.name is defined -%}
                 {% if value.path is defined and value.path is not null %}
-                    <a class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href="{{ path('masilia.form_builder.submission.file', {contentId: content.id, id: submission.id, fieldId: answer.fieldId}) }}" title="{{ 'view.download'|trans }}">
+                    <a class="btn ibexa-btn ibexa-btn--ghost ibexa-btn--small" href="{{ path('masilia.form.submission.file', {contentId: content.id, id: submission.id, fieldId: answer.fieldId}) }}" title="{{ 'view.download'|trans }}">
                         <svg class="ibexa-icon ibexa-icon--small ibexa-icon--download">
                             <use xlink:href="{{ ibexa_icon_path('download') }}"></use>
                         </svg>

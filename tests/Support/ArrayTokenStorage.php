@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use SensitiveParameter;
 use Symfony\Component\Security\Csrf\TokenStorage\TokenStorageInterface;

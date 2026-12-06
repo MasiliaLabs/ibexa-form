@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Skill;
+namespace Masilia\IbexaForm\Skill;
 
 use Masilia\Contracts\IbexaAi\Os\Skill;
 

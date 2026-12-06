@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Persistence;
+namespace Masilia\IbexaForm\Tests\Persistence;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Ibexa\DoctrineSchema\Importer\SchemaImporter;
-use Masilia\IbexaFormBuilder\Persistence\DbalMailSettingsStore;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
+use Masilia\IbexaForm\Persistence\DbalMailSettingsStore;
+use Masilia\IbexaForm\Settings\MailSettings;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 

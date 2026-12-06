@@ -85,4 +85,4 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
 };
 
 /** The domain of the translations of the builder (the admin translates its texts by it) */
-export const DOMAIN = 'masilia_ibexa_form_builder';
+export const DOMAIN = 'masilia_ibexa_form';

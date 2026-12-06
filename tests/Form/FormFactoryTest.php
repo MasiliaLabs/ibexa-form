@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form;
+namespace Masilia\IbexaForm\Tests\Form;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\Contracts\IbexaFormBuilder\Event\FormBuildEvent;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Form\FormFactory;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\Contracts\IbexaForm\Event\FormBuildEvent;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Form\FormFactory;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 

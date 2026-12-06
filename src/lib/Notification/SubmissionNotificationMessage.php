@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Notification;
+namespace Masilia\IbexaForm\Notification;
 
 /**
  * What the worker needs to tell of a submission: self-contained, since it is read later and elsewhere (what the site said at the time of

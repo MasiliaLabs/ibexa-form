@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Controller;
+namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Ibexa\Contracts\AdminUi\Controller\Controller;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute;
-use Masilia\IbexaFormBuilder\Site\SiteLocator;
+use Masilia\IbexaForm\Site\SiteLocator;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
@@ -13,12 +13,12 @@ use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
-use Masilia\IbexaFormBuilder\Mail\MailImages;
-use Masilia\IbexaFormBuilder\Mail\MailLook;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Settings\MailSettingsStore;
-use Masilia\IbexaFormBuilder\Site\SiteLocator;
-use Masilia\IbexaFormBuilder\Site\SiteScope;
+use Masilia\IbexaForm\Mail\MailImages;
+use Masilia\IbexaForm\Mail\MailLook;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Settings\MailSettingsStore;
+use Masilia\IbexaForm\Site\SiteLocator;
+use Masilia\IbexaForm\Site\SiteScope;
 use Psr\Log\NullLogger;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\EventDispatcher\EventDispatcher;

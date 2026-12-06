@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Templating;
+namespace Masilia\IbexaForm\Templating;
 
 use Ibexa\DesignEngine\Templating\TemplateNameResolverInterface;
 

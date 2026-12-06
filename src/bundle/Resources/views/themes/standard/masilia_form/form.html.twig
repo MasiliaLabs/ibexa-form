@@ -11,7 +11,7 @@ A design dresses it by giving values to the custom properties of the stylesheet 
 template (and then it does not have to load the sheet), or by naming another form theme. Without JavaScript every step is shown at once.
 #}
 {% form_theme form theme %}
-<link rel="stylesheet" href="{{ asset('bundles/masiliaibexaformbuilder/front/masilia-form.css') }}">
+<link rel="stylesheet" href="{{ asset('bundles/masiliaibexaform/front/masilia-form.css') }}">
 <div class="masilia-form-wrapper" id="{{ anchor }}">
     {% if sent %}
         {% include '@ibexadesign/masilia_form/confirmation.html.twig' with {definition: definition} only %}
@@ -19,9 +19,9 @@ template (and then it does not have to load the sheet), or by naming another for
         {{ form_start(form, {attr: {
             class: 'masilia-form',
             'data-masilia-form': '',
-            'data-label-previous': 'form.previous'|trans({}, 'masilia_ibexa_form_builder_front'),
-            'data-label-next': 'form.next'|trans({}, 'masilia_ibexa_form_builder_front'),
-            'data-label-step': 'form.step'|trans({'%current%': '__current__', '%total%': '__total__'}, 'masilia_ibexa_form_builder_front'),
+            'data-label-previous': 'form.previous'|trans({}, 'masilia_ibexa_form_front'),
+            'data-label-next': 'form.next'|trans({}, 'masilia_ibexa_form_front'),
+            'data-label-step': 'form.step'|trans({'%current%': '__current__', '%total%': '__total__'}, 'masilia_ibexa_form_front'),
         }}) }}
             {{ form_errors(form) }}
 
@@ -46,9 +46,9 @@ template (and then it does not have to load the sheet), or by naming another for
             </div>
 
             <div class="masilia-form__actions" data-masilia-actions>
-                <button type="submit" class="masilia-form__submit">{{ definition.submitLabel is not empty ? definition.submitLabel : 'form.submit'|trans({}, 'masilia_ibexa_form_builder_front') }}</button>
+                <button type="submit" class="masilia-form__submit">{{ definition.submitLabel is not empty ? definition.submitLabel : 'form.submit'|trans({}, 'masilia_ibexa_form_front') }}</button>
             </div>
         {{ form_end(form) }}
-        <script defer src="{{ asset('bundles/masiliaibexaformbuilder/front/masilia-form.js') }}"></script>
+        <script defer src="{{ asset('bundles/masiliaibexaform/front/masilia-form.js') }}"></script>
     {% endif %}
 </div>

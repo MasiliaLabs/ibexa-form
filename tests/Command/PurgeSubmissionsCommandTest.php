@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Command;
+namespace Masilia\IbexaForm\Tests\Command;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
-use Masilia\Bundle\IbexaFormBuilder\Command\PurgeSubmissionsCommand;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Purge\SubmissionPurger;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\TestDatabase;
+use Masilia\Bundle\IbexaForm\Command\PurgeSubmissionsCommand;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Purge\SubmissionPurger;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Tests\Support\TestDatabase;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -45,7 +45,7 @@ final class PurgeSubmissionsCommandTest extends TestCase
 
             public function getDefaultNamespace(): string
             {
-                return 'masilia_ibexa_form_builder';
+                return 'masilia_ibexa_form';
             }
 
             public function setDefaultNamespace(string $defaultNamespace): void
@@ -56,7 +56,7 @@ final class PurgeSubmissionsCommandTest extends TestCase
         return new CommandTester(new PurgeSubmissionsCommand(
             new SubmissionPurger($db->handler, new EventDispatcher(), $db->clock()),
             $siteAccesses,
-            new FormBuilderSettings($config),
+            new FormSettings($config),
         ));
     }
 

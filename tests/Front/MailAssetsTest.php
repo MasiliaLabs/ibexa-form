@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Front;
+namespace Masilia\IbexaForm\Tests\Front;
 
 use PHPUnit\Framework\TestCase;
 
-/** The image behind the title of the mails is served by the bundle (`/bundles/masiliaibexaformbuilder/mail/hero-rings.png`): it must be a real PNG, with alpha. */
+/** The image behind the title of the mails is served by the bundle (`/bundles/masiliaibexaform/mail/hero-rings.png`): it must be a real PNG, with alpha. */
 final class MailAssetsTest extends TestCase
 {
     private const PNG = __DIR__.'/../../src/bundle/Resources/public/mail/hero-rings.png';

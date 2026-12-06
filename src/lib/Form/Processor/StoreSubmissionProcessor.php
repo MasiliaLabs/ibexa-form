@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\Processor;
+namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
 use League\Flysystem\FilesystemOperator;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKindRegistry;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\SubmissionData;
+use Masilia\IbexaForm\Settings\FormSettings;
 use RuntimeException;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -41,7 +41,7 @@ final readonly class StoreSubmissionProcessor implements EventSubscriberInterfac
         private SiteAccessServiceInterface $siteAccesses,
         private PermissionResolver $permissions,
         private ConfigResolverInterface $config,
-        private FormBuilderSettings $settings,
+        private FormSettings $settings,
     ) {
     }
 

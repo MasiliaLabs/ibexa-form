@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Settings;
+namespace Masilia\IbexaForm\Tests\Settings;
 
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Settings\MailTokenRules;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Settings\MailTokenRules;
 use PHPUnit\Framework\TestCase;
 
 final class MailTokenRulesTest extends TestCase
 {
     public function testTheRulesAreTheKeysOfTheTokensOfTheSettings(): void
     {
-        self::assertSame(array_keys(FormBuilderSettings::MAIL_TOKENS), MailTokenRules::keys());
+        self::assertSame(array_keys(FormSettings::MAIL_TOKENS), MailTokenRules::keys());
     }
 
     public function testTheDefaultsPassTheRules(): void
     {
-        foreach (FormBuilderSettings::MAIL_TOKENS as $key => $default) {
+        foreach (FormSettings::MAIL_TOKENS as $key => $default) {
             self::assertTrue(MailTokenRules::valid($key, $default), $key);
         }
     }

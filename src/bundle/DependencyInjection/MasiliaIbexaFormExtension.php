@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\DependencyInjection;
+namespace Masilia\Bundle\IbexaForm\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ConfigurationProcessor;
 use Masilia\Contracts\IbexaAi\Os\Capability;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKind;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKind;
+use Masilia\IbexaForm\FieldType\Form\Type;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -17,11 +17,11 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\Yaml\Yaml;
 
 /** @internal */
-final class MasiliaIbexaFormBuilderExtension extends Extension implements PrependExtensionInterface
+final class MasiliaIbexaFormExtension extends Extension implements PrependExtensionInterface
 {
     public function getAlias(): string
     {
-        return 'masilia_ibexa_form_builder';
+        return 'masilia_ibexa_form';
     }
 
     /** What the bundle gives to the other bundles: one key of `prepend.yaml` per extension, as the bundles of Ibexa do. */
@@ -52,7 +52,7 @@ final class MasiliaIbexaFormBuilderExtension extends Extension implements Prepen
         // the interface would only be read when the interface is in a directory the container loads, and the contracts are not.
         $container->registerForAutoconfiguration(FieldKind::class)->addTag(FieldKind::TAG);
 
-        $container->setParameter('masilia_ibexa_form_builder.schema_file', __DIR__.'/../Resources/config/storage/schema.yaml');
+        $container->setParameter('masilia_ibexa_form.schema_file', __DIR__.'/../Resources/config/storage/schema.yaml');
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yaml');
@@ -61,9 +61,9 @@ final class MasiliaIbexaFormBuilderExtension extends Extension implements Prepen
             $loader->load('capabilities.yaml');
         }
 
-        // The settings that change from one site to the next: read with the ConfigResolver, in the "masilia_ibexa_form_builder"
+        // The settings that change from one site to the next: read with the ConfigResolver, in the "masilia_ibexa_form"
         // namespace, setting by setting, so that a site that says one leaves the others to its group or to "default".
-        $processor = new ConfigurationProcessor($container, 'masilia_ibexa_form_builder');
+        $processor = new ConfigurationProcessor($container, 'masilia_ibexa_form');
         foreach ((array) ($config['system'] ?? []) as $scope => $settings) {
             foreach (self::leaves((array) $settings, '') as $name => $value) {
                 $processor->getContextualizer()->setContextualParameter($name, (string) $scope, $value);

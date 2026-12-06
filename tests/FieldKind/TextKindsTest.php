@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldKind;
+namespace Masilia\IbexaForm\Tests\FieldKind;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\IbexaFormBuilder\FieldKind\DateKind;
-use Masilia\IbexaFormBuilder\FieldKind\EmailKind;
-use Masilia\IbexaFormBuilder\FieldKind\NumberKind;
-use Masilia\IbexaFormBuilder\FieldKind\TelKind;
-use Masilia\IbexaFormBuilder\FieldKind\TextareaKind;
-use Masilia\IbexaFormBuilder\FieldKind\TextKind;
-use Masilia\IbexaFormBuilder\FieldKind\UrlKind;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\IbexaForm\FieldKind\DateKind;
+use Masilia\IbexaForm\FieldKind\EmailKind;
+use Masilia\IbexaForm\FieldKind\NumberKind;
+use Masilia\IbexaForm\FieldKind\TelKind;
+use Masilia\IbexaForm\FieldKind\TextareaKind;
+use Masilia\IbexaForm\FieldKind\TextKind;
+use Masilia\IbexaForm\FieldKind\UrlKind;
 
 final class TextKindsTest extends KindTestCase
 {

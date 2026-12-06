@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Submission;
+namespace Masilia\Contracts\IbexaForm\Submission;
 
 /** What it takes to keep a submission: where the form is, and the answers. */
 final readonly class SubmissionCreateStruct

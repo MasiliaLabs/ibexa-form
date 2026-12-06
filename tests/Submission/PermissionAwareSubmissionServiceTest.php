@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Submission;
+namespace Masilia\IbexaForm\Tests\Submission;
 
 use DateTimeImmutable;
 use Ibexa\Contracts\Core\Repository\ContentService;
@@ -10,14 +10,14 @@ use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionCreatedEvent;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionDeletedEvent;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Submission\PermissionAwareSubmissionService;
-use Masilia\IbexaFormBuilder\Tests\Support\TestDatabase;
+use Masilia\Contracts\IbexaForm\Event\SubmissionCreatedEvent;
+use Masilia\Contracts\IbexaForm\Event\SubmissionDeletedEvent;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Submission\PermissionAwareSubmissionService;
+use Masilia\IbexaForm\Tests\Support\TestDatabase;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;

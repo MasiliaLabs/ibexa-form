@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Definition;
+namespace Masilia\Contracts\IbexaForm\Definition;
 
 /** What an editor builds: the value of a field of the type `masilia_form` (one definition by language of the content). */
 final readonly class FormDefinition

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Mail;
+namespace Masilia\IbexaForm\Mail;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Site\SiteScope;
+use Masilia\IbexaForm\Site\SiteScope;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -24,7 +24,7 @@ use Throwable;
 final readonly class MailImages
 {
     /** The rings that the package serves (`assets:install`) */
-    public const string RINGS_PATH = '/bundles/masiliaibexaformbuilder/mail/hero-rings.png';
+    public const string RINGS_PATH = '/bundles/masiliaibexaform/mail/hero-rings.png';
     private const int TTL = 300;
 
     public function __construct(

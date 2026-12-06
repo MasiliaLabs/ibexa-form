@@ -1,5 +1,5 @@
 /*
- * The forms of masilia/ibexa-form-builder: from one step to the next. Nothing else: the server validates, and without this script
+ * The forms of masilia/ibexa-form: from one step to the next. Nothing else: the server validates, and without this script
  * every step is on the page at once.
  */
 (function () {

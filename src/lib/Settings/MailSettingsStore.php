@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Settings;
+namespace Masilia\IbexaForm\Settings;
 
 /**
  * Where the settings of the mails of the sites are kept: one row for each site of the registry of sites.

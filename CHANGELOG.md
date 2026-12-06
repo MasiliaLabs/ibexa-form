@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `masilia/ibexa-form-builder` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may contain breaking changes).
+All notable changes to `masilia/ibexa-form` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/) (before 1.0, a minor version may contain breaking changes).
 
 ## [Unreleased]
 
@@ -26,10 +26,10 @@ First published version, in beta: the API may still change before 1.0.
 - Notifications through the queue of Ibexa's messenger: a mail to the people the form names (with the files attached up to a size), a copy to the visitor, and a notification in the admin for the owner of the form.
 - `masilia:form:purge` (and the cron of Ibexa): submissions older than `retention_days` of their site are deleted, with their files; a content that is deleted takes its submissions.
 - The assistant (with `masilia/ibexa-ai`): `form.kinds.list`, `form.submissions.count`, `form.submissions.list` and a skill.
-- Settings by siteaccess under `masilia_ibexa_form_builder.system.<scope>`.
+- Settings by siteaccess under `masilia_ibexa_form.system.<scope>`.
 
 ### Changed
 - Requires `ibexa/core-persistence` and `ibexa/doctrine-migrations` at `~5.0.0`: the persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-form-builder/compare/0.1.0-beta.1...HEAD
-[0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form-builder/releases/tag/0.1.0-beta.1
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.1...HEAD
+[0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form/releases/tag/0.1.0-beta.1

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Event;
+namespace Masilia\Contracts\IbexaForm\Event;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Contracts\EventDispatcher\Event;
 

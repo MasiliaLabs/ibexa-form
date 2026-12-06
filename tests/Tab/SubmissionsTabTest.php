@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Tab;
+namespace Masilia\IbexaForm\Tests\Tab;
 
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
@@ -10,10 +10,10 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException as RepositoryUnauthorized;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinitionCollection;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionList;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionList;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Tab\SubmissionsTab;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -96,8 +96,8 @@ final class SubmissionsTabTest extends TestCase
         self::assertSame(25, $parameters['total']);
         self::assertFalse($parameters['forbidden']);
         self::assertSame('kept', $parameters['location'], 'what the view gave is still there');
-        self::assertSame('masilia.form_builder.submission.list?contentId=42&field=11', $parameters['list_url']);
-        self::assertSame('masilia.form_builder.submission.export?contentId=42&field=11', $parameters['export_url']);
+        self::assertSame('masilia.form.submission.list?contentId=42&field=11', $parameters['list_url']);
+        self::assertSame('masilia.form.submission.export?contentId=42&field=11', $parameters['export_url']);
     }
 
     public function testAUserWhoMayNotReadThisFormIsToldSoInsteadOfBreakingThePage(): void

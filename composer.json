@@ -1,5 +1,5 @@
 {
-    "name": "masilia/ibexa-form-builder",
+    "name": "masilia/ibexa-form",
     "description": "Forms that editors build in the Ibexa 5 admin, as a field of a content: questions and steps, submissions kept and exported, mail and admin notifications",
     "keywords": [
         "ibexa",
@@ -10,7 +10,7 @@
         "forms",
         "admin-ui"
     ],
-    "homepage": "https://github.com/MasiliaLabs/ibexa-form-builder",
+    "homepage": "https://github.com/MasiliaLabs/ibexa-form",
     "license": "MIT",
     "authors": [
         {
@@ -19,9 +19,9 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/MasiliaLabs/ibexa-form-builder/issues",
-        "source": "https://github.com/MasiliaLabs/ibexa-form-builder",
-        "security": "https://github.com/MasiliaLabs/ibexa-form-builder/security/policy"
+        "issues": "https://github.com/MasiliaLabs/ibexa-form/issues",
+        "source": "https://github.com/MasiliaLabs/ibexa-form",
+        "security": "https://github.com/MasiliaLabs/ibexa-form/security/policy"
     },
     "type": "ibexa-bundle",
     "repositories": [
@@ -83,14 +83,14 @@
     },
     "autoload": {
         "psr-4": {
-            "Masilia\\Bundle\\IbexaFormBuilder\\": "src/bundle/",
-            "Masilia\\Contracts\\IbexaFormBuilder\\": "src/contracts/",
-            "Masilia\\IbexaFormBuilder\\": "src/lib/"
+            "Masilia\\Bundle\\IbexaForm\\": "src/bundle/",
+            "Masilia\\Contracts\\IbexaForm\\": "src/contracts/",
+            "Masilia\\IbexaForm\\": "src/lib/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Masilia\\IbexaFormBuilder\\Tests\\": "tests/"
+            "Masilia\\IbexaForm\\Tests\\": "tests/"
         }
     },
     "scripts": {

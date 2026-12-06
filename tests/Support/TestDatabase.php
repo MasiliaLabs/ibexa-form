@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use ArrayObject;
 use DateTimeImmutable;
@@ -14,10 +14,10 @@ use Ibexa\CoreSearch\CriterionMapper\FieldValueCriterionMapper;
 use Ibexa\CoreSearch\CriterionMapper\LogicalAndCriterionMapper;
 use Ibexa\CoreSearch\CriterionMapper\LogicalOrCriterionMapper;
 use Ibexa\DoctrineSchema\Importer\SchemaImporter;
-use Masilia\IbexaFormBuilder\Persistence\Gateway\AnswerGateway;
-use Masilia\IbexaFormBuilder\Persistence\Gateway\SubmissionGateway;
-use Masilia\IbexaFormBuilder\Persistence\SubmissionHandler;
-use Masilia\IbexaFormBuilder\Persistence\SubmissionMapper;
+use Masilia\IbexaForm\Persistence\Gateway\AnswerGateway;
+use Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway;
+use Masilia\IbexaForm\Persistence\SubmissionHandler;
+use Masilia\IbexaForm\Persistence\SubmissionMapper;
 
 /**
  * The tables of the package in a SQLite database in memory, made from the very `schema.yaml` that a new install uses, with the

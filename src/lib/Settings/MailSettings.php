@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Settings;
+namespace Masilia\IbexaForm\Settings;
 
 /**
  * What the admin has set for the mails of one site: the keys of `mail.tokens` it changed, the texts by language, and the images (the

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Persistence;
+namespace Masilia\IbexaForm\Tests\Persistence;
 
 use DateTimeImmutable;
 use JsonException;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Tests\Support\TestDatabase;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Tests\Support\TestDatabase;
 use PHPUnit\Framework\TestCase;
 
 final class SubmissionHandlerTest extends TestCase

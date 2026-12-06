@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Persistence;
+namespace Masilia\IbexaForm\Persistence;
 
 use Doctrine\DBAL\Connection;
 use JsonException;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettingsStore;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Settings\MailSettingsStore;
 use Psr\Cache\CacheItemPoolInterface;
 use stdClass;
 

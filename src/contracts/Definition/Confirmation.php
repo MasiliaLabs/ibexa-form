@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Definition;
+namespace Masilia\Contracts\IbexaForm\Definition;
 
 /** What the visitor sees once the form is sent: a message on the page, or another page of the site. */
 final readonly class Confirmation

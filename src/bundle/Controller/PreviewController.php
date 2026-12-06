@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Controller;
+namespace Masilia\Bundle\IbexaForm\Controller;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Form\FormFactory;
-use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\IbexaForm\FieldType\Form\Type;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Form\FormFactory;
+use Masilia\IbexaForm\Tab\SubmissionsTab;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;

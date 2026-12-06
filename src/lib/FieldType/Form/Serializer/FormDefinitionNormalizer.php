@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldType\Form\Serializer;
+namespace Masilia\IbexaForm\FieldType\Form\Serializer;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Notifications;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldType\Form\Value;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 

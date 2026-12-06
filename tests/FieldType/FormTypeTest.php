@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldType;
+namespace Masilia\IbexaForm\Tests\FieldType;
 
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\FieldType\ValueSerializer\SymfonySerializerAdapter;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry;
-use Masilia\IbexaFormBuilder\FieldType\Form\Serializer\FormDefinitionNormalizer;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Tests\Support\StubKind;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Notifications;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry;
+use Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer;
+use Masilia\IbexaForm\FieldType\Form\Type;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Tests\Support\StubKind;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Serializer\Encoder\JsonEncoder;
 use Symfony\Component\Serializer\Serializer;

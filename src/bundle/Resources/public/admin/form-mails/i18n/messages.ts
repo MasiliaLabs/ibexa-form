@@ -120,7 +120,7 @@ export const DEFAULTS: Readonly<Record<string, string>> = {
     'mails.edit.labels_note': 'The labels of the answers take the colour of the band.',
 };
 
-export const DOMAIN = 'masilia_ibexa_form_builder';
+export const DOMAIN = 'masilia_ibexa_form';
 
 const translate = createTranslator(DEFAULTS, DOMAIN);
 

@@ -1,4 +1,10 @@
-# masilia/ibexa-form-builder
+# masilia/ibexa-form
+
+[![CI](https://github.com/MasiliaLabs/ibexa-form/actions/workflows/ci.yml/badge.svg)](https://github.com/MasiliaLabs/ibexa-form/actions/workflows/ci.yml)
+[![Latest version](https://img.shields.io/packagist/v/masilia/ibexa-form.svg)](https://packagist.org/packages/masilia/ibexa-form)
+[![Downloads](https://img.shields.io/packagist/dt/masilia/ibexa-form.svg)](https://packagist.org/packages/masilia/ibexa-form/stats)
+[![PHP](https://img.shields.io/packagist/php-v/masilia/ibexa-form.svg)](https://packagist.org/packages/masilia/ibexa-form)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Forms that editors build in the Ibexa 5 admin, as a field of a content: questions and steps, a confirmation, who is told. Visitors send them on the front office; the submissions are kept, listed, exported and deleted in the admin.
 
@@ -33,9 +39,9 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
 
 ## Installation
 
-1. `composer require masilia/ibexa-form-builder:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable `Masilia\Bundle\IbexaFormBuilder\MasiliaIbexaFormBuilderBundle` (after the admin kit).
-2. Import the routes of the admin: `config/routes/masilia_ibexa_form_builder_admin.yaml` with `resource: '@MasiliaIbexaFormBuilderBundle/Resources/config/routing_admin.yaml'`.
-3. The tables: `ibexa:doctrine:migrations:migrate` (or, to run only this package: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration' --up`). A new install gets them from `ibexa:doctrine:schema:dump-sql`. Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
+1. `composer require masilia/ibexa-form:^0.1@beta` (`@beta` goes away at 1.0.0: Composer installs a beta only when it is asked to), and enable `Masilia\Bundle\IbexaForm\MasiliaIbexaFormBundle` (after the admin kit).
+2. Import the routes of the admin: `config/routes/masilia_ibexa_form_admin.yaml` with `resource: '@MasiliaIbexaFormBundle/Resources/config/routing_admin.yaml'`.
+3. The tables: `ibexa:doctrine:migrations:migrate` (or, to run only this package: `ibexa:doctrine:migrations:execute 'Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration' --up`). A new install gets them from `ibexa:doctrine:schema:dump-sql`. Ibexa's own messenger tables must exist too (`Ibexa\Bundle\Messenger\Migration\InstallSchemaMigration`).
 4. The scripts of the builder: `yarn add @dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities`, then `yarn ibexa-generate-tsconfig`, `bazinga:js-translation:dump public/assets --merge-domains` and `ibexa:encore:compile`. `bin/console assets:install` publishes the script of the front office (`masilia-form.js`).
 5. A content type with a field of the type **Form** (`masilia_form`). The package does not create one: add the field to a content type of your own in the admin (Content types), or with a migration:
 
@@ -70,7 +76,7 @@ Inside DDEV, prefix the commands with `ddev exec`.
 
 ## Configuration
 
-By siteaccess or group, under `masilia_ibexa_form_builder.system.<scope>` (the defaults are the ones of `FormBuilderSettings`):
+By siteaccess or group, under `masilia_ibexa_form.system.<scope>` (the defaults are the ones of `FormSettings`):
 
 | Key | Default | |
 |---|---|---|
@@ -101,7 +107,7 @@ The form is protected by Symfony's stateless CSRF token (same origin check on `S
 
 ## Styling
 
-The form links the stylesheet of the package, `bundles/masiliaibexaformbuilder/front/masilia-form.css` (plain CSS, published by `assets:install`, nothing to compile). It is a reading column of 40rem, fields and buttons with a visible focus, the steps with Previous / Next and the progress, the error and the confirmation states, in logical properties (a right-to-left site needs nothing more).
+The form links the stylesheet of the package, `bundles/masiliaibexaform/front/masilia-form.css` (plain CSS, published by `assets:install`, nothing to compile). It is a reading column of 40rem, fields and buttons with a visible focus, the steps with Previous / Next and the progress, the error and the confirmation states, in logical properties (a right-to-left site needs nothing more).
 
 A theme dresses the forms by giving values to these custom properties on `.masilia-form-wrapper`, not by rewriting the rules. The defaults of the sheet have no specificity, so a rule of a theme wins whatever is loaded first (the sheet is linked from the body, after the CSS of the theme):
 
@@ -165,14 +171,14 @@ From the common to the rare:
 1. **Tokens, in the config of the site.** Colours, font, name and logo are `mail.tokens`, by siteaccess or group (every key optional, what is not said is the default):
 
    ```yaml
-   masilia_ibexa_form_builder:
+   masilia_ibexa_form:
        system:
            example_group:
                mail:
                    tokens:
                        name: Example Site         # beside the ring of the logo, and in the footer
                        logo: 'https://example.org/logo.png'   # replaces the ring and the name
-                       hero: 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png'   # the image behind the title
+                       hero: 'https://example.org/bundles/masiliaibexaform/mail/hero-rings.png'   # the image behind the title
                        primary: '#065f46'         # the band, the labels
                        contrast: '#ffffff'        # the text on the primary colour
                        accent: '#d4a843'          # the ring of the logo and the rule of the footer (white ring and no rule by default)
@@ -187,13 +193,13 @@ From the common to the rare:
 
    The values go into a style, so they are checked when the configuration is read: a colour is `#rgb` or `#rrggbb`, the font names fonts, the radius is in `px`, `rem` or `em`, the logo and the hero are `http(s)` addresses.
 
-   **The image behind the title.** The package serves rings (white, transparent: they sit on any primary colour) at `/bundles/masiliaibexaformbuilder/mail/hero-rings.png` after `assets:install`. A mail is read away from the site, so the address must be **absolute, on the host of the site** (`hero:` above; one per site, the rings and any image of yours). Without `hero` the band is its colour with a soft glow. A mail client that does not read the image keeps the colour.
+   **The image behind the title.** The package serves rings (white, transparent: they sit on any primary colour) at `/bundles/masiliaibexaform/mail/hero-rings.png` after `assets:install`. A mail is read away from the site, so the address must be **absolute, on the host of the site** (`hero:` above; one per site, the rings and any image of yours). Without `hero` the band is its colour with a soft glow. A mail client that does not read the image keeps the colour.
 
    **The fonts.** A mail client shows a font only when it has it: `heading_font` and `font` should always end with a font that every system has (Georgia, Arial). The package adds no font link.
 2. **A block of the layout, by the design engine.** Write `emails/masilia_form_layout.html.twig` in the folder of a design (`templates/themes/<design>/emails/`), extend the one of the package **by its physical name** and give the block. Both mails follow:
 
    ```twig
-   {% extends '@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig' %}
+   {% extends '@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig' %}
    {% block footer %}<div class="footer">The Alliance, Rabat</div>{% endblock %}
    {% block style %}{{ parent() }} h1 { text-transform: uppercase; }{% endblock %}
    ```
@@ -201,7 +207,7 @@ From the common to the rare:
    (The physical name is for extending: a file of a design that extends `@ibexadesign/…` under its own name would extend itself.)
 3. **A whole mail.** Write `emails/masilia_form_submission.html.twig` or `emails/masilia_form_recap.html.twig` in the folder of a design: it replaces the one of the package for the sites of that design. It gets `message`, `answers` (label, kind, value), `subject` and `mail` (the tokens above). To change one part only, extend the package's by its physical name and give a block (`title`, `answers`).
 
-   The mails say three things to the layout with `{% set %}`: `domain` (the translation domain of yes and no: `masilia_ibexa_form_builder` for the team, `masilia_ibexa_form_builder_front` for the visitor; the layout falls back to the first), `with_sizes` (show the size of the files) and `footer_text` (the line of the footer, shown when the site has a name). A mail of yours that extends the layout should set them; a design that extends a mail of the package should give **blocks**, not these variables, because the `set` of the parent runs after yours.
+   The mails say three things to the layout with `{% set %}`: `domain` (the translation domain of yes and no: `masilia_ibexa_form` for the team, `masilia_ibexa_form_front` for the visitor; the layout falls back to the first), `with_sizes` (show the size of the files) and `footer_text` (the line of the footer, shown when the site has a name). A mail of yours that extends the layout should set them; a design that extends a mail of the package should give **blocks**, not these variables, because the `set` of the parent runs after yours.
 
 **`@ibexadesign` in a worker.** The siteaccess of the request is kept: Ibexa stamps each message with it and the worker restores it, so the config resolver (the tokens) answers for the right site. What was not right is the resolver of the design engine, which remembers what `@ibexadesign/x` stands for by the name alone, for as long as a process lives: the second site of a worker got the design of the first. The package decorates it (`DesignScopedTemplateNameResolver`) with a memory per design, so `@ibexadesign/…` works in a worker, and in the other packages that render mails there. What Twig still remembers by name is an `extends` whose parent is an expression (`{% extends layout_name %}`) and a `{% use '@ibexadesign/…' %}`: write a constant parent, and do not `use` a design template. Restart the workers from time to time (`messenger:consume … --limit=100`), as any worker.
 
@@ -210,7 +216,7 @@ From the common to the rare:
 `text`, `textarea`, `email`, `tel`, `url`, `number`, `date`, `select`, `radio`, `checkboxes`, `checkbox`, `file`, `hidden`, `paragraph`. A project adds one:
 
 ```php
-final class RatingKind implements \Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKind { /* identifier, isInput, settingsConstraints, buildFormField, toAnswer, describe */ }
+final class RatingKind implements \Masilia\Contracts\IbexaForm\FieldKind\FieldKind { /* identifier, isInput, settingsConstraints, buildFormField, toAnswer, describe */ }
 ```
 
 Any service that implements `FieldKind` is tagged by autoconfiguration; the builder shows it in its palette (its label is a translation key, `kind.<id>.label`).
@@ -218,7 +224,7 @@ Any service that implements `FieldKind` is tagged by autoconfiguration; the buil
 ## Submissions
 
 - Admin: the tab **Submissions** of the content (the latest ones), then the page that lists them with filters (language, period), one submission, its files, the CSV export (formula-looking cells are written as text) and the deletion.
-- PHP: `Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService` (`findSubmissions`, `countSubmissions`, `loadSubmission`, `deleteSubmission`), always for the current user. Events: `SubmissionCreatedEvent`, `SubmissionDeletedEvent`, `FormBuildEvent`.
+- PHP: `Masilia\Contracts\IbexaForm\Submission\SubmissionService` (`findSubmissions`, `countSubmissions`, `loadSubmission`, `deleteSubmission`), always for the current user. Events: `SubmissionCreatedEvent`, `SubmissionDeletedEvent`, `FormBuildEvent`.
 - Policies of the module `masilia_form`: `read_submissions`, `export_submissions`, `delete_submissions`, each limitable by section or subtree. A query that does not say which form it reads is served only to a policy with no limitation.
 
 ## Privacy
@@ -241,7 +247,7 @@ With `masilia/ibexa-ai`: `form.kinds.list`, `form.submissions.count`, `form.subm
 
 ## Support and contributing
 
-- Issues: [github.com/MasiliaLabs/ibexa-form-builder/issues](https://github.com/MasiliaLabs/ibexa-form-builder/issues)
+- Issues: [github.com/MasiliaLabs/ibexa-form/issues](https://github.com/MasiliaLabs/ibexa-form/issues)
 - Security: see [SECURITY.md](SECURITY.md)
 - Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md)
 - What changed: [CHANGELOG.md](CHANGELOG.md); what to change in a project when a version breaks something: [UPGRADE.md](UPGRADE.md)

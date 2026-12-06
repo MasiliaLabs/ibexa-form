@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Form;
+namespace Masilia\IbexaForm\Tests\Form;
 
 use LogicException;
-use Masilia\IbexaFormBuilder\Form\SubmissionRateLimiter;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\Form\SubmissionRateLimiter;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;

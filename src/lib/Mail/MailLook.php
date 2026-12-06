@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Mail;
+namespace Masilia\IbexaForm\Mail;
 
 use Doctrine\DBAL\Exception as DbalException;
 use Masilia\Contracts\IbexaSites\Site;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettingsStore;
-use Masilia\IbexaFormBuilder\Settings\MailTokenRules;
-use Masilia\IbexaFormBuilder\Site\SiteScope;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Settings\MailSettingsStore;
+use Masilia\IbexaForm\Settings\MailTokenRules;
+use Masilia\IbexaForm\Site\SiteScope;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -26,7 +26,7 @@ final readonly class MailLook
     private const array MAY_BE_EMPTY = ['name', 'logo', 'hero', 'accent'];
 
     public function __construct(
-        private FormBuilderSettings $settings,
+        private FormSettings $settings,
         private MailSettingsStore $store,
         private MailImages $images,
         private MailTexts $texts,

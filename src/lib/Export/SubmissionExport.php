@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Export;
+namespace Masilia\IbexaForm\Export;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\FieldKind\FieldKindRegistry;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\FieldKind\FieldKindRegistry;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
 
 /**
  * The submissions of a form as the rows of a table: a column for each question, in the order of the form, under the name it has now;

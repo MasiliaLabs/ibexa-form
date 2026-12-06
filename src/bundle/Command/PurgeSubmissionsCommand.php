@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Command;
+namespace Masilia\Bundle\IbexaForm\Command;
 
 use Ibexa\Core\MVC\Symfony\SiteAccess\SiteAccessServiceInterface;
-use Masilia\IbexaFormBuilder\Purge\SubmissionPurger;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaForm\Purge\SubmissionPurger;
+use Masilia\IbexaForm\Settings\FormSettings;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,7 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Deletes the submissions that a site keeps for too long: each siteaccess says how long (`masilia_ibexa_form_builder.system.<scope>.
+ * Deletes the submissions that a site keeps for too long: each siteaccess says how long (`masilia_ibexa_form.system.<scope>.
  * retention_days`), and none says nothing: they are kept. Run every night by the cron of Ibexa (`ibexa:cron:run`).
  *
  * @internal
@@ -26,7 +26,7 @@ final class PurgeSubmissionsCommand extends Command
     public function __construct(
         private readonly SubmissionPurger $purger,
         private readonly SiteAccessServiceInterface $siteAccesses,
-        private readonly FormBuilderSettings $settings,
+        private readonly FormSettings $settings,
     ) {
         parent::__construct();
     }

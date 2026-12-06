@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Settings;
+namespace Masilia\IbexaForm\Settings;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\IbexaFormBuilder\FieldKind\FileKind;
+use Masilia\IbexaForm\FieldKind\FileKind;
 
 /**
- * The settings of the forms for the site being served. Each is a parameter of the namespace "masilia_ibexa_form_builder" (the config
+ * The settings of the forms for the site being served. Each is a parameter of the namespace "masilia_ibexa_form" (the config
  * resolver of Ibexa gives the value of the siteaccess, else of its group, else of "default"); a setting that nobody says keeps the
  * default written here.
  *
  * @internal
  */
-final readonly class FormBuilderSettings
+final readonly class FormSettings
 {
-    private const string NAMESPACE = 'masilia_ibexa_form_builder';
+    private const string NAMESPACE = 'masilia_ibexa_form';
     public const string DEFAULT_FORM_THEME = '@ibexadesign/masilia_form/form_theme.html.twig';
     private const int MEGABYTE = 1024 * 1024;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
@@ -11,10 +11,10 @@ use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
-use Masilia\IbexaFormBuilder\Admin\MailImageInfo;
-use Masilia\IbexaFormBuilder\Admin\MailPreview;
-use Masilia\IbexaFormBuilder\Admin\MailSettingsEditor;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
+use Masilia\IbexaForm\Admin\MailImageInfo;
+use Masilia\IbexaForm\Admin\MailPreview;
+use Masilia\IbexaForm\Admin\MailSettingsEditor;
+use Masilia\IbexaForm\Mail\MailTexts;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Component\Translation\Loader\XliffFileLoader;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -58,7 +58,7 @@ trait BuildsMailAdmin
         }
         $translator = new Translator('en');
         $translator->addLoader('xlf', new XliffFileLoader());
-        foreach (['masilia_ibexa_form_builder', 'masilia_ibexa_form_builder_front'] as $domain) {
+        foreach (['masilia_ibexa_form', 'masilia_ibexa_form_front'] as $domain) {
             foreach (['en', 'fr'] as $locale) {
                 $translator->addResource('xlf', __DIR__.'/../../src/bundle/Resources/translations/'.$domain.'.'.$locale.'.xlf', $locale, $domain);
             }

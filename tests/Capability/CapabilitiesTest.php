@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Capability;
+namespace Masilia\IbexaForm\Tests\Capability;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Masilia\Contracts\IbexaAi\Os\Risk;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\Capability\FormKindsListCapability;
-use Masilia\IbexaFormBuilder\Capability\SubmissionsCountCapability;
-use Masilia\IbexaFormBuilder\Capability\SubmissionsListCapability;
-use Masilia\IbexaFormBuilder\FieldType\Form\Serializer\FormDefinitionNormalizer;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Skill\FormBuilderSkill;
-use Masilia\IbexaFormBuilder\Submission\PermissionAwareSubmissionService;
-use Masilia\IbexaFormBuilder\Tests\Support\TestDatabase;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\Capability\FormKindsListCapability;
+use Masilia\IbexaForm\Capability\SubmissionsCountCapability;
+use Masilia\IbexaForm\Capability\SubmissionsListCapability;
+use Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Skill\FormBuilderSkill;
+use Masilia\IbexaForm\Submission\PermissionAwareSubmissionService;
+use Masilia\IbexaForm\Tests\Support\TestDatabase;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 

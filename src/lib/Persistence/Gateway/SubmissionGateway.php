@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Persistence\Gateway;
+namespace Masilia\IbexaForm\Persistence\Gateway;
 
 use Doctrine\DBAL\Types\Types;
 use Ibexa\Contracts\CorePersistence\Gateway\AbstractDoctrineDatabase;
 use Ibexa\Contracts\CorePersistence\Gateway\DoctrineSchemaMetadata;
 use Ibexa\Contracts\CorePersistence\Gateway\DoctrineSchemaMetadataInterface;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
 
 /**
  * The table of the submissions, read and written with the gateway of ibexa/core-persistence: the criteria of a
- * {@see \Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery} go to `findBy()` and `countBy()` as they are.
+ * {@see \Masilia\Contracts\IbexaForm\Submission\SubmissionQuery} go to `findBy()` and `countBy()` as they are.
  *
  * @phpstan-extends AbstractDoctrineDatabase<array{
  *     id: int,

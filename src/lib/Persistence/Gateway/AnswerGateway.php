@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Persistence\Gateway;
+namespace Masilia\IbexaForm\Persistence\Gateway;
 
 use Doctrine\DBAL\Types\Types;
 use Ibexa\Contracts\CorePersistence\Gateway\AbstractDoctrineDatabase;
 use Ibexa\Contracts\CorePersistence\Gateway\DoctrineSchemaMetadata;
 use Ibexa\Contracts\CorePersistence\Gateway\DoctrineSchemaMetadataInterface;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
 
 /**
  * The table of the answers of the submissions. A row is deleted with its submission (foreign key, on delete cascade).

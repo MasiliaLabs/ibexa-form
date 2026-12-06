@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Controller;
+namespace Masilia\IbexaForm\Tests\Controller;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
 use Ibexa\Contracts\Core\Repository\ContentService;
@@ -11,16 +11,16 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
-use Masilia\Bundle\IbexaFormBuilder\Controller\FormController;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\TooManySubmissions;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Bundle\IbexaForm\Controller\FormController;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\TooManySubmissions;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -73,7 +73,7 @@ final class FormControllerTest extends TestCase
         });
     }
 
-    private function controller(?FormBuilderSettings $settings = null): FormController
+    private function controller(?FormSettings $settings = null): FormController
     {
         $twig = new Environment(new ArrayLoader([
             FormController::TEMPLATE => '{{ anchor }}|{{ sent ? "sent" : (form.vars.submitted ? "submitted" : "fresh") }}|{{ theme }}',
@@ -106,7 +106,7 @@ final class FormControllerTest extends TestCase
 
         $html = $this->controller()->viewAction(42, 3, 'form', 'eng-GB')->getContent();
 
-        self::assertSame('masilia-form-42-7|fresh|'.FormBuilderSettings::DEFAULT_FORM_THEME, $html);
+        self::assertSame('masilia-form-42-7|fresh|'.FormSettings::DEFAULT_FORM_THEME, $html);
     }
 
     public function testTheContentIsLoadedInTheLanguageAndTheVersionOfTheField(): void

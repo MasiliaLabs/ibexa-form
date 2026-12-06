@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Twig;
+namespace Masilia\IbexaForm\Tests\Twig;
 
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\Form\FormContext;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\Form\FormContext;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Extension\FormExtension;
@@ -199,7 +199,7 @@ final class FormThemeTest extends TestCase
             'sent' => $sent,
         ]);
 
-        self::assertSame(1, substr_count($html, '<link rel="stylesheet" href="/bundles/masiliaibexaformbuilder/front/masilia-form.css">'));
+        self::assertSame(1, substr_count($html, '<link rel="stylesheet" href="/bundles/masiliaibexaform/front/masilia-form.css">'));
         self::assertStringContainsString('<div class="masilia-form-wrapper" id="masilia-form-42-7">', $html);
         self::assertSame($sent, str_contains($html, 'masilia-form__confirmation'));
     }

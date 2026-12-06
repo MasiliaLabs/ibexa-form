@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Contracts;
+namespace Masilia\IbexaForm\Tests\Contracts;
 
 use DateTimeImmutable;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\FieldValueCriterion;
 use Ibexa\Contracts\CoreSearch\Values\Query\Criterion\LogicalAnd;
 use Ibexa\Contracts\CoreSearch\Values\Query\SortDirection;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
 use PHPUnit\Framework\TestCase;
 
 final class SubmissionQueryTest extends TestCase

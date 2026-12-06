@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Submission;
+namespace Masilia\Contracts\IbexaForm\Submission;
 
 /**
  * The answer to one question. It keeps the label and the kind the question had when it was answered, so that an export stays

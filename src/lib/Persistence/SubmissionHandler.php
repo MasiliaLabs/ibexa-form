@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Persistence;
+namespace Masilia\IbexaForm\Persistence;
 
 use Doctrine\DBAL\Connection;
 use Ibexa\Contracts\CoreSearch\Values\Query\CriterionMapper;
 use Ibexa\Contracts\CoreSearch\Values\Query\SortDirection;
 use LogicException;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionList;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Persistence\Gateway\AnswerGateway;
-use Masilia\IbexaFormBuilder\Persistence\Gateway\SubmissionGateway;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionList;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Persistence\Gateway\AnswerGateway;
+use Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway;
 use Psr\Clock\ClockInterface;
 
 /**

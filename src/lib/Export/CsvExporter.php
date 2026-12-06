@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Export;
+namespace Masilia\IbexaForm\Export;
 
 use Generator;
 use RuntimeException;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Settings;
+namespace Masilia\IbexaForm\Settings;
 
 /**
  * What a value of `mail.tokens` may be. The values go into the style of a mail (`|raw`: escaped, a quote in a font name would break the

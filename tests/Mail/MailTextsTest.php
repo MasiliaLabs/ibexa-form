@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Mail;
+namespace Masilia\IbexaForm\Tests\Mail;
 
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Tests\Support\BuildsMailLook;
 use PHPUnit\Framework\TestCase;
 
 final class MailTextsTest extends TestCase

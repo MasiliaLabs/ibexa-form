@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Bundle;
+namespace Masilia\IbexaForm\Tests\Bundle;
 
-use Masilia\Bundle\IbexaFormBuilder\DependencyInjection\Configuration;
+use Masilia\Bundle\IbexaForm\DependencyInjection\Configuration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -61,7 +61,7 @@ final class ConfigurationTest extends TestCase
     public function testASiteSaysHowItsMailsLook(): void
     {
         $config = $this->process(['system' => ['example_group' => ['mail' => ['tokens' => [
-            'name' => 'Example Site', 'logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/bundles/masiliaibexaformbuilder/mail/hero-rings.png', 'heading_font' => "'Playfair Display', Georgia, serif", 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
+            'name' => 'Example Site', 'logo' => 'https://example.org/logo.png', 'hero' => 'https://example.org/bundles/masiliaibexaform/mail/hero-rings.png', 'heading_font' => "'Playfair Display', Georgia, serif", 'primary' => '#065f46', 'accent' => '#d4a', 'font' => "'Source Sans 3', Arial, sans-serif", 'radius' => '0.5rem',
         ]]]]]);
 
         self::assertSame('#065f46', $config['system']['example_group']['mail']['tokens']['primary']);

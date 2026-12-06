@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tab;
+namespace Masilia\IbexaForm\Tab;
 
 use Ibexa\Contracts\AdminUi\Tab\AbstractEventDispatchingTab;
 use Ibexa\Contracts\AdminUi\Tab\ConditionalTabInterface;
@@ -11,9 +11,9 @@ use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionService;
-use Masilia\IbexaFormBuilder\FieldType\Form\Type;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionService;
+use Masilia\IbexaForm\FieldType\Form\Type;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -29,7 +29,7 @@ final class SubmissionsTab extends AbstractEventDispatchingTab implements Condit
 {
     /** The anchor that opens the tab (`ibexa-tab-location-view-<identifier>`): what a link to the content adds to land on it. */
     public const string URI_FRAGMENT = 'ibexa-tab-location-view-masilia-form-submissions';
-    public const string DOMAIN = 'masilia_ibexa_form_builder';
+    public const string DOMAIN = 'masilia_ibexa_form';
     public const int LATEST = 10;
 
     public function __construct(
@@ -89,8 +89,8 @@ final class SubmissionsTab extends AbstractEventDispatchingTab implements Condit
             'submissions' => $list->items ?? [],
             'total' => $list->totalCount ?? 0,
             'forbidden' => $list === null,
-            'list_url' => $this->urls->generate('masilia.form_builder.submission.list', ['contentId' => $content->getId(), 'field' => $field->id]),
-            'export_url' => $this->urls->generate('masilia.form_builder.submission.export', ['contentId' => $content->getId(), 'field' => $field->id]),
+            'list_url' => $this->urls->generate('masilia.form.submission.list', ['contentId' => $content->getId(), 'field' => $field->id]),
+            'export_url' => $this->urls->generate('masilia.form.submission.export', ['contentId' => $content->getId(), 'field' => $field->id]),
         ]);
     }
 

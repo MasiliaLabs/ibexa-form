@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Admin;
+namespace Masilia\IbexaForm\Tests\Admin;
 
 use Ibexa\Contracts\ContentForms\Data\Content\FieldData;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Confirmation;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormDefinition;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Notifications;
-use Masilia\Contracts\IbexaFormBuilder\Definition\Step;
-use Masilia\IbexaFormBuilder\Admin\BuilderConfigProvider;
-use Masilia\IbexaFormBuilder\FieldType\Form\Mapper\FormValueFormMapper;
-use Masilia\IbexaFormBuilder\FieldType\Form\Serializer\FormDefinitionNormalizer;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
-use Masilia\IbexaFormBuilder\Form\Type\FormDefinitionType;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\Contracts\IbexaForm\Definition\Confirmation;
+use Masilia\Contracts\IbexaForm\Definition\FormDefinition;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\Contracts\IbexaForm\Definition\Notifications;
+use Masilia\Contracts\IbexaForm\Definition\Step;
+use Masilia\IbexaForm\Admin\BuilderConfigProvider;
+use Masilia\IbexaForm\FieldType\Form\Mapper\FormValueFormMapper;
+use Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer;
+use Masilia\IbexaForm\FieldType\Form\Value;
+use Masilia\IbexaForm\Form\Type\FormDefinitionType;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormFactoryInterface;

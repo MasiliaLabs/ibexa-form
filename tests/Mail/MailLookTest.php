@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Mail;
+namespace Masilia\IbexaForm\Tests\Mail;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Repository;
@@ -11,10 +11,10 @@ use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\Repository\Values\Content\Content;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Tests\Support\BuildsMailLook;
+use Masilia\IbexaForm\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 
 final class MailLookTest extends TestCase
@@ -26,7 +26,7 @@ final class MailLookTest extends TestCase
         $view = $this->mailLook(new InMemoryMailSettingsStore(), ['mail.tokens.primary' => '#065f46'])->view($this->site(), 'eng-GB');
 
         self::assertSame('#065f46', $view->tokens['primary'], 'the config');
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $view->tokens['text'], 'the default');
+        self::assertSame(FormSettings::MAIL_TOKENS['text'], $view->tokens['text'], 'the default');
         self::assertSame([], $view->texts);
     }
 
@@ -45,7 +45,7 @@ final class MailLookTest extends TestCase
     {
         $store = new InMemoryMailSettingsStore(new MailSettings('other_group', ['primary' => '#111111']));
 
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['primary'], $this->mailLook($store)->view($this->site(), 'eng-GB')->tokens['primary']);
+        self::assertSame(FormSettings::MAIL_TOKENS['primary'], $this->mailLook($store)->view($this->site(), 'eng-GB')->tokens['primary']);
     }
 
     public function testAValueThatIsNotSafeInAStyleIsNotUsed(): void
@@ -55,7 +55,7 @@ final class MailLookTest extends TestCase
         $view = $this->mailLook($store, ['mail.tokens.primary' => '#065f46'])->view($this->site(), 'eng-GB');
 
         self::assertSame('#065f46', $view->tokens['primary'], 'the config, not the dangerous value');
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $view->tokens['font']);
+        self::assertSame(FormSettings::MAIL_TOKENS['font'], $view->tokens['font']);
         self::assertSame('12px', $view->tokens['radius'], 'the good value next to a bad one is used');
         self::assertArrayNotHasKey('bogus', $view->tokens);
     }
@@ -85,7 +85,7 @@ final class MailLookTest extends TestCase
         $look = fn (MailSettings $set) => $this->mailLook(new InMemoryMailSettingsStore($set), $config)->view($this->site(), 'eng-GB')->tokens['hero'];
 
         self::assertSame('', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_NONE)));
-        self::assertSame('https://example.test/bundles/masiliaibexaformbuilder/mail/hero-rings.png', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_RINGS)));
+        self::assertSame('https://example.test/bundles/masiliaibexaform/mail/hero-rings.png', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_RINGS)));
         self::assertSame('https://config.example/hero.png', $look(new MailSettings('example_group', ['primary' => '#111111'])), 'no source said: the config');
         self::assertSame('https://config.example/hero.png', $look(new MailSettings('example_group', [], [], null, MailSettings::HERO_CONTENT, 7)), 'an image that cannot be found: the config');
     }
@@ -119,13 +119,13 @@ final class MailLookTest extends TestCase
     public function testAnAddressMadeFromAContentIsCheckedLikeTheOthers(): void
     {
         // a hero address with a semicolon would close the declaration in the style: the rules of the tokens refuse it
-        self::assertFalse(\Masilia\IbexaFormBuilder\Settings\MailTokenRules::valid('hero', 'https://x.org/a.png;color:red'));
-        self::assertTrue(\Masilia\IbexaFormBuilder\Settings\MailTokenRules::valid('hero', 'https://x.org/var/it%27s.png'));
+        self::assertFalse(\Masilia\IbexaForm\Settings\MailTokenRules::valid('hero', 'https://x.org/a.png;color:red'));
+        self::assertTrue(\Masilia\IbexaForm\Settings\MailTokenRules::valid('hero', 'https://x.org/var/it%27s.png'));
     }
 
     public function testATableThatCannotBeReadDoesNotStopTheMail(): void
     {
-        $store = new class implements \Masilia\IbexaFormBuilder\Settings\MailSettingsStore {
+        $store = new class implements \Masilia\IbexaForm\Settings\MailSettingsStore {
             public function find(string $site): ?MailSettings
             {
                 throw new \Doctrine\DBAL\Exception('Table masilia_form_mail_settings doesn\'t exist');

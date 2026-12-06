@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Notification;
+namespace Masilia\IbexaForm\Notification;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
 use League\Flysystem\FilesystemOperator;
-use Masilia\IbexaFormBuilder\Mail\MailLook;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Mail\MailView;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Site\SiteLocator;
-use Masilia\IbexaFormBuilder\Tab\SubmissionsTab;
+use Masilia\IbexaForm\Mail\MailLook;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Mail\MailView;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Site\SiteLocator;
+use Masilia\IbexaForm\Tab\SubmissionsTab;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -41,7 +41,7 @@ final readonly class SubmissionNotificationHandler
      */
     public const string TEMPLATE = 'emails/masilia_form_submission.html.twig';
     public const string RECAP_TEMPLATE = 'emails/masilia_form_recap.html.twig';
-    public const string DOMAIN = 'masilia_ibexa_form_builder';
+    public const string DOMAIN = 'masilia_ibexa_form';
 
     public function __construct(
         private MailerInterface $mailer,
@@ -50,7 +50,7 @@ final readonly class SubmissionNotificationHandler
         private Repository $repository,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
-        private FormBuilderSettings $settings,
+        private FormSettings $settings,
         private MailLook $look,
         private SiteLocator $sites,
         private MailTexts $texts,

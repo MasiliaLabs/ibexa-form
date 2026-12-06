@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Settings;
+namespace Masilia\IbexaForm\Tests\Settings;
 
-use Masilia\IbexaFormBuilder\FieldKind\FileKind;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\FieldKind\FileKind;
+use Masilia\IbexaForm\Settings\FormSettings;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
 use PHPUnit\Framework\TestCase;
 
-final class FormBuilderSettingsTest extends TestCase
+final class FormSettingsTest extends TestCase
 {
     public function testWhatNobodySaysKeepsItsDefault(): void
     {
         $settings = ArrayConfigResolver::settings();
 
         self::assertTrue($settings->enabled());
-        self::assertSame(FormBuilderSettings::DEFAULT_FORM_THEME, $settings->formTheme());
+        self::assertSame(FormSettings::DEFAULT_FORM_THEME, $settings->formTheme());
         self::assertNull($settings->fromAddress());
         self::assertFalse($settings->adminNotification());
         self::assertSame(60, $settings->maxFields());
@@ -73,7 +73,7 @@ final class FormBuilderSettingsTest extends TestCase
             'rate_limit.limit' => 5,
         ]);
 
-        self::assertSame(FormBuilderSettings::DEFAULT_FORM_THEME, $settings->formTheme());
+        self::assertSame(FormSettings::DEFAULT_FORM_THEME, $settings->formTheme());
         self::assertNull($settings->fromAddress());
         self::assertSame(60, $settings->maxFields());
         self::assertSame(1024 * 1024, $settings->uploadMaxSize());
@@ -84,7 +84,7 @@ final class FormBuilderSettingsTest extends TestCase
 
     public function testTheMailsHaveTheirDefaultLookWhenASiteSaysNothing(): void
     {
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS, ArrayConfigResolver::settings()->mailTokens());
+        self::assertSame(FormSettings::MAIL_TOKENS, ArrayConfigResolver::settings()->mailTokens());
         self::assertSame('', ArrayConfigResolver::settings()->mailTokens()['name']);
         self::assertSame('', ArrayConfigResolver::settings()->mailTokens()['hero'], 'no image unless a site gives one');
         self::assertSame('16px', ArrayConfigResolver::settings()->mailTokens()['radius']);
@@ -100,15 +100,15 @@ final class FormBuilderSettingsTest extends TestCase
         self::assertSame('#d4a843', $tokens['accent']);
         self::assertSame('https://example.org/a.png', $tokens['hero']);
         self::assertSame('Playfair Display, serif', $tokens['heading_font']);
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['text'], $tokens['text'], 'what is not said is the default');
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $tokens['font']);
+        self::assertSame(FormSettings::MAIL_TOKENS['text'], $tokens['text'], 'what is not said is the default');
+        self::assertSame(FormSettings::MAIL_TOKENS['font'], $tokens['font']);
     }
 
     public function testAnEmptyColourFallsBackButAnEmptyNameLogoOrAccentIsNothing(): void
     {
         $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => '', 'mail.tokens.name' => '', 'mail.tokens.accent' => ''])->mailTokens();
 
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['primary'], $tokens['primary'], 'a band with no colour is not a band');
+        self::assertSame(FormSettings::MAIL_TOKENS['primary'], $tokens['primary'], 'a band with no colour is not a band');
         self::assertSame('', $tokens['name']);
         self::assertSame('', $tokens['accent'], 'no rule');
     }
@@ -117,7 +117,7 @@ final class FormBuilderSettingsTest extends TestCase
     {
         $tokens = ArrayConfigResolver::settings(['mail.tokens.primary' => 12, 'mail.tokens.font' => ['Inter']])->mailTokens();
 
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['primary'], $tokens['primary']);
-        self::assertSame(FormBuilderSettings::MAIL_TOKENS['font'], $tokens['font']);
+        self::assertSame(FormSettings::MAIL_TOKENS['primary'], $tokens['primary']);
+        self::assertSame(FormSettings::MAIL_TOKENS['font'], $tokens['font']);
     }
 }

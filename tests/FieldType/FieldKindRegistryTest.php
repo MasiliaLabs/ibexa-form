@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldType;
+namespace Masilia\IbexaForm\Tests\FieldType;
 
 use InvalidArgumentException;
 use LogicException;
-use Masilia\IbexaFormBuilder\FieldKind\TaggedFieldKindRegistry;
-use Masilia\IbexaFormBuilder\Tests\Support\StubKind;
+use Masilia\IbexaForm\FieldKind\TaggedFieldKindRegistry;
+use Masilia\IbexaForm\Tests\Support\StubKind;
 use PHPUnit\Framework\TestCase;
 
 final class FieldKindRegistryTest extends TestCase

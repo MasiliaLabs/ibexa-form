@@ -5,29 +5,29 @@ services:
         public: false
 
     # How the mails of a site look: what the admin set, the config and the defaults (see MailLook).
-    Masilia\IbexaFormBuilder\Site\SiteLocator: ~
-    Masilia\IbexaFormBuilder\Site\SiteScope: ~
+    Masilia\IbexaForm\Site\SiteLocator: ~
+    Masilia\IbexaForm\Site\SiteScope: ~
 
-    Masilia\IbexaFormBuilder\Mail\MailImages:
+    Masilia\IbexaForm\Mail\MailImages:
         arguments:
             $cache: '@cache.app'
 
-    Masilia\IbexaFormBuilder\Mail\MailTexts:
+    Masilia\IbexaForm\Mail\MailTexts:
         arguments:
             $locales: '@Ibexa\Core\MVC\Symfony\Locale\LocaleConverterInterface'
 
-    Masilia\IbexaFormBuilder\Mail\MailLook: ~
+    Masilia\IbexaForm\Mail\MailLook: ~
 
     # The admin API of the mails: what a site sets, the preview of a mail, the thumbnail of an image.
-    Masilia\IbexaFormBuilder\Admin\MailImageInfo: ~
-    Masilia\IbexaFormBuilder\Admin\MailSettingsEditor: ~
-    Masilia\IbexaFormBuilder\Admin\MailPreview: ~
-    Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsApiController:
+    Masilia\IbexaForm\Admin\MailImageInfo: ~
+    Masilia\IbexaForm\Admin\MailSettingsEditor: ~
+    Masilia\IbexaForm\Admin\MailPreview: ~
+    Masilia\Bundle\IbexaForm\Controller\FormMailsApiController:
         public: true
         tags: [controller.service_arguments]
-    Masilia\Bundle\IbexaFormBuilder\EventListener\CsrfTokenSubscriber: ~
-    Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsController:
+    Masilia\Bundle\IbexaForm\EventListener\CsrfTokenSubscriber: ~
+    Masilia\Bundle\IbexaForm\Controller\FormMailsController:
         public: true
         tags: [controller.service_arguments]
-    Masilia\Bundle\IbexaFormBuilder\EventListener\MainMenuBuilderListener: ~
+    Masilia\Bundle\IbexaForm\EventListener\MainMenuBuilderListener: ~
 

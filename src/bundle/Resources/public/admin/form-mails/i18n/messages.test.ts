@@ -23,7 +23,7 @@ function sources(directory: string = root): Array<{ file: string; text: string }
 }
 
 function keysOf(locale: string): Set<string> {
-    const xliff = readFileSync(`${translations}masilia_ibexa_form_builder.${locale}.xlf`, 'utf8');
+    const xliff = readFileSync(`${translations}masilia_ibexa_form.${locale}.xlf`, 'utf8');
 
     return new Set([...xliff.matchAll(/<trans-unit id="([^"]+)"/g)].map((match) => match[1]));
 }

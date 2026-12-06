@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Pagination;
+namespace Masilia\IbexaForm\Tests\Pagination;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionCreateStruct;
-use Masilia\Contracts\IbexaFormBuilder\Submission\SubmissionQuery;
-use Masilia\IbexaFormBuilder\Pagination\SubmissionAdapter;
-use Masilia\IbexaFormBuilder\Submission\PermissionAwareSubmissionService;
-use Masilia\IbexaFormBuilder\Tests\Support\TestDatabase;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionCreateStruct;
+use Masilia\Contracts\IbexaForm\Submission\SubmissionQuery;
+use Masilia\IbexaForm\Pagination\SubmissionAdapter;
+use Masilia\IbexaForm\Submission\PermissionAwareSubmissionService;
+use Masilia\IbexaForm\Tests\Support\TestDatabase;
 use Pagerfanta\Pagerfanta;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;

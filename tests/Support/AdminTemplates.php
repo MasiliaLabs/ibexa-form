@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Support;
+namespace Masilia\IbexaForm\Tests\Support;
 
 use DOMDocument;
 use DOMXPath;
@@ -54,7 +54,7 @@ final class AdminTemplates
 
         $translator = new Translator('en');
         $translator->addLoader('xlf', new XliffFileLoader());
-        $translator->addResource('xlf', self::TRANSLATIONS.'masilia_ibexa_form_builder.en.xlf', 'en', 'masilia_ibexa_form_builder');
+        $translator->addResource('xlf', self::TRANSLATIONS.'masilia_ibexa_form.en.xlf', 'en', 'masilia_ibexa_form');
         $translator->addResource('array', ['headline.list' => 'List (%count%)', 'headline.results' => 'Results (%count%)'], 'en', 'ibexa_headline');
         $translator->addLoader('array', new \Symfony\Component\Translation\Loader\ArrayLoader());
         $twig->addExtension(new TranslationExtension($translator));

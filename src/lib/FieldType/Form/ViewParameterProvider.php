@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\FieldType\Form;
+namespace Masilia\IbexaForm\FieldType\Form;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Core\MVC\Symfony\FieldType\View\ParameterProviderInterface;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\IbexaForm\Settings\FormSettings;
 
 /**
  * What the template of the field is told, in `parameters`, as the providers of Ibexa do for their fields (a relation says if its
@@ -17,7 +17,7 @@ use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
  */
 final readonly class ViewParameterProvider implements ParameterProviderInterface
 {
-    public function __construct(private FormBuilderSettings $settings)
+    public function __construct(private FormSettings $settings)
     {
     }
 

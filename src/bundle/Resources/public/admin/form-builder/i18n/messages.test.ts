@@ -18,7 +18,7 @@ function sources(folder: string): string[] {
 }
 
 function keysOf(language: string): string[] {
-    const xml = readFileSync(`${translations}masilia_ibexa_form_builder.${language}.xlf`, 'utf8');
+    const xml = readFileSync(`${translations}masilia_ibexa_form.${language}.xlf`, 'utf8');
 
     return [...xml.matchAll(/<trans-unit id="([^"]+)"/g)].map((match) => match[1]);
 }
@@ -59,7 +59,7 @@ test('no text of the builder is left that nothing asks for', () => {
 test('the French file translates what the English file says, and the parameters of a text are the same in both', () => {
     const parameters = (text: string): string[] => [...text.matchAll(/%[a-z]+%/g)].map((match) => match[0]).sort();
     const xml = (language: string): Map<string, string> => {
-        const content = readFileSync(`${translations}masilia_ibexa_form_builder.${language}.xlf`, 'utf8');
+        const content = readFileSync(`${translations}masilia_ibexa_form.${language}.xlf`, 'utf8');
 
         return new Map([...content.matchAll(/<trans-unit id="([^"]+)"[\s\S]*?<target>([\s\S]*?)<\/target>/g)].map((match) => [match[1], match[2]]));
     };

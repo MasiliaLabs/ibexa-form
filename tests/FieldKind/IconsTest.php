@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldKind;
+namespace Masilia\IbexaForm\Tests\FieldKind;
 
 use Composer\InstalledVersions;
-use Masilia\IbexaFormBuilder\Tests\Support\TestForms;
+use Masilia\IbexaForm\Tests\Support\TestForms;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 

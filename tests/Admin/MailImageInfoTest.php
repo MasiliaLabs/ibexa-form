@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Admin;
+namespace Masilia\IbexaForm\Tests\Admin;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
@@ -12,8 +12,8 @@ use Ibexa\Contracts\Core\Variation\Values\ImageVariation;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\UnauthorizedException;
-use Masilia\IbexaFormBuilder\Admin\MailImageInfo;
-use Masilia\IbexaFormBuilder\Admin\MailImageProblem;
+use Masilia\IbexaForm\Admin\MailImageInfo;
+use Masilia\IbexaForm\Admin\MailImageProblem;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

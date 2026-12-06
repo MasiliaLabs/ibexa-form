@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\Processor;
+namespace Masilia\IbexaForm\Form\Processor;
 
 use Ibexa\ContentForms\Event\FormActionEvent;
 use League\Flysystem\FilesystemOperator;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Answer;
-use Masilia\Contracts\IbexaFormBuilder\Submission\Submission;
-use Masilia\IbexaFormBuilder\Form\ActionDispatcher\SubmissionDispatcher;
-use Masilia\IbexaFormBuilder\Form\SubmissionData;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
-use Masilia\IbexaFormBuilder\Settings\FormBuilderSettings;
+use Masilia\Contracts\IbexaForm\Submission\Answer;
+use Masilia\Contracts\IbexaForm\Submission\Submission;
+use Masilia\IbexaForm\Form\ActionDispatcher\SubmissionDispatcher;
+use Masilia\IbexaForm\Form\SubmissionData;
+use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaForm\Settings\FormSettings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -27,7 +27,7 @@ final readonly class NotifyProcessor implements EventSubscriberInterface
 {
     public function __construct(
         private MessageBusInterface $bus,
-        private FormBuilderSettings $settings,
+        private FormSettings $settings,
         private LoggerInterface $logger,
         private FilesystemOperator $files,
     ) {

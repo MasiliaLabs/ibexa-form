@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\Security;
+namespace Masilia\Bundle\IbexaForm\Security;
 
 use Ibexa\Bundle\Core\DependencyInjection\Security\PolicyProvider\YamlPolicyProvider;
 
@@ -11,7 +11,7 @@ use Ibexa\Bundle\Core\DependencyInjection\Security\PolicyProvider\YamlPolicyProv
  *
  * @internal
  */
-final class FormBuilderPolicyProvider extends YamlPolicyProvider
+final class FormPolicyProvider extends YamlPolicyProvider
 {
     /** @return list<string> */
     protected function getFiles(): array

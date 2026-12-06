@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Front;
+namespace Masilia\IbexaForm\Tests\Front;
 
 use PHPUnit\Framework\TestCase;
 

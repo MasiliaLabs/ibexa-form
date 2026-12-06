@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\FieldKind;
+namespace Masilia\IbexaForm\Tests\FieldKind;
 
 use LogicException;
-use Masilia\Contracts\IbexaFormBuilder\Definition\FormField;
-use Masilia\IbexaFormBuilder\FieldKind\FileKind;
-use Masilia\IbexaFormBuilder\FieldKind\HiddenKind;
-use Masilia\IbexaFormBuilder\FieldKind\ParagraphKind;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
+use Masilia\Contracts\IbexaForm\Definition\FormField;
+use Masilia\IbexaForm\FieldKind\FileKind;
+use Masilia\IbexaForm\FieldKind\HiddenKind;
+use Masilia\IbexaForm\FieldKind\ParagraphKind;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\HttpFoundation\File\UploadedFile;

@@ -1,9 +1,9 @@
 {#
 The skeleton of the two mails of a form (masilia_form_submission: to the people the form names, masilia_form_recap: to the visitor).
 
-How it looks is the `mail.tokens` of the config of the site (masilia_ibexa_form_builder.system.<scope>.mail.tokens), in `mail`. To change a
+How it looks is the `mail.tokens` of the config of the site (masilia_ibexa_form.system.<scope>.mail.tokens), in `mail`. To change a
 part for a site, write a file of this name in the folder of a design (templates/themes/<design>/emails/): extend the one of the package
-by its physical name (@MasiliaIbexaFormBuilder/themes/standard/emails/masilia_form_layout.html.twig) and give the block. Both mails follow.
+by its physical name (@MasiliaIbexaForm/themes/standard/emails/masilia_form_layout.html.twig) and give the block. Both mails follow.
 
 Blocks: style (the CSS, in classes: it is put inline by `inline_css`, what mail clients read), header (the band: brand, title), content
 (answers), footer (a line with the name of the site, said by the mail in `footer_text`).
@@ -29,7 +29,7 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
 {%- set direction = language starts with 'ara' ? 'rtl' : 'ltr' -%}
 {%- set start = direction == 'rtl' ? 'right' : 'left' -%}
 {%- set side_end = direction == 'rtl' ? 'left' : 'right' -%}
-{%- set domain = domain|default('masilia_ibexa_form_builder') -%}
+{%- set domain = domain|default('masilia_ibexa_form') -%}
 {%- set texts = texts|default({}) -%}
 {%- set preview = preview|default(false) -%}
 {%- set has_brand = mail.logo != '' or mail.name != '' or texts.tagline|default('') != '' or preview -%}
@@ -107,12 +107,12 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
                                     {% elseif mail.name != '' %}
                                         <span class="mark"><span class="dot"></span></span><span class="brand">{{ mail.name }}</span>
                                     {% elseif preview %}
-                                        <span class="mark"><span class="dot"></span></span><span class="brand placeholder">{{ 'mail.preview.brand'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                                        <span class="mark"><span class="dot"></span></span><span class="brand placeholder">{{ 'mail.preview.brand'|trans({}, 'masilia_ibexa_form') }}</span>
                                     {% endif %}
                                     {% if texts.tagline|default('') != '' %}
                                         <div class="tagline"{% if preview %} data-slot="tagline"{% endif %}>{{ texts.tagline }}</div>
                                     {% elseif preview %}
-                                        <div class="tagline placeholder" data-slot="tagline">{{ 'mail.preview.tagline'|trans({}, 'masilia_ibexa_form_builder') }}</div>
+                                        <div class="tagline placeholder" data-slot="tagline">{{ 'mail.preview.tagline'|trans({}, 'masilia_ibexa_form') }}</div>
                                     {% endif %}
                                 </div>
                             {% endif %}
@@ -168,12 +168,12 @@ the layout is blocks, inline-blocks and one table (the answers), and each backgr
                             {% if footer_line != '' %}
                                 {{ footer_line }}
                             {% elseif preview %}
-                                <span class="placeholder">{{ 'mail.preview.footer'|trans({}, 'masilia_ibexa_form_builder') }}</span>
+                                <span class="placeholder">{{ 'mail.preview.footer'|trans({}, 'masilia_ibexa_form') }}</span>
                             {% endif %}
                             {% if texts.copyright|default('') != '' %}
                                 <div class="copyright"{% if preview %} data-slot="copyright"{% endif %}>{{ texts.copyright }}</div>
                             {% elseif preview %}
-                                <div class="copyright placeholder" data-slot="copyright">{{ 'mail.preview.copyright'|trans({}, 'masilia_ibexa_form_builder') }}</div>
+                                <div class="copyright placeholder" data-slot="copyright">{{ 'mail.preview.copyright'|trans({}, 'masilia_ibexa_form') }}</div>
                             {% endif %}
                         </div>
                     {% endif %}

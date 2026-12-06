@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\EventListener;
+namespace Masilia\IbexaForm\EventListener;
 
 use League\Flysystem\FilesystemOperator;
-use Masilia\Contracts\IbexaFormBuilder\Event\SubmissionDeletedEvent;
+use Masilia\Contracts\IbexaForm\Event\SubmissionDeletedEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Throwable;

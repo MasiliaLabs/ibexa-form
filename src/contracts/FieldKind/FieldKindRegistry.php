@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\FieldKind;
+namespace Masilia\Contracts\IbexaForm\FieldKind;
 
 use InvalidArgumentException;
 

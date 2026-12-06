@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Tests\Notification;
+namespace Masilia\IbexaForm\Tests\Notification;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\NotificationService;
@@ -11,14 +11,14 @@ use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\Repository\Values\Notification\CreateStruct;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use Masilia\IbexaFormBuilder\Mail\MailTexts;
-use Masilia\IbexaFormBuilder\Notification\MessageProvider;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationHandler;
-use Masilia\IbexaFormBuilder\Notification\SubmissionNotificationMessage;
-use Masilia\IbexaFormBuilder\Settings\MailSettings;
-use Masilia\IbexaFormBuilder\Tests\Support\ArrayConfigResolver;
-use Masilia\IbexaFormBuilder\Tests\Support\BuildsMailLook;
-use Masilia\IbexaFormBuilder\Tests\Support\InMemoryMailSettingsStore;
+use Masilia\IbexaForm\Mail\MailTexts;
+use Masilia\IbexaForm\Notification\MessageProvider;
+use Masilia\IbexaForm\Notification\SubmissionNotificationHandler;
+use Masilia\IbexaForm\Notification\SubmissionNotificationMessage;
+use Masilia\IbexaForm\Settings\MailSettings;
+use Masilia\IbexaForm\Tests\Support\ArrayConfigResolver;
+use Masilia\IbexaForm\Tests\Support\BuildsMailLook;
+use Masilia\IbexaForm\Tests\Support\InMemoryMailSettingsStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;

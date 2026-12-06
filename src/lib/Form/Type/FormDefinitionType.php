@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Masilia\IbexaFormBuilder\Form\Type;
+namespace Masilia\IbexaForm\Form\Type;
 
 use JsonException;
-use Masilia\IbexaFormBuilder\FieldType\Form\Serializer\FormDefinitionNormalizer;
-use Masilia\IbexaFormBuilder\FieldType\Form\Value;
+use Masilia\IbexaForm\FieldType\Form\Serializer\FormDefinitionNormalizer;
+use Masilia\IbexaForm\FieldType\Form\Value;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Contracts\IbexaFormBuilder\Submission;
+namespace Masilia\Contracts\IbexaForm\Submission;
 
 use DateTimeImmutable;
 use Ibexa\Contracts\CoreSearch\Values\Query\AbstractCriterionQuery;

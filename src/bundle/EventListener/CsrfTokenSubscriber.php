@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Masilia\Bundle\IbexaFormBuilder\EventListener;
+namespace Masilia\Bundle\IbexaForm\EventListener;
 
-use Masilia\Bundle\IbexaFormBuilder\Controller\FormMailsApiController;
+use Masilia\Bundle\IbexaForm\Controller\FormMailsApiController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;

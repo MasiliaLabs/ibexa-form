@@ -8,27 +8,27 @@ services:
             $connection: '@ibexa.persistence.connection'
 
     # GatewayInterface is autoconfigured with the tag `ibexa.core.persistence.doctrine_gateway`, which feeds the metadata registry.
-    Masilia\IbexaFormBuilder\Persistence\Gateway\SubmissionGateway: ~
-    Masilia\IbexaFormBuilder\Persistence\Gateway\AnswerGateway: ~
-    Masilia\IbexaFormBuilder\Persistence\SubmissionMapper: ~
-    Masilia\IbexaFormBuilder\Persistence\SubmissionHandler: ~
+    Masilia\IbexaForm\Persistence\Gateway\SubmissionGateway: ~
+    Masilia\IbexaForm\Persistence\Gateway\AnswerGateway: ~
+    Masilia\IbexaForm\Persistence\SubmissionMapper: ~
+    Masilia\IbexaForm\Persistence\SubmissionHandler: ~
 
     # What the admin set for the mails of each site; read for each mail, so kept in the cache of the application.
-    Masilia\IbexaFormBuilder\Persistence\DbalMailSettingsStore:
+    Masilia\IbexaForm\Persistence\DbalMailSettingsStore:
         arguments:
             $cache: '@cache.app'
-    Masilia\IbexaFormBuilder\Settings\MailSettingsStore: '@Masilia\IbexaFormBuilder\Persistence\DbalMailSettingsStore'
+    Masilia\IbexaForm\Settings\MailSettingsStore: '@Masilia\IbexaForm\Persistence\DbalMailSettingsStore'
 
     # The tables, for a new install and for `ibexa:doctrine:schema:dump-sql`.
-    Masilia\IbexaFormBuilder\EventListener\BuildSchemaSubscriber:
+    Masilia\IbexaForm\EventListener\BuildSchemaSubscriber:
         arguments:
-            $schemaFilePath: '%masilia_ibexa_form_builder.schema_file%'
+            $schemaFilePath: '%masilia_ibexa_form.schema_file%'
 
     # The tables, for a project that already runs: `ibexa:doctrine:migrations:migrate`.
-    Masilia\Bundle\IbexaFormBuilder\Migrations\InstallSchemaMigration:
+    Masilia\Bundle\IbexaForm\Migrations\InstallSchemaMigration:
         tags:
             - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
-    Masilia\Bundle\IbexaFormBuilder\Migrations\AddMailSettingsMigration:
+    Masilia\Bundle\IbexaForm\Migrations\AddMailSettingsMigration:
         tags:
             - { name: !php/const Ibexa\Contracts\DoctrineMigrations\Migrations\IbexaMigrationTag::TAG }
 
