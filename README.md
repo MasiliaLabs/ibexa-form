@@ -10,7 +10,7 @@ Forms that editors build in the Ibexa 5 admin, as a field of a content: question
 
 **What it does:** a field type **Form** whose value is the whole form (questions, steps, confirmation, who is told), a builder in the content edit page, the form on the front office (steps without JavaScript, honeypot, stateless CSRF token, an optional anti-spam question with no third party), the submissions kept, listed, exported and purged, mails to the team and to the visitor, and an admin page to set how those mails look for each site.
 
-> **Release candidate.** `1.0.0-rc.1` is the current version (after three betas). The contracts, the configuration, the routes and the tables are meant to stay as they are in 1.0, and only a defect found in the candidate changes them; every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
+> **Stable.** `1.0.0` is the first stable version (after three betas and a release candidate). The contracts, the configuration, the routes and the tables follow [Semantic Versioning](https://semver.org/): every change that breaks something is listed in the [CHANGELOG](CHANGELOG.md) (**Breaking**) and explained in [UPGRADE.md](UPGRADE.md).
 
 ## Screenshots
 
@@ -39,7 +39,7 @@ Taken on a demo site with made-up data. Click a picture to see it full size.
 
 ## Installation
 
-1. `composer require masilia/ibexa-form:^1.0@rc` (`@rc` goes away at 1.0.0: Composer installs a pre-release only when it is asked to), and enable the bundles in `config/bundles.php`, the kit and the registry of sites before this one (Symfony Flex does it for a package that has a recipe; this one has none yet):
+1. `composer require masilia/ibexa-form`, and enable the bundles in `config/bundles.php`, the kit and the registry of sites before this one (Symfony Flex does it for a package that has a recipe; this one has none yet):
 
    ```php
    Masilia\Bundle\IbexaAdminKit\MasiliaIbexaAdminKitBundle::class => ['all' => true],

@@ -4,9 +4,9 @@ What to change in your project when you move to a version that breaks something.
 
 Before 1.0 a version may break something: when it does, this file says what to change, with before and after.
 
-## From 0.1.0-beta.3 to 1.0.0-rc.1
+## From 0.1.0-beta.3 to 1.0.0
 
-- Install the candidate with `composer require masilia/ibexa-form:^1.0@rc` (a pre-release needs its stability flag until 1.0.0).
+- `composer require masilia/ibexa-form:^1.0` (the betas needed the `@beta` flag; the stable version does not). Coming from 1.0.0-rc.1 there is nothing to change.
 - Requires `masilia/ibexa-admin-kit` `^1.0` (it was `^0.2.4`), `masilia/ibexa-sites` `^1.0` (it was `^0.3`) and PHP `^8.3`. Update them together: `composer update masilia/ibexa-form masilia/ibexa-sites masilia/ibexa-admin-kit`. `masilia/ibexa-sites` 1.0 refuses (`conflict`) `masilia/ibexa-blocks` older than 0.13 and `masilia/editorial-toolbox` older than 1.0: update those too if the project has them.
 - Rebuild the admin after updating (`php bin/console ibexa:encore:compile`) and hard-reload the page.
 - No new table, no new migration, nothing changes in the configuration, the routes, the commands or the capabilities.
