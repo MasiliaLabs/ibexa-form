@@ -4,6 +4,14 @@ All notable changes to `masilia/ibexa-form` are documented here. The format foll
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-06
+
+First release candidate of 1.0: what the contracts (`src/contracts`), the configuration, the routes, the tables and the console commands promise is meant to stay the same in 1.0, and only a defect found in the candidate changes it. The classes of `src/lib` and `src/bundle` are `@internal`. Install it with `composer require masilia/ibexa-form:^1.0@rc`; the stable 1.0.0 follows when nobody has found one. See [UPGRADE.md](UPGRADE.md) to move from the betas.
+
+### Changed
+- Requires `masilia/ibexa-admin-kit` `^1.0` (it was `^0.2.4`), `masilia/ibexa-sites` `^1.0` (it was `^0.3`) and PHP `^8.3` (it was `>=8.3`, which also allowed PHP 9). Update them together: `composer update masilia/ibexa-form masilia/ibexa-sites masilia/ibexa-admin-kit`, then rebuild the admin (`php bin/console ibexa:encore:compile`) and hard-reload the page. The admin scripts import the kit from its entry points; nothing changes on the page. The development dependency on `masilia/ibexa-ai` is `^3.1` (the first version that works with the kit 1.0).
+- The tools of the CI come from Packagist (`masilia/ibexa-dev-tools` `^1.0`: no `repositories` entry is left), the shared workflows are pinned to a tag, the tests of the admin scripts run against the kit that Composer resolves (not a clone of it), the imports of the kit are checked, and the comparison with the previous version (`roave/backward-compatibility-check`) is informative for a pre-release.
+
 ## [0.1.0-beta.3] - 2026-12-06
 
 Third beta: the package no longer depends on classes that Ibexa marks `@internal`, so the `~5.0.0` pin of the Ibexa packages is gone. Nothing to run again: read [UPGRADE.md](UPGRADE.md) for what may matter to a project.
@@ -66,7 +74,8 @@ First published version, in beta: the API may still change before 1.0.
 ### Changed
 - Requires `ibexa/core-persistence` and `ibexa/doctrine-migrations` at `~5.0.0`: the persistence uses the gateways of `ibexa/core-persistence` and the migrations of `ibexa/doctrine-migrations`, which Ibexa marks `@internal`: both packages are kept to `~5.0.0`.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.3...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-form/compare/1.0.0-rc.1...HEAD
+[1.0.0-rc.1]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.3...1.0.0-rc.1
 [0.1.0-beta.3]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.2...0.1.0-beta.3
 [0.1.0-beta.2]: https://github.com/MasiliaLabs/ibexa-form/compare/0.1.0-beta.1...0.1.0-beta.2
 [0.1.0-beta.1]: https://github.com/MasiliaLabs/ibexa-form/releases/tag/0.1.0-beta.1
