@@ -1,5 +1,5 @@
-import { createTranslator } from '@masilia-admin-kit/i18n';
-import type { Translate } from '@masilia-admin-kit/i18n';
+import { createTranslator } from '@masilia-admin-kit/lib';
+import type { Translate } from '@masilia-admin-kit/lib';
 
 /** The English text of every key of the page of the mails: used when the admin has no translation (the same keys are in the translation files). */
 export const DEFAULTS: Readonly<Record<string, string>> = {

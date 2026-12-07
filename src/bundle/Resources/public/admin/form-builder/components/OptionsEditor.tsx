@@ -1,8 +1,7 @@
 import React from 'react';
 
-import { buttonClassName } from '@masilia-admin-kit/buttons';
-import { IconButton } from '@masilia-admin-kit/IconButton';
-import { InlineInput } from '@masilia-admin-kit/Field';
+import { buttonClassName } from '@masilia-admin-kit/lib';
+import { IconButton, InlineInput } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { uniqueId } from '../lib/ids';

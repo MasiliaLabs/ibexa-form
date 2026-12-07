@@ -1,4 +1,4 @@
-import type { Translate } from '@masilia-admin-kit/i18n';
+import type { Translate } from '@masilia-admin-kit/lib';
 
 import type { KindInfo } from './catalog';
 

@@ -2,8 +2,7 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-import { IconButton } from '@masilia-admin-kit/IconButton';
-import { IconSvg } from '@masilia-admin-kit/IconSvg';
+import { IconButton, IconSvg } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { kindLabel } from '../lib/labels';

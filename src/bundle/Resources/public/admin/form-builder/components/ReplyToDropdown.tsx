@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { DropdownField } from '@masilia-admin-kit/Dropdown';
+import { DropdownField } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import type { Field } from '../types/definition';

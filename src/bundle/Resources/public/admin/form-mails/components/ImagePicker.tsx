@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { UdwPicker } from '@masilia-admin-kit/UdwPicker';
+import { UdwPicker } from '@masilia-admin-kit';
 import type { Api } from '../api/client';
 import { useImagePick } from '../hooks/useImagePick';
 import { t } from '../i18n/messages';

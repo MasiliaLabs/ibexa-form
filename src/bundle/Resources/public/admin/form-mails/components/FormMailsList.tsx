@@ -1,14 +1,8 @@
 import React from 'react';
 
-import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
-import { Alert } from '@masilia-admin-kit/Alert';
+import { AdminProviders, Alert, DataTable, LinkButton, Muted, Notice, Spinner, TableHeader } from '@masilia-admin-kit';
 import { Tag } from '@masilia-admin-kit/ids';
-import { LinkButton } from '@masilia-admin-kit/LinkButton';
-import { Muted } from '@masilia-admin-kit/Layout';
-import { Notice } from '@masilia-admin-kit/Notice';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { DataTable, TableHeader } from '@masilia-admin-kit/Table';
-import type { Column } from '@masilia-admin-kit/Table';
+import type { Column } from '@masilia-admin-kit';
 import { useApi } from '../hooks/useApi';
 import { useSiteList } from '../hooks/useSiteList';
 import { t } from '../i18n/messages';

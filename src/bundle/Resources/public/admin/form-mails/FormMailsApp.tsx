@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 
-import { AdminProviders } from '@masilia-admin-kit/AdminProviders';
-import { Alert } from '@masilia-admin-kit/Alert';
-import { ConfirmDialog } from '@masilia-admin-kit/ConfirmDialog';
-import { ContextButton, ContextSlot } from '@masilia-admin-kit/ContextMenu';
+import { AdminProviders, Alert, ConfirmDialog, ContextButton, ContextSlot, LinkButton, Spinner, TableHeader } from '@masilia-admin-kit';
 import { Tag } from '@masilia-admin-kit/ids';
-import { LinkButton } from '@masilia-admin-kit/LinkButton';
-import { Spinner } from '@masilia-admin-kit/Spinner';
-import { TableHeader } from '@masilia-admin-kit/Table';
 import { MailPreview } from './components/MailPreview';
 import { SlotEditor } from './components/SlotEditor';
 import { SlotTabs } from './components/SlotTabs';

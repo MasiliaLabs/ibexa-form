@@ -2,7 +2,7 @@ import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 
-import { IconSvg } from '@masilia-admin-kit/IconSvg';
+import { IconSvg } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { kindLabel } from '../lib/labels';

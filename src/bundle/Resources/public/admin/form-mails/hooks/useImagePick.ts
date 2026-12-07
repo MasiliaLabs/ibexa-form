@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { notify } from '@masilia-admin-kit/notify';
+import { notify } from '@masilia-admin-kit/lib';
 import type { Api } from '../api/client';
 import type { ImageInfo } from '../types/site';
 

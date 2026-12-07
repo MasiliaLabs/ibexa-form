@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Spinner } from '@masilia-admin-kit/Spinner';
+import { Spinner } from '@masilia-admin-kit';
 import type { Api } from '../api/client';
 import { useMailPreview } from '../hooks/useMailPreview';
 import { t } from '../i18n/messages';

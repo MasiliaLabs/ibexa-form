@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { ApiResult, FieldProblem } from '@masilia-admin-kit/http';
-import { notify } from '@masilia-admin-kit/notify';
+import type { ApiResult, FieldProblem } from '@masilia-admin-kit/lib';
+import { notify } from '@masilia-admin-kit/lib';
 import type { Api } from '../api/client';
 import { fromDocument, imagesOf, isDirty } from '../lib/settings';
 import type { ImageInfo, Settings, SiteDocument } from '../types/site';

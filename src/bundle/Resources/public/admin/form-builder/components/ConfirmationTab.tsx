@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 
-import { TextAreaField } from '@masilia-admin-kit/Field';
-import { RadioGroupField } from '@masilia-admin-kit/RadioGroup';
-import { UdwPicker } from '@masilia-admin-kit/UdwPicker';
-import type { PickedView } from '@masilia-admin-kit/UdwPicker';
+import { RadioGroupField, TextAreaField, UdwPicker } from '@masilia-admin-kit';
+import type { PickedView } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import type { Confirmation, Definition } from '../types/definition';

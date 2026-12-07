@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { TextAreaField, TextField } from '@masilia-admin-kit/Field';
-import { ToggleField } from '@masilia-admin-kit/Toggle';
+import { TextAreaField, TextField, ToggleField } from '@masilia-admin-kit';
 
 import { useBuilder } from '../hooks/useBuilder';
 import { settingLabel } from '../lib/labels';

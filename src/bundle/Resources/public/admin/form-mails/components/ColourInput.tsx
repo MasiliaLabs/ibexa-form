@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ColorField } from '@masilia-admin-kit/ColorField';
+import { ColorField } from '@masilia-admin-kit';
 import { t } from '../i18n/messages';
 import { SWATCHES } from '../lib/colour';
 import { setToken } from '../lib/settings';

@@ -24,14 +24,8 @@
         "security": "https://github.com/MasiliaLabs/ibexa-form/security/policy"
     },
     "type": "ibexa-bundle",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/MasiliaLabs/ibexa-dev-tools"
-        }
-    ],
     "require": {
-        "php": ">=8.3",
+        "php": "^8.3",
         "ext-mbstring": "*",
         "altcha-org/altcha": "^2.4",
         "doctrine/dbal": "^3.8",
@@ -47,8 +41,8 @@
         "ibexa/messenger": "^5.0",
         "knplabs/knp-menu": "^3.0",
         "league/flysystem": "^3.0",
-        "masilia/ibexa-admin-kit": "^0.2.4",
-        "masilia/ibexa-sites": "^0.3",
+        "masilia/ibexa-admin-kit": "^1.0",
+        "masilia/ibexa-sites": "^1.0",
         "oneup/flysystem-bundle": "^4.0",
         "pagerfanta/pagerfanta": "^3.8",
         "psr/cache": "^2.0 || ^3.0",
@@ -80,8 +74,8 @@
         "twig/twig": "^3.8"
     },
     "require-dev": {
-        "masilia/ibexa-ai": "^3.0",
-        "masilia/ibexa-dev-tools": "^0.2",
+        "masilia/ibexa-ai": "^3.1",
+        "masilia/ibexa-dev-tools": "^1.0",
         "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^11.5",
         "symfony/asset": "^7.4",
@@ -114,7 +108,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "1.0.x-dev"
         }
     },
     "suggest": {

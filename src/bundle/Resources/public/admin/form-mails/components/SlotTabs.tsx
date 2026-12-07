@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { SegmentedField } from '@masilia-admin-kit/Segmented';
+import { SegmentedField } from '@masilia-admin-kit';
 import { t } from '../i18n/messages';
 import { SLOTS } from '../lib/keys';
 import type { SlotKey } from '../lib/keys';
